@@ -33,6 +33,7 @@ Khi `docs/business-workflow.md` và `docs/BUSINESS_RULES.md` nói khác nhau, l�
 - Không tự cài thêm thư viện ngoài danh sách trên; cần thì hỏi trước và nói rõ lý do.
 - Nội dung, tên tour, giá do Claude tự viết; không sao chép website khác; không dùng đánh giá giả hay logo các hãng.
 - Tên thương hiệu: Trekaholic. Giao diện tiếng Việt; tiền hiển thị dạng 3.290.000đ.
+- Đọc `docs/PROGRESS.md` trước khi bắt đầu một tính năng. Sau mỗi tính năng làm xong, cập nhật `docs/PROGRESS.md` (thêm mục mới lên đầu phần "Nhật ký tính năng" và chỉnh bảng tổng quan) gồm: tính năng đã xong, file đã tạo/sửa, quyết định quan trọng, lỗi còn tồn, việc tiếp theo. Chỉ thêm/sửa nội dung, không xóa các mục cũ.
 
 ## Khi trả lời
 1. Danh sách file đã tạo/sửa.
