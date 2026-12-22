@@ -1,0 +1,42 @@
+# Trekaholic – hướng dẫn cho Claude Code
+
+Website đặt tour trekking, hiking và cắm trại tại Việt Nam. Đồ án môn Phát triển ứng dụng Web/TMĐT (UEH, Nhóm 2).
+Người dùng chính của Claude là sinh viên mới học lập trình: giải thích dễ hiểu, viết code đơn giản, có chú thích tiếng Việt.
+
+## Đọc trước khi làm
+@AGENTS.md
+@REQUIREMENTS.md
+@docs/ARCHITECTURE.md
+@docs/DATABASE.md
+@docs/BUSINESS_RULES.md
+
+Khi `docs/business-workflow.md` và `docs/BUSINESS_RULES.md` nói khác nhau, làm theo `docs/BUSINESS_RULES.md`.
+
+## Công nghệ (không tự đổi)
+- Node.js LTS + Express, giao diện EJS + Bootstrap 5 (CDN), JavaScript thuần ở trình duyệt.
+- MySQL qua thư viện `mysql2/promise` (pool), luôn dùng prepared statements (dấu `?`).
+- `express-session`, `bcrypt`, `nodemailer`, `dotenv`, `multer` (upload ảnh), `nodemon` (khi phát triển).
+- Thanh toán: VNPay Sandbox, làm theo tài liệu chính thức của VNPay.
+- Không dùng TypeScript, React, Vue, ORM (Sequelize/Prisma) khi chưa được đồng ý.
+
+## Lệnh
+- `npm install` – cài thư viện
+- `npm run dev` – chạy thử tại http://localhost:3000
+- `npm test` – chạy test (khi đã có)
+
+## Quy tắc bắt buộc
+- Đặt code đúng lớp theo `docs/ARCHITECTURE.md`: SQL chỉ trong `src/models/`, nghiệp vụ chỉ trong `src/services/`, `src/views/` chỉ hiển thị.
+- Tên bảng/cột theo đúng `docs/DATABASE.md`. Cần thêm bảng hoặc cột thì đề xuất trước và cập nhật luôn `docs/DATABASE.md`.
+- Mỗi lần chỉ làm 1 chức năng. Lập kế hoạch trước (liệt kê file sẽ tạo/sửa), chờ tôi đồng ý rồi mới viết code.
+- Không xóa hoặc ghi đè các file tài liệu: README.md, REQUIREMENTS.md, PROJECT_PLAN.md, AGENTS.md, AI_USAGE_LOG.md, CLAUDE.md, docs/.
+- Không đọc hoặc sửa `.env`. Không ghi mật khẩu, khóa VNPay, mật khẩu Gmail vào code; thêm biến mới vào `.env.example` với giá trị mẫu.
+- Không tự cài thêm thư viện ngoài danh sách trên; cần thì hỏi trước và nói rõ lý do.
+- Nội dung, tên tour, giá do Claude tự viết; không sao chép website khác; không dùng đánh giá giả hay logo các hãng.
+- Tên thương hiệu: Trekaholic. Giao diện tiếng Việt; tiền hiển thị dạng 3.290.000đ.
+
+## Khi trả lời
+1. Danh sách file đã tạo/sửa.
+2. Hướng dẫn chạy thử từng bước, gồm trường hợp đúng và trường hợp sai.
+3. Commit message tiếng Việt đề xuất.
+4. Những phần chưa làm hoặc còn giới hạn.
+Trả lời bằng tiếng Việt.

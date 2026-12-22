@@ -1,0 +1,85 @@
+# Quy tắc nghiệp vụ Trekaholic
+
+Các quy tắc dưới đây được code trong `src/services/`. Mã BR-xx dùng để tham chiếu trong code và test.
+
+## BR-01. Số chỗ trống và giữ chỗ 15 phút
+- **Chỗ trống** của một đợt khởi hành =
+  `so_cho`
+  − tổng `so_nguoi` của các đơn ở trạng thái `da_xac_nhan`, `yeu_cau_huy_doi`, `hoan_thanh`
+  − tổng `so_nguoi` của các đơn `cho_thanh_toan` còn hạn (`het_han_luc > NOW()`).
+- Khi khách bấm **"Xác nhận đặt tour"**:
+  1. Mở transaction.
+  2. `SELECT ... FROM lich_khoi_hanh WHERE id = ? FOR UPDATE` để khóa dòng đợt khởi hành.
+  3. Tính lại chỗ trống; không đủ thì rollback và báo "Đợt này không còn đủ chỗ".
+  4. Tạo đơn trạng thái `cho_thanh_toan`, `het_han_luc = NOW() + 15 phút`; lưu người đi, đồ thuê, nhật ký.
+  5. Commit.
+- Đơn `cho_thanh_toan` quá hạn được coi là hết hiệu lực ngay khi tính chỗ trống. Middleware `expireOrders` chạy ở các trang liên quan (danh sách, chi tiết, giỏ hàng, đặt tour, tài khoản, quản trị) để chuyển các đơn đó sang `het_han`. **Không dùng cronjob.**
+- Trang thanh toán hiển thị đồng hồ đếm ngược tới `het_han_luc`.
+- Đợt có trạng thái khác `mo_ban`, hoặc ngày đi đã qua, thì không đặt được.
+
+## BR-02. Trạng thái đơn
+| Từ | Sang | Ai thực hiện | Điều kiện |
+|---|---|---|---|
+| (mới) | `cho_thanh_toan` | Hệ thống | Tạo đơn, còn đủ chỗ (BR-01) |
+| `cho_thanh_toan` | `da_xac_nhan` | Hệ thống (IPN) | Chữ ký hợp lệ, đúng số tiền, đơn còn hạn |
+| `cho_thanh_toan` | `het_han` | Hệ thống | Quá 15 phút chưa thanh toán |
+| `cho_thanh_toan` | `da_huy` | Khách | Khách tự hủy trước khi thanh toán |
+| `cho_thanh_toan` / `het_han` | `can_hoan_tien` | Hệ thống (IPN) | Thanh toán thành công nhưng đơn đã hết hạn và không còn đủ chỗ |
+| `het_han` | `da_xac_nhan` | Hệ thống (IPN) | Thanh toán thành công khi đơn vừa hết hạn nhưng vẫn còn đủ chỗ |
+| `da_xac_nhan` | `yeu_cau_huy_doi` | Khách | Trước ngày khởi hành |
+| `yeu_cau_huy_doi` | `da_xac_nhan` | Nhân viên | Từ chối yêu cầu, hoặc duyệt dời (đơn gắn sang đợt mới còn đủ chỗ) |
+| `yeu_cau_huy_doi` | `can_hoan_tien` | Nhân viên | Duyệt hủy |
+| `da_xac_nhan` | `can_hoan_tien` | Quản trị | Hủy cả đợt khởi hành |
+| `can_hoan_tien` | `da_hoan_tien` | Nhân viên | Ghi nhận đã hoàn tiền thủ công |
+| `da_xac_nhan` | `hoan_thanh` | Nhân viên | Sau ngày kết thúc tour |
+
+- Mọi lần đổi trạng thái gọi **một hàm duy nhất** trong `booking.service.js` (ví dụ `changeOrderStatus(orderId, toStatus, actorId)`); hàm này kiểm tra bước chuyển có nằm trong bảng trên không và ghi vào bảng `nhat_ky_don`.
+- Bước chuyển không có trong bảng → báo lỗi, không cập nhật.
+
+## BR-03. Tính tiền
+```text
+tien_ve   = gia_hang_ve × so_nguoi          (gia_tron_goi hoặc gia_tu_tuc của tour)
+tien_thue = Σ (gia_thue × so_luong)         (các trang bị thuê)
+giam_gia  = theo BR-04
+tong_tien = tien_ve + tien_thue − giam_gia
+```
+- Giá luôn tính lại ở server từ CSDL, không lấy từ trình duyệt.
+- Không hỗ trợ: giá trẻ em, phụ thu ngày lễ, mã giảm giá, đặt cọc, nhiều cổng thanh toán.
+- Tiền lưu kiểu số nguyên (VND), không có phần thập phân.
+
+## BR-04. Ưu đãi khách cũ
+- Khách có ít nhất 1 đơn `hoan_thanh` được giảm **5% của `tien_ve`** cho đơn mới (làm tròn xuống tới nghìn đồng).
+- Chỉ 1 loại ưu đãi, không cộng dồn. Mức ưu đãi đặt trong cấu hình (`.env`: `LOYALTY_DISCOUNT_PERCENT=5`) để nhóm dễ đổi.
+
+## BR-05. Cấp độ tour
+| Cấp độ | Giá trị | Quãng đường | Độ cao tích lũy |
+|---|---|---|---|
+| Dễ | `de` | dưới 10 km | dưới 500 m |
+| Trung bình | `trung_binh` | 10–20 km | 500–1.000 m |
+| Khó | `kho` | trên 20 km | trên 1.000 m |
+
+Hai chỉ số rơi vào hai mức khác nhau thì lấy mức cao hơn. Trang quản trị gợi ý cấp độ tự động khi nhập km và độ cao.
+
+## BR-06. Lịch sử tour
+Danh sách các đơn `hoan_thanh` của tài khoản: tên tour, ngày đi, cấp độ, quãng đường; kèm tổng số chuyến đã đi.
+
+## BR-07. Mã đặt chỗ
+Dạng `TRK-XXXXXXXX`: 8 ký tự gồm chữ in hoa và số, sinh ngẫu nhiên bằng `crypto`, không tăng dần, kiểm tra trùng trước khi lưu.
+
+## BR-08. Giỏ hàng
+- Lưu trong `req.session.cart`, chỉ chứa **1 tour**: `lich_khoi_hanh_id`, `hang_ve`, `so_nguoi`, danh sách đồ thuê `{ trang_bi_id, so_luong }`.
+- Thêm tour khác thì thay tour cũ (báo cho khách biết).
+- Giỏ hàng **chưa giữ chỗ**; chỉ giữ chỗ khi bấm "Xác nhận đặt tour" (BR-01). Trước khi tạo đơn phải kiểm tra lại chỗ trống và giá.
+- Đặt tour bắt buộc đăng nhập; khách chưa đăng nhập vẫn được thêm vào giỏ, khi bấm tiếp tục thì chuyển sang trang đăng nhập rồi quay lại.
+
+## BR-09. Đăng nhập và tài khoản
+- Đăng nhập bằng email hoặc số điện thoại. Sai 5 lần liên tiếp thì khóa đăng nhập 15 phút.
+- Tài khoản có `trang_thai = 'khoa'` không đăng nhập được.
+- Link đặt lại mật khẩu hết hạn sau 30 phút và chỉ dùng được 1 lần.
+- Sau khi đăng nhập, chỉ chuyển về đường dẫn nội bộ (bắt đầu bằng `/`), không chuyển ra trang ngoài.
+
+## BR-10. Yêu cầu hủy/dời
+- Chỉ đơn `da_xac_nhan` và trước ngày khởi hành mới gửi được yêu cầu.
+- Dời: chỉ chọn đợt khác **cùng tour**, đang `mo_ban`, còn đủ chỗ cho `so_nguoi` của đơn.
+- Mỗi đơn chỉ có tối đa 1 yêu cầu đang `cho_xu_ly`.
+- Hoàn tiền làm thủ công ngoài hệ thống; nhân viên chỉ ghi nhận trên hệ thống (BR-02).

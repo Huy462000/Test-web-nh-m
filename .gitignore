@@ -1,0 +1,20 @@
+# Thư viện cài bằng npm
+node_modules/
+
+# Cấu hình bí mật
+.env
+.env.local
+.env.production
+
+# Ảnh người dùng/quản trị tải lên
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Log và file tạm
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Cấu hình cá nhân của Claude Code (cấu hình chung .claude/settings.json vẫn được đưa lên)
+.claude/settings.local.json
