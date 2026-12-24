@@ -50,7 +50,7 @@ Ecommerce-Trekking-N2/
 │   └── commands/            tinh-nang.md, sua-loi.md, ra-soat.md
 ├── docs/                    ARCHITECTURE.md, DATABASE.md, BUSINESS_RULES.md, business-workflow.md, ...
 ├── database/
-│   └── schema.sql           tạo database + 15 bảng (npm run db:schema)
+│   └── schema.sql           tạo database + 16 bảng: 15 bảng nghiệp vụ + sessions (npm run db:schema)
 ├── scripts/                 công cụ chạy tay, không thuộc ứng dụng (được viết SQL trực tiếp)
 │   ├── db-schema.js         chạy database/schema.sql
 │   ├── seed.js              chèn dữ liệu mẫu, mã hóa mật khẩu demo bằng bcrypt (npm run db:seed)
@@ -60,7 +60,8 @@ Ecommerce-Trekking-N2/
 │   ├── app.js               cấu hình Express: express.static(public), JSON, session, router /api, xử lý 404/lỗi
 │   ├── config/
 │   │   ├── env.js           đọc .env bằng dotenv, xuất object cấu hình
-│   │   └── db.js            pool mysql2/promise (utf8mb4, timezone '+07:00'), checkConnection()
+│   │   ├── db.js            pool mysql2/promise (utf8mb4, timezone '+07:00'), checkConnection()
+│   │   └── session.js       express-session + express-mysql-session (phiên lưu trong bảng sessions, dùng chung pool) (thêm 2026-12-24)
 │   ├── routes/                   (tất cả gắn dưới /api trong index.routes.js)
 │   │   ├── index.routes.js       gộp routes, gắn checkOrigin, 404 JSON cho /api
 │   │   ├── health.routes.js      GET /api/health, GET /api/health/db (chỉ development)
@@ -113,12 +114,14 @@ Ecommerce-Trekking-N2/
 │   │   ├── style.css             biến màu, font, nút, hero, footer, hiệu ứng .reveal
 │   │   ├── header.css            header + menu điện thoại
 │   │   ├── home.css              trang chủ: slider, thẻ tour, thẻ cấp độ (chép từ draft home-commerce.css)
+│   │   ├── auth.css              dùng chung cho 4 trang đăng nhập/đăng ký/quên/đặt lại mật khẩu (thêm 2026-12-24)
 │   │   └── <trang>.css           CSS riêng của từng trang khác (nếu cần), ví dụ tours.css
 │   ├── js/
 │   │   ├── api.js                hàm api() bọc fetch, requireLogin(), formatVND()
 │   │   ├── layout.js             chèn header/footer dùng chung, menu, ô tìm kiếm
 │   │   ├── reveal.js             hiệu ứng xuất hiện khi cuộn (IntersectionObserver)
 │   │   ├── slider.js             slider trang chủ
+│   │   ├── auth-common.js        hàm dùng chung cho 4 trang tài khoản (next an toàn, lỗi từng ô, hiện/ẩn mật khẩu) (thêm 2026-12-24)
 │   │   └── <trang>.js            mỗi trang một file: home.js, tours.js, tour-chi-tiet.js, gio-hang.js…
 │   ├── images/                   logo, ảnh giao diện, ảnh tour mẫu (rõ nguồn)
 │   └── uploads/                  ảnh do quản trị viên tải lên (không đưa lên GitHub)
@@ -152,7 +155,7 @@ Ecommerce-Trekking-N2/
 
 ## 6. Bảo mật
 - Mật khẩu: `bcrypt` (cost 10). Đăng nhập thành công thì tạo lại session (`req.session.regenerate`).
-- Session: `express-session`, cookie `httpOnly`, `sameSite: 'lax'`, `secure` khi chạy HTTPS; `SESSION_SECRET` lấy từ `.env`. Trình duyệt gửi cookie tự động khi gọi `fetch` cùng địa chỉ (`credentials: 'same-origin'`).
+- Session: `express-session`, lưu trong bảng `sessions` của MySQL bằng `express-mysql-session` (cập nhật 2026-12-24 – khởi động lại server không bị đăng xuất; phiên không hoạt động quá 1 ngày thì hết hạn; chỉ gắn cho `/api`, file tĩnh không đọc phiên), cookie `httpOnly`, `sameSite: 'lax'`, `secure` khi chạy HTTPS; `SESSION_SECRET` lấy từ `.env`. Trình duyệt gửi cookie tự động khi gọi `fetch` cùng địa chỉ (`credentials: 'same-origin'`).
 - **Chống CSRF – cách A (không dùng CSRF token):**
   - *Lý do:* giao diện và API cùng một địa chỉ, chỉ đăng nhập bằng cookie session. Ba lớp dưới đây đủ chặn trang web lạ gửi yêu cầu thay người dùng, mà không cần sinh/gửi token ở mọi form → code đơn giản hơn cho nhóm.
     1. `sameSite: 'lax'`: trình duyệt **không gửi cookie** khi trang web khác gửi POST/PUT/DELETE hoặc gọi `fetch` sang Trekaholic.

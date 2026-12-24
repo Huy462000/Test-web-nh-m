@@ -1,4 +1,4 @@
-// Chạy file database/schema.sql: tạo database trekaholic (nếu chưa có) và tạo lại 15 bảng.
+// Chạy file database/schema.sql: tạo database trekaholic (nếu chưa có) và tạo lại 16 bảng (15 bảng nghiệp vụ + sessions).
 // Cách chạy: npm run db:schema
 // CHÚ Ý: các bảng cũ trong trekaholic bị xóa và tạo lại. Database khác không bị đụng tới.
 const fs = require('fs');

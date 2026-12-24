@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quên mật khẩu | Trekaholic</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<!-- Trang form: không dùng hiệu ứng .reveal (CLAUDE.md) -->
+<main class="auth-page">
+ <div class="container">
+  <div class="row justify-content-center"><div class="col-12 col-md-9 col-lg-6">
+   <div class="auth-heading">
+    <span class="auth-eyebrow">Trekaholic · Tài khoản khách hàng</span>
+    <h1>Quên mật khẩu</h1>
+    <p>Nhập email đã đăng ký, chúng tôi sẽ gửi link để bạn đặt mật khẩu mới.</p>
+   </div>
+
+   <section class="auth-panel">
+    <form id="forgot-form" class="auth-form" novalidate>
+     <div class="auth-feedback" id="forgot-feedback" aria-live="polite"></div>
+     <label>Email
+      <input name="email" type="email" autocomplete="email" maxlength="150" required>
+      <span class="field-error" data-error-for="email"></span>
+     </label>
+     <div class="auth-row">
+      <button class="auth-submit" type="submit">Gửi link đặt lại</button>
+      <a class="auth-link" href="/dang-nhap">← Quay lại đăng nhập</a>
+     </div>
+    </form>
+   </section>
+   <p class="auth-note">Link có hiệu lực 30 phút và chỉ dùng được 1 lần. Không thấy email? Hãy xem thư mục Spam/Quảng cáo.</p>
+  </div></div>
+ </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/auth-common.js"></script>
+<script src="/js/quen-mat-khau.js"></script>
+</body>
+</html>

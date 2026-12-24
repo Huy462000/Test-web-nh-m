@@ -45,7 +45,7 @@ Chi tiết xem tại [REQUIREMENTS.md](REQUIREMENTS.md).
 | Backend | Node.js (bản LTS) + Express, chỉ làm API trả JSON (đường dẫn `/api/...`) | Dùng chung ngôn ngữ JavaScript với frontend; nhiều tài liệu và thư viện |
 | Cơ sở dữ liệu | MySQL (quản lý bằng MySQL Workbench hoặc phpMyAdmin) | Hỗ trợ transaction để giữ chỗ, chống bán quá số chỗ |
 | Kết nối CSDL | Thư viện mysql2, câu lệnh chuẩn bị sẵn (prepared statements) | Chống SQL Injection; hỗ trợ transaction |
-| Đăng nhập | express-session, bcrypt | Lưu phiên đăng nhập; mã hóa mật khẩu |
+| Đăng nhập | express-session, express-mysql-session, bcrypt | Lưu phiên đăng nhập (trong bảng `sessions` của MySQL, khởi động lại server không bị đăng xuất); mã hóa mật khẩu |
 | Thanh toán | VNPay Sandbox | Môi trường thử nghiệm miễn phí, có tài liệu tiếng Việt |
 | Gửi email | Nodemailer + Gmail SMTP | Gửi email xác nhận đơn và đặt lại mật khẩu |
 | Cấu hình | dotenv (file `.env`) | Không để mật khẩu, khóa thanh toán trong mã nguồn |
@@ -57,7 +57,7 @@ Chi tiết xem tại [REQUIREMENTS.md](REQUIREMENTS.md).
 1. Cài **Node.js** (bản LTS) và **MySQL**.
 2. Sao chép `.env.example` thành `.env` (PowerShell: `Copy-Item .env.example .env`) và điền thông tin kết nối CSDL, VNPay, Gmail. Nếu đã có `.env` từ trước, chép thêm dòng `DEMO_PASSWORD=...` từ `.env.example`.
 3. Mở terminal trong thư mục dự án, chạy `npm install`.
-4. Bật MySQL trong XAMPP, chạy `npm run db:reset` để tạo database `trekaholic` (15 bảng – `database/schema.sql`) và dữ liệu mẫu (`scripts/seed.js`). Có thể chạy riêng `npm run db:schema` (chỉ tạo bảng) hoặc `npm run db:seed` (chỉ nạp lại dữ liệu mẫu). **Chú ý:** hai lệnh này xóa dữ liệu cũ trong `trekaholic` (không đụng database khác). Sau đó chạy `npm run dev`.
+4. Bật MySQL trong XAMPP, chạy `npm run db:reset` để tạo database `trekaholic` (16 bảng: 15 bảng nghiệp vụ + `sessions` – `database/schema.sql`) và dữ liệu mẫu (`scripts/seed.js`). Có thể chạy riêng `npm run db:schema` (chỉ tạo bảng) hoặc `npm run db:seed` (chỉ nạp lại dữ liệu mẫu). **Chú ý:** hai lệnh này xóa dữ liệu cũ trong `trekaholic` (không đụng database khác). Sau đó chạy `npm run dev`.
 5. Mở trình duyệt tại `http://localhost:3000` để xem trang web (file HTML trong `public/`).
 6. Kiểm tra API: mở `http://localhost:3000/api/health`, thấy `{"success":true}` là server chạy đúng; `http://localhost:3000/api/health/db` kiểm tra kết nối MySQL (chỉ có khi `NODE_ENV=development`).
 

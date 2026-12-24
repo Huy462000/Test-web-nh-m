@@ -95,9 +95,14 @@
   function fillAccountMenus(user) {
     header.querySelectorAll('[data-account-menu]').forEach((menu) => {
       menu.textContent = '';
+      // Link Đăng nhập/Đăng ký kèm ?next= để đăng nhập xong quay lại đúng trang đang xem
+      // (không gắn khi đang ở chính các trang tài khoản)
+      const here = location.pathname + location.search;
+      const onAuthPage = /^\/(dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau)(\.html)?$/.test(location.pathname);
+      const nextQuery = onAuthPage || here === '/' ? '' : '?next=' + encodeURIComponent(here);
       const items = user
-        ? [['/tai-khoan', 'Hồ sơ cá nhân'], ['/don-hang', 'Đơn hàng của tôi'], ['/lich-su-tour', 'Lịch sử tour']]
-        : [['/dang-nhap', 'Đăng nhập'], ['/dang-ky', 'Đăng ký']];
+        ? [['/tai-khoan', 'Tài khoản'], ['/don-hang', 'Đơn hàng của tôi'], ['/lich-su-tour', 'Lịch sử tour']]
+        : [['/dang-nhap' + nextQuery, 'Đăng nhập'], ['/dang-ky' + nextQuery, 'Đăng ký']];
       if (user && (user.vai_tro === 'quan_tri' || user.vai_tro === 'dieu_hanh')) {
         items.push(['/quan-tri/', 'Trang quản trị']);
       }
@@ -123,8 +128,8 @@
   }
   fillAccountMenus(null);
 
-  // Hỏi server xem đã đăng nhập chưa (API /api/auth/me sẽ có ở chức năng F06).
-  // Lỗi (401, chưa có API…) thì giữ menu khách.
+  // Hỏi server xem đã đăng nhập chưa (GET /api/auth/me).
+  // Chưa đăng nhập server trả 401 (đúng thiết kế – ARCHITECTURE.md 9.4) → giữ menu khách.
   if (typeof api === 'function') {
     api('/api/auth/me').then(fillAccountMenus).catch(() => {});
   }

@@ -236,6 +236,19 @@ Không lưu thông tin sức khỏe, CCCD.
 | trang_thai | ENUM('hien','an') | NOT NULL, DEFAULT 'hien' | |
 | ngay_tao | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | |
 
+### 2.16. `sessions` – phiên đăng nhập (thêm 2026-12-24)
+Bảng do thư viện `express-mysql-session` đọc/ghi; code của nhóm **không** viết SQL vào bảng này. Tên bảng/cột tiếng Anh theo mặc định của thư viện (ngoại lệ quy ước đặt tên). Không có cột `id`.
+
+| Cột | Kiểu | Ràng buộc | Ghi chú |
+|---|---|---|---|
+| session_id | VARCHAR(128) COLLATE utf8mb4_bin | PK | mã phiên, nằm trong cookie `trekaholic.sid` |
+| expires | INT UNSIGNED | NOT NULL | thời điểm hết hạn (Unix time, giây); phiên không hoạt động quá 1 ngày thì hết hạn |
+| data | MEDIUMTEXT COLLATE utf8mb4_bin | NULL | nội dung `req.session` dạng JSON: `user` `{id, ho_ten, vai_tro}`, `cart` (BR-08) |
+
+- Thư viện tự xóa phiên hết hạn mỗi 15 phút; đăng xuất thì xóa dòng của phiên đó.
+- Máy chưa chạy lại `npm run db:schema` thì thư viện tự tạo bảng khi server khởi động (cùng cấu trúc).
+- `npm run db:seed` xóa sạch bảng này (id người dùng được đánh lại nên phiên cũ có thể trỏ nhầm người).
+
 ## 3. Câu truy vấn tính chỗ trống (BR-01)
 ```sql
 SELECT lk.so_cho - COALESCE(SUM(
@@ -265,4 +278,5 @@ GROUP BY lk.id, lk.so_cho;
 
 ## 5. Ghi chú
 - Phiên đăng nhập (`express-session`) dùng bộ nhớ mặc định khi phát triển; nếu cần giữ phiên sau khi khởi động lại server thì đề xuất thêm bảng `sessions` trước khi làm.
+  _(Cập nhật 2026-12-24: nhóm đã đồng ý – phiên lưu trong bảng `sessions`, xem mục 2.16.)_
 - Chức năng Marketing (bài viết, banner) thuộc mức "Nên có"; khi làm sẽ thêm bảng `bai_viet`, `banner` và cập nhật file này.

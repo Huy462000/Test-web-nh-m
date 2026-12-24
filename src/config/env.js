@@ -34,6 +34,18 @@ module.exports = {
   // Nghiệp vụ: số phút giữ chỗ (BR-01) và % ưu đãi khách cũ (BR-04)
   holdMinutes: Number(process.env.HOLD_MINUTES) || 15,
   loyaltyDiscountPercent: Number(process.env.LOYALTY_DISCOUNT_PERCENT) || 5,
+  // Email (Nodemailer). Để trống MAIL_USER/MAIL_PASS thì mail.service in nội dung ra terminal.
+  mail: {
+    host: process.env.MAIL_HOST || 'smtp.gmail.com',
+    port: Number(process.env.MAIL_PORT) || 465,
+    user: process.env.MAIL_USER || '',
+    pass: process.env.MAIL_PASS || '',
+    from: process.env.MAIL_FROM || 'Trekaholic <no-reply@trekaholic.local>',
+  },
+  // Đăng nhập (BR-09): sai 5 lần thì khóa 15 phút; link đặt lại mật khẩu sống 30 phút
+  loginMaxFail: 5,
+  loginLockMinutes: 15,
+  resetMinutes: 30,
   // Mật khẩu chung của các tài khoản demo – chỉ scripts/seed.js dùng (giá trị ghi trong README)
   demoPassword: process.env.DEMO_PASSWORD || '',
 };

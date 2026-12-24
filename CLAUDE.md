@@ -16,7 +16,7 @@ Khi `docs/business-workflow.md` và `docs/BUSINESS_RULES.md` nói khác nhau, l�
 - Giao diện: HTML/CSS/JavaScript thuần + Bootstrap 5 (CDN), đặt trong `public/`, Express phục vụ bằng `express.static`. JS ở trình duyệt gọi API bằng `fetch()`.
 - Backend: Node.js LTS + Express, chỉ làm API trả JSON; mọi đường dẫn API bắt đầu bằng `/api`. Không dùng EJS hay template engine khác.
 - MySQL qua thư viện `mysql2/promise` (pool), luôn dùng prepared statements (dấu `?`).
-- `express-session`, `bcrypt`, `nodemailer`, `dotenv`, `multer` (upload ảnh), `nodemon` (khi phát triển).
+- `express-session` + `express-mysql-session` (lưu phiên đăng nhập vào bảng `sessions` trong MySQL), `bcrypt`, `nodemailer`, `dotenv`, `multer` (upload ảnh), `nodemon` (khi phát triển).
 - Thanh toán: VNPay Sandbox, làm theo tài liệu chính thức của VNPay.
 - Không dùng TypeScript, React, Vue, ORM (Sequelize/Prisma) khi chưa được đồng ý.
 

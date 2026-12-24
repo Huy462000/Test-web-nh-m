@@ -79,6 +79,11 @@ async function main() {
       await conn.query(`TRUNCATE TABLE \`${table}\``); // tên bảng lấy từ danh sách cố định ở trên
     }
     await conn.query('SET FOREIGN_KEY_CHECKS = 1');
+    // Xóa luôn các phiên đăng nhập cũ: id người dùng được đánh lại từ 1 nên phiên cũ có thể trỏ nhầm người.
+    // Máy chưa chạy lại db:schema thì chưa có bảng sessions → bỏ qua.
+    await conn.query('TRUNCATE TABLE sessions').catch((err) => {
+      if (err.code !== 'ER_NO_SUCH_TABLE') throw err;
+    });
 
     await conn.beginTransaction();
     const now = new Date();

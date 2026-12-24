@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-24
+Cập nhật lần cuối: 2026-12-24 (F05, F06 + lưu phiên vào MySQL)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -19,7 +19,7 @@ Cập nhật lần cuối: 2026-12-24
 | 2. CSDL (`database/schema.sql`, `scripts/seed.js` – trước đây ghi `database/trekaholic.sql`, `database/seed.sql`) | – | Xong |
 | 3. Giao diện chung (`public/js/layout.js`, `api.js`, `css/style.css`, `404.html`, `500.html`) | – | Xong |
 | 4. Trang khách: trang chủ, danh sách + lọc, chi tiết | F01, F02, F03 | Xong (còn `expireOrders` – làm ở Bước 6) |
-| 5. Đăng ký, đăng nhập, quên mật khẩu, hồ sơ | F05, F06, F08 | Chưa làm |
+| 5. Đăng ký, đăng nhập, quên mật khẩu, hồ sơ | F05, F06, F08 | Đang làm (F05, F06 xong; còn F08 hồ sơ) |
 | 6. Giỏ hàng, đặt tour, giữ chỗ | F09, F10, F39, F40 | Chưa làm |
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Chưa làm |
@@ -34,10 +34,14 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 |---|---|---|---|
 | L01 | So sánh trang chủ với `Frontend-draft/index.html` bằng screenshot 375/768/1280px – đã sửa lỗi khối ưu điểm, cột footer, màu số 404; các điểm khác còn lại là cố ý (xem nhật ký 2026-12-24 – Kiểm tra giao diện) | Giao diện chung | Đã xử lý |
 | L02 | `public/images/logo.jpg` nặng ~870 KB, nên nén lại (< 50 KB) – nhóm đã nén còn 3,6 KB (60×60 px) | Giao diện chung | Đã xử lý |
-| L03 | Header gọi `/api/auth/me` nhưng API này chưa có (F06) → trình duyệt báo 404 trong Console; menu vẫn hiện bản khách. Nhóm đồng ý xử lý khi làm F06 | Giao diện chung, F06 | Mở (làm ở F06) |
+| L03 | Header gọi `/api/auth/me` nhưng API này chưa có (F06) → trình duyệt báo 404 trong Console; menu vẫn hiện bản khách. Đã làm API ở F06: chưa đăng nhập trả **401 có chủ ý** (ARCHITECTURE 9.4, nhóm chọn giữ 401), Console vẫn có 1 dòng 401 – không phải lỗi | Giao diện chung, F06 | Đã xử lý |
 | L04 | Mỗi thành viên phải tự thêm dòng `DEMO_PASSWORD=...` vào `.env` của mình (đã có trong `.env.example`); thiếu thì `npm run db:seed` dừng và báo lỗi | CSDL | Mở (mỗi người tự làm) |
 | L06 | Chưa có middleware `expireOrders` (BR-01): đơn `cho_thanh_toan` quá hạn chưa được chuyển sang `het_han`. Số chỗ trống vẫn đúng vì câu BR-01 đã bỏ qua đơn hết hạn. Làm cùng `changeOrderStatus` ở Bước 6 | F02, F40 | Mở (làm ở Bước 6) |
 | L07 | Nút "Đặt tour" ở trang chi tiết đang tắt (chưa có giỏ hàng); tổng tiền ở khung đặt tour chỉ là tạm tính | F09, F39 | Mở (làm ở Bước 6) |
+| L08 | Menu đã đăng nhập có link `/tai-khoan`, `/don-hang`, `/lich-su-tour` nhưng các trang này chưa có → 404 | F08, F13 | Mở (làm ở F08, Bước 8) |
+| L09 | Chưa giới hạn số lần gửi "Quên mật khẩu" theo IP/email (cần thư viện hoặc bảng mới – đề xuất sau) | F06 | Mở |
+| L10 | `npm audit` còn 2 cảnh báo mức moderate của `minimatch` trong `nodemon` (chỉ dùng khi phát triển, có từ trước). Sửa bằng `npm audit fix --force` sẽ hạ cấp nodemon → chưa làm | Khung dự án | Mở |
+| L11 | Máy của từng thành viên: bảng `sessions` được thư viện tự tạo khi chạy server; nên chạy lại `npm run db:reset` khi tiện để bảng tạo đúng theo `database/schema.sql` | CSDL | Mở (mỗi người tự làm) |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
@@ -45,7 +49,8 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - ~~Bước 2 – CSDL~~: đã xong 2026-12-24 (giá theo đợt đã ghi vào `docs/DATABASE.md` + BR-03).
 - ~~Bước 4~~: đã xong 2026-12-24 (API tour, `tours.html`, `tour-chi-tiet.html`, tour nổi bật trang chủ).
 - Bước 6 – giỏ hàng/đặt tour: nối nút "Đặt tour" ở trang chi tiết vào giỏ (đóng L07); làm `changeOrderStatus` + `expireOrders` (đóng L06); dùng lại `departure.model.findUpcomingWithSeats` / `SEATS_LEFT_SQL` khi tính chỗ trống trong transaction.
-- Bước 5 – F06 đăng nhập: làm `GET /api/auth/me` để đóng L03.
+- ~~Bước 5 – F06 đăng nhập~~: đã xong 2026-12-24 (đóng L03). Còn F08 hồ sơ cá nhân (`/tai-khoan`, `GET/PUT /api/account/profile`).
+- API cần đăng nhập/phân quyền dùng `src/middlewares/requireLogin.js` và `requireRole('quan_tri', 'dieu_hanh')`.
 - Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
 
 ## 4. Nhật ký tính năng
@@ -70,6 +75,76 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 **Việc tiếp theo**
 - ...
 -->
+
+### 2026-12-24 – Lưu phiên đăng nhập vào MySQL (express-mysql-session)
+
+**Tính năng đã xong**
+- Phiên đăng nhập lưu trong bảng `sessions` của MySQL thay cho bộ nhớ → **khởi động lại server không bị đăng xuất** (đã thử: đăng nhập, tắt và bật lại server, `/api/auth/me` vẫn 200; đăng xuất thì dòng trong bảng bị xóa; cookie giả → 401).
+- Phiên không hoạt động quá 1 ngày thì hết hạn; thư viện tự xóa phiên hết hạn mỗi 15 phút.
+- Session chỉ gắn cho `/api`: tải file tĩnh (css, js, ảnh) không đọc CSDL, không tạo cookie.
+- `npm test`: 14/14 pass.
+
+**File đã tạo/sửa**
+- Tạo: `src/config/session.js`.
+- Sửa: `src/app.js` (dùng `sessionMiddleware`, gắn cho `/api`), `package.json` + `package-lock.json` (thêm `express-mysql-session` ^3.0.3 và `overrides`), `database/schema.sql` (bảng `sessions`), `scripts/seed.js` (xóa bảng `sessions` khi seed), `scripts/db-schema.js` (chú thích 16 bảng), `CLAUDE.md` (danh sách thư viện), `README.md`, `docs/ARCHITECTURE.md` (cây thư mục, mục 6), `docs/DATABASE.md` (mục 2.16 + ghi chú mục 5), `docs/PROGRESS.md`.
+
+**Quyết định quan trọng**
+- Nhóm đồng ý cài `express-mysql-session` (2026-12-24).
+- Thư viện bản 3.0.3 kèm mysql2 3.10.2 có lỗ hổng mức high (npm audit) → truyền `pool` của dự án vào store và thêm `"overrides": { "express-mysql-session": { "mysql2": "$mysql2" } }` để chỉ còn 1 bản mysql2 3.27.0. Sau đó audit hết cảnh báo high.
+- Tên bảng/cột `sessions`, `session_id`, `expires`, `data` giữ theo mặc định của thư viện (ngoại lệ quy ước tiếng Việt – DATABASE.md mục 5 đã gọi bảng là `sessions`). Code nhóm không viết SQL vào bảng này.
+- Bảng được tạo trong `database/schema.sql`, đồng thời bật `createDatabaseTable` để máy chưa chạy lại schema vẫn chạy được (thư viện tự tạo bảng, không xóa dữ liệu khác).
+- `db:seed` xóa bảng `sessions` vì id người dùng được đánh lại, phiên cũ có thể trỏ nhầm người.
+- Chưa đặt `maxAge` cho cookie: cookie vẫn mất khi đóng trình duyệt, chỉ khởi động lại server mới giữ phiên.
+
+**Lỗi còn tồn**
+- L10, L11 (xem mục 2).
+- Lúc thử, Claude không chạy được `npm run db:reset` (lệnh xóa dữ liệu bị chặn), nên bảng `sessions` trên máy này do thư viện tự tạo. Cấu trúc đã kiểm tra bằng `SHOW CREATE TABLE`: cột giống `schema.sql`, chỉ khác collation mặc định của bảng (`utf8mb4_unicode_ci`; các cột vẫn `utf8mb4_bin`).
+- Giới hạn cũ "Session lưu trong bộ nhớ" ở mục F05/F06 đã hết. Vẫn còn: tài khoản bị quản trị khóa giữa chừng dùng được tới khi phiên hết hạn (làm ở F24).
+
+**Việc tiếp theo**
+- F08 – hồ sơ cá nhân.
+
+### 2026-12-24 – Đăng ký, đăng nhập, quên mật khẩu (F05, F06)
+
+**Tính năng đã xong**
+- API (mọi POST đi qua `checkOrigin`: Origin đúng + JSON):
+  - `POST /api/auth/register` `{ho_ten, email, so_dien_thoai, mat_khau}` → 201, tự đăng nhập luôn. Sai dữ liệu → 400 kèm `errors` từng ô; trùng email/SĐT → 409.
+  - `POST /api/auth/login` `{tai_khoan (email hoặc SĐT), mat_khau}`; sai → 401 "Email/số điện thoại hoặc mật khẩu không đúng" (email không tồn tại cũng **cùng câu**, cùng thời gian trả lời nhờ so bcrypt với chuỗi giả). BR-09: sai 5 lần liên tiếp → khóa 15 phút (403), kể cả nhập đúng; tài khoản `khoa` → 403.
+  - `POST /api/auth/logout`, `GET /api/auth/me` (chưa đăng nhập → 401).
+  - `POST /api/auth/forgot-password` `{email}` → luôn trả cùng một câu. Token 32 byte ngẫu nhiên, CSDL chỉ lưu SHA-256, hết hạn 30 phút, link cũ bị hủy khi xin link mới. **Chưa cấu hình `MAIL_USER`/`MAIL_PASS` → in email + link ra terminal.**
+  - `POST /api/auth/reset-password` `{token, mat_khau}`: transaction + `FOR UPDATE` → link chỉ dùng 1 lần; đổi xong mở khóa đăng nhập.
+- Middleware `requireLogin` (401) và `requireRole(...vai_tro)` (401/403) cho các bước sau; gõ sai tên vai trò (vd. `'admin'`) báo lỗi ngay khi khởi động.
+- Trang `/dang-nhap`, `/dang-ky`, `/quen-mat-khau`, `/dat-lai-mat-khau?token=...` theo `Frontend-draft/account.html` (thẻ trắng giữa trang, 2 tab Đăng nhập/Đăng ký là link giữa 2 trang). Lỗi chung hiện bằng alert Bootstrap, lỗi từng ô hiện dưới ô; nút Hiện/Ẩn mật khẩu; nút bị khóa khi đang gửi; đã đăng nhập mà mở trang đăng nhập/đăng ký thì chuyển đi.
+- Header: chưa đăng nhập → Đăng nhập / Đăng ký (kèm `?next=` trang đang xem); đã đăng nhập → tên người dùng + Tài khoản, Đơn hàng của tôi, Lịch sử tour, (Trang quản trị cho nhân viên), Đăng xuất.
+- Test `tests/auth.service.test.js` (8 test, không cần MySQL): validators, `next` an toàn, form đăng ký, băm token, requireLogin/requireRole. `npm test`: 14/14 pass.
+- Đã thử với CSDL thật bằng curl: đăng nhập bằng email và SĐT, me/logout, không Origin → 403, form-urlencoded → 400, khóa sau 5 lần sai, đăng ký sai/trùng/đúng (mật khẩu `$2b$10$...`), quên mật khẩu email có/không → cùng câu, đặt lại đúng → đăng nhập được, dùng lại link / link hết hạn / token bịa → 400. Tài khoản thử đã xóa sau khi test.
+- Screenshot Chrome headless 4 trang ở 375/768/1280px + trạng thái lỗi + header đã đăng nhập: không có thanh cuộn ngang.
+
+**File đã tạo/sửa**
+- Tạo: `src/utils/validators.js`, `src/models/user.model.js`, `src/models/passwordReset.model.js`, `src/services/auth.service.js`, `src/services/mail.service.js`, `src/controllers/auth.controller.js`, `src/routes/auth.routes.js`, `src/middlewares/requireLogin.js`, `src/middlewares/requireRole.js`, `public/dang-nhap.html`, `public/dang-ky.html`, `public/quen-mat-khau.html`, `public/dat-lai-mat-khau.html`, `public/css/auth.css`, `public/js/auth-common.js`, `public/js/dang-nhap.js`, `public/js/dang-ky.js`, `public/js/quen-mat-khau.js`, `public/js/dat-lai-mat-khau.js`, `tests/auth.service.test.js`.
+- Sửa: `src/routes/index.routes.js` (gắn auth.routes), `src/config/env.js` (nhóm `mail`, `loginMaxFail`, `loginLockMinutes`, `resetMinutes`), `public/js/layout.js` (menu tài khoản, `?next=`), `.env.example` (chú thích MAIL), `docs/ARCHITECTURE.md` (thêm `auth.css`, `auth-common.js` vào cây thư mục), `docs/PROGRESS.md`.
+
+**Quyết định quan trọng**
+- Tên API theo ARCHITECTURE: `/api/auth/forgot-password`, `/api/auth/reset-password` (yêu cầu ghi `/forgot`, `/reset` – nhóm chọn giữ theo tài liệu).
+- `/api/auth/me` chưa đăng nhập trả 401 như ARCHITECTURE 9.4 (nhóm chọn).
+- Mật khẩu: ≥ 8 ký tự, có cả chữ và số, tối đa 72 byte (giới hạn của bcrypt).
+- Vai trò dùng đúng giá trị CSDL `khach` / `dieu_hanh` / `quan_tri` ("admin" trong yêu cầu = `quan_tri`).
+- Khóa 15 phút tính ngay ở lần sai thứ 5 (trả 403); bộ đếm về 0 khi đăng nhập đúng hoặc đặt lại mật khẩu.
+- Đăng nhập dùng `req.session.regenerate` (chống chiếm phiên) nhưng **giữ lại `req.session.cart`** để khách thêm giỏ rồi mới đăng nhập không mất giỏ (BR-08).
+- Session chỉ lưu `{id, ho_ten, vai_tro}`; `/me` và `requireRole` đọc từ session, không hỏi lại CSDL.
+- Token trên link được xóa khỏi thanh địa chỉ ngay khi trang đặt lại mật khẩu mở.
+- 4 trang tài khoản dùng chung `auth.css` + `auth-common.js` thay vì mỗi trang một CSS (giao diện giống nhau). `.auth-heading` dùng `<div>` vì thẻ `<header>` bị dính kiểu header sticky trong `style.css`.
+- Không làm `.reveal` cho 4 trang này (là form). Ô đăng nhập nhận "Email hoặc số điện thoại" (BR-09) thay cho chỉ "Email" như draft; bỏ gợi ý email @st.ueh.edu.vn và câu "lưu trong trình duyệt" của draft.
+
+**Lỗi còn tồn**
+- L08, L09 (xem mục 2).
+- Câu "đã nhập sai quá 5 lần" và lỗi trùng email khi đăng ký vẫn ngầm cho biết tài khoản có tồn tại (F05 bắt buộc báo trùng).
+- Session lưu trong bộ nhớ: khởi động lại server là mất đăng nhập; tài khoản bị quản trị khóa giữa chừng vẫn dùng được tới khi phiên hết (xử lý khi làm F24).
+- Chạy thử bằng curl trên Windows với chữ có dấu trong dòng lệnh sẽ bị lỗi font (do curl, không phải app) – gửi body từ file UTF-8 thì đúng.
+
+**Việc tiếp theo**
+- F08 – hồ sơ cá nhân: `/tai-khoan`, `GET/PUT /api/account/profile` (đóng 1 phần L08).
+- Bước 6 – giỏ hàng, đặt tour, giữ chỗ (dùng `requireLogin`).
 
 ### 2026-12-24 – Danh sách tour, chi tiết tour, tour nổi bật (F01, F02, F03)
 

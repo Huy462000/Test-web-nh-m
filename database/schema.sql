@@ -1,5 +1,6 @@
 -- =====================================================================
--- Trekaholic – tạo database và 15 bảng theo docs/DATABASE.md
+-- Trekaholic – tạo database và 16 bảng theo docs/DATABASE.md
+--   (15 bảng nghiệp vụ + bảng sessions lưu phiên đăng nhập)
 -- Tương thích MariaDB 10.4 (XAMPP) và MySQL 8.
 -- Chạy bằng: npm run db:schema
 -- CHÚ Ý: file này XÓA và tạo lại các bảng của database trekaholic
@@ -17,6 +18,7 @@ SET NAMES utf8mb4;
 -- Tạm tắt kiểm tra khóa ngoại để xóa bảng theo thứ tự bất kỳ
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS sessions;
 DROP TABLE IF EXISTS danh_gia;
 DROP TABLE IF EXISTS dat_lai_mat_khau;
 DROP TABLE IF EXISTS tu_van;
@@ -309,3 +311,15 @@ CREATE TABLE danh_gia (
   UNIQUE KEY uq_danh_gia_don (don_dat_id),   -- mỗi đơn 1 đánh giá
   CONSTRAINT fk_danh_gia_don FOREIGN KEY (don_dat_id) REFERENCES don_dat (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- 2.16. sessions – phiên đăng nhập (thư viện express-mysql-session đọc/ghi)
+-- Tên bảng/cột tiếng Anh vì theo đúng mặc định của thư viện (ngoại lệ quy ước đặt tên).
+-- Cấu trúc giống file schema.sql của thư viện (để thư viện không phải tự tạo bảng).
+-- ---------------------------------------------------------------------
+CREATE TABLE sessions (
+  session_id VARCHAR(128) COLLATE utf8mb4_bin NOT NULL,   -- mã phiên (nằm trong cookie trekaholic.sid)
+  expires    INT UNSIGNED NOT NULL,                       -- thời điểm hết hạn (Unix time, giây)
+  data       MEDIUMTEXT COLLATE utf8mb4_bin NULL,         -- nội dung req.session dạng JSON (user, cart)
+  PRIMARY KEY (session_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
