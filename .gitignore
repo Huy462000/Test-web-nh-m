@@ -16,5 +16,8 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
+# Bản giao diện tĩnh chỉ để tham khảo trên máy, không đưa lên GitHub
+Frontend-draft/
+
 # Cấu hình cá nhân của Claude Code (cấu hình chung .claude/settings.json vẫn được đưa lên)
 .claude/settings.local.json

@@ -35,6 +35,15 @@ Khi `docs/business-workflow.md` và `docs/BUSINESS_RULES.md` nói khác nhau, l�
 - Tên thương hiệu: Trekaholic. Giao diện tiếng Việt; tiền hiển thị dạng 3.290.000đ.
 - Đọc `docs/PROGRESS.md` trước khi bắt đầu một tính năng. Sau mỗi tính năng làm xong, cập nhật `docs/PROGRESS.md` (thêm mục mới lên đầu phần "Nhật ký tính năng" và chỉnh bảng tổng quan) gồm: tính năng đã xong, file đã tạo/sửa, quyết định quan trọng, lỗi còn tồn, việc tiếp theo. Chỉ thêm/sửa nội dung, không xóa các mục cũ.
 
+## Quy tắc giao diện bắt buộc
+1. Kiểm tra bằng hình ảnh: sau mỗi thay đổi lớn về giao diện, chụp screenshot trang vừa sửa và so sánh với design gốc trong frontend-draft/ (bố cục, màu, font, khoảng cách). Nếu không tự chụp được, dừng lại và nhắc tôi chụp màn hình gửi vào chat. Liệt kê các điểm còn khác so với design.
+2. Mobile-friendly: mọi trang dùng lưới Bootstrap 5, không có thanh cuộn ngang. Kiểm tra ở 3 độ rộng: 375px (điện thoại), 768px (máy tính bảng), 1280px (máy tính). Nút và link đủ lớn để bấm bằng ngón tay, menu thu gọn trên điện thoại.
+3. Animation khi scroll: mọi section ở các trang dành cho khách (trang chủ, danh sách tour, chi tiết tour, giới thiệu, tin tức) có hiệu ứng xuất hiện khi cuộn tới.
+   - Chỉ dùng CSS + JavaScript thuần (IntersectionObserver), viết một lần trong public/js/ và public/css/, dùng lại bằng class (ví dụ .reveal). Không cài thêm thư viện.
+   - Hiệu ứng nhẹ (mờ dần, trượt lên ngắn, dưới 0.6 giây), chỉ chạy một lần.
+   - Tắt hiệu ứng khi người dùng bật prefers-reduced-motion.
+   - Không áp dụng cho form (đăng nhập, đặt tour, thanh toán) và trang quản trị.
+
 ## Khi trả lời
 1. Danh sách file đã tạo/sửa.
 2. Hướng dẫn chạy thử từng bước, gồm trường hợp đúng và trường hợp sai.
