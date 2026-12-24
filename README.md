@@ -55,11 +55,21 @@ Chi tiết xem tại [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ### Cách chạy dự án trên máy
 1. Cài **Node.js** (bản LTS) và **MySQL**.
-2. Tạo CSDL `trekaholic`, chạy file `database/trekaholic.sql` và `database/seed.sql`.
-3. Sao chép `.env.example` thành `.env` (PowerShell: `Copy-Item .env.example .env`) và điền thông tin kết nối CSDL, VNPay, Gmail.
-4. Mở terminal trong thư mục dự án, chạy `npm install`, sau đó `npm run dev`.
+2. Sao chép `.env.example` thành `.env` (PowerShell: `Copy-Item .env.example .env`) và điền thông tin kết nối CSDL, VNPay, Gmail. Nếu đã có `.env` từ trước, chép thêm dòng `DEMO_PASSWORD=...` từ `.env.example`.
+3. Mở terminal trong thư mục dự án, chạy `npm install`.
+4. Bật MySQL trong XAMPP, chạy `npm run db:reset` để tạo database `trekaholic` (15 bảng – `database/schema.sql`) và dữ liệu mẫu (`scripts/seed.js`). Có thể chạy riêng `npm run db:schema` (chỉ tạo bảng) hoặc `npm run db:seed` (chỉ nạp lại dữ liệu mẫu). **Chú ý:** hai lệnh này xóa dữ liệu cũ trong `trekaholic` (không đụng database khác). Sau đó chạy `npm run dev`.
 5. Mở trình duyệt tại `http://localhost:3000` để xem trang web (file HTML trong `public/`).
 6. Kiểm tra API: mở `http://localhost:3000/api/health`, thấy `{"success":true}` là server chạy đúng; `http://localhost:3000/api/health/db` kiểm tra kết nối MySQL (chỉ có khi `NODE_ENV=development`).
+
+### Tài khoản demo (chỉ dùng trên máy cá nhân)
+Tạo bởi `npm run db:seed`. Mật khẩu chung của cả 4 tài khoản: **`Trekaholic@2026`** (lấy từ biến `DEMO_PASSWORD` trong `.env`; đổi biến này rồi seed lại thì mật khẩu đổi theo).
+
+| Email | Vai trò |
+|---|---|
+| `admin@trekaholic.local` | Quản trị hệ thống (`quan_tri`) |
+| `dieuhanh@trekaholic.local` | Nhân viên điều hành / tư vấn (`dieu_hanh`) |
+| `khach1@trekaholic.local` | Khách hàng – có 1 đơn Hoàn thành (khách cũ) và 1 đơn Đã xác nhận |
+| `khach2@trekaholic.local` | Khách hàng – có 1 đơn Đã xác nhận 11 người và 1 đơn Hết hạn |
 
 ## 6. Kế hoạch thực hiện
 | Giai đoạn | Nội dung | Thời gian |

@@ -7,6 +7,9 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
+    "db:schema": "node scripts/db-schema.js",
+    "db:seed": "node scripts/seed.js",
+    "db:reset": "npm run db:schema && npm run db:seed",
     "test": "echo \"Chưa có test\" && exit 0"
   },
   "engines": {

@@ -1,11 +1,12 @@
 # Thiết kế cơ sở dữ liệu Trekaholic
 
 - Hệ quản trị: MySQL 8 (hoặc MariaDB đi kèm XAMPP), engine **InnoDB**, bảng mã **utf8mb4 / utf8mb4_unicode_ci**.
+- **Tương thích MariaDB 10.4** (bản trong XAMPP của nhóm): không dùng tính năng chỉ có ở MySQL 8 (ví dụ `SKIP LOCKED`, `NOWAIT`). Kiểu `JSON` trên MariaDB thực chất là `LONGTEXT` kèm kiểm tra `JSON_VALID`.
 - Tên CSDL: `trekaholic`.
 - Tên bảng, cột: tiếng Việt không dấu, snake_case. Mọi bảng có khóa chính `id` (INT UNSIGNED AUTO_INCREMENT), trừ khi ghi khác.
 - Thời gian: kiểu `DATETIME`, theo giờ Việt Nam (pool kết nối đặt `timezone: '+07:00'`).
 - Tiền: `INT UNSIGNED` (đơn vị đồng).
-- File tạo bảng: `database/trekaholic.sql`. Dữ liệu mẫu: `database/seed.sql`.
+- File tạo bảng: `database/schema.sql` (chạy bằng `npm run db:schema`). Dữ liệu mẫu: `scripts/seed.js` + `scripts/seed-data/` (chạy bằng `npm run db:seed`, dùng bcrypt để mã hóa mật khẩu demo). `npm run db:reset` chạy cả hai. _(Cập nhật 2026-12-24: trước đây ghi `database/trekaholic.sql` và `database/seed.sql`.)_
 
 ## 1. Sơ đồ quan hệ (ERD)
 
@@ -102,10 +103,14 @@ UNIQUE (`tour_id`, `ngay_thu`).
 | ngay_ve | DATE | NOT NULL | |
 | so_cho | SMALLINT UNSIGNED | NOT NULL | tổng số chỗ |
 | so_khach_toi_thieu | SMALLINT UNSIGNED | NOT NULL, DEFAULT 1 | |
+| gia_tron_goi | INT UNSIGNED | NOT NULL | giá/người của đợt này, có xe đưa đón (thêm 2026-12-24) |
+| gia_tu_tuc | INT UNSIGNED | NOT NULL | giá/người của đợt này, tự di chuyển (thêm 2026-12-24) |
 | trang_thai | ENUM('mo_ban','dong','hoan','huy') | NOT NULL, DEFAULT 'mo_ban' | |
 | ngay_tao | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | |
 
 Chỉ mục: (`tour_id`, `ngay_di`). Số chỗ trống **không lưu**, luôn tính theo BR-01.
+
+**Giá theo đợt (quyết định 2026-12-24):** giá vé tính theo `gia_tron_goi` / `gia_tu_tuc` của **đợt khởi hành** (BR-03). Hai cột cùng tên ở bảng `tour` là **giá gốc mặc định**: form quản trị điền sẵn khi tạo đợt mới, và dùng để hiển thị "giá từ" khi tour chưa có đợt nào.
 
 ### 2.6. `trang_bi` – trang bị cho thuê
 | Cột | Kiểu | Ràng buộc | Ghi chú |
@@ -245,7 +250,9 @@ WHERE lk.id = ?
 GROUP BY lk.id, lk.so_cho;
 ```
 
-## 4. Dữ liệu mẫu (`database/seed.sql`)
+## 4. Dữ liệu mẫu (`scripts/seed.js`)
+- Ngày khởi hành tính **tương đối theo ngày chạy seed**, nên chạy lại lúc nào cũng có đợt ở tương lai. Riêng đơn `hoan_thanh` mẫu nằm ở 1 đợt đã qua (trạng thái `dong`).
+- Mật khẩu demo lấy từ biến `DEMO_PASSWORD` trong `.env` (giá trị ghi ở README), không ghi trong code.
 - **30 tour** tự viết nội dung (không sao chép website khác): 10 miền Bắc, 8 miền Trung/Tây Nguyên, 12 miền Nam; đủ 3 cấp độ, 3 loại hình; số liệu km/độ cao hợp lý và khớp BR-05; mỗi tour 2–3 ngày lịch trình.
 - Mỗi tour **3–4 đợt khởi hành** trong 3 tháng tới, 12–20 chỗ mỗi đợt; có ít nhất 1 đợt gần hết chỗ để thử giữ chỗ.
 - **6 trang bị:** gậy trekking, balo 40L, lều riêng, túi ngủ, đèn đội đầu, áo mưa.

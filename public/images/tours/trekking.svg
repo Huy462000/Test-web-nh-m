@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Ảnh giữ chỗ – TREKKING">
+  <!-- Ảnh giữ chỗ do nhóm Trekaholic tự vẽ, sẽ thay bằng ảnh thật của tour -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fb3d5"/>
+      <stop offset="1" stop-color="#e8f1f5"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky)"/>
+  <circle cx="930" cy="170" r="70" fill="#fff" opacity="0.55"/>
+  <path d="M0 520 L220 300 L360 420 L560 200 L760 430 L900 330 L1200 560 L1200 675 L0 675 Z" fill="#5d7b6f"/>
+  <path d="M0 600 L260 430 L460 560 L700 400 L940 580 L1200 470 L1200 675 L0 675 Z" fill="#2f4f3e"/>
+  <path d="M560 200 L520 240 L545 238 L560 222 L578 240 L600 240 Z" fill="#fff" opacity="0.85"/>
+  <text x="60" y="630" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="44" font-weight="700" fill="#fff" opacity="0.9">TREKKING</text>
+</svg>

@@ -16,7 +16,7 @@ Cập nhật lần cuối: 2026-12-24
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
 | 1. Khung dự án (`package.json`, `src/app.js`, `config/`, `.env.example`, `GET /api/health`) | – | Xong |
-| 2. CSDL (`database/trekaholic.sql`, `database/seed.sql`) | – | Chưa làm |
+| 2. CSDL (`database/schema.sql`, `scripts/seed.js` – trước đây ghi `database/trekaholic.sql`, `database/seed.sql`) | – | Xong |
 | 3. Giao diện chung (`public/js/layout.js`, `api.js`, `css/style.css`, `404.html`, `500.html`) | – | Xong |
 | 4. Trang khách: trang chủ, danh sách + lọc, chi tiết | F01, F02, F03 | Đang làm (mới có trang chủ tạm, chưa có thẻ tour từ API) |
 | 5. Đăng ký, đăng nhập, quên mật khẩu, hồ sơ | F05, F06, F08 | Chưa làm |
@@ -35,10 +35,12 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L01 | So sánh trang chủ với `Frontend-draft/index.html` bằng screenshot 375/768/1280px – đã sửa lỗi khối ưu điểm, cột footer, màu số 404; các điểm khác còn lại là cố ý (xem nhật ký 2026-12-24 – Kiểm tra giao diện) | Giao diện chung | Đã xử lý |
 | L02 | `public/images/logo.jpg` nặng ~870 KB, nên nén lại (< 50 KB) – nhóm đã nén còn 3,6 KB (60×60 px) | Giao diện chung | Đã xử lý |
 | L03 | Header gọi `/api/auth/me` nhưng API này chưa có (F06) → trình duyệt báo 404 trong Console; menu vẫn hiện bản khách. Nhóm đồng ý xử lý khi làm F06 | Giao diện chung, F06 | Mở (làm ở F06) |
+| L04 | Mỗi thành viên phải tự thêm dòng `DEMO_PASSWORD=...` vào `.env` của mình (đã có trong `.env.example`); thiếu thì `npm run db:seed` dừng và báo lỗi | CSDL | Mở (mỗi người tự làm) |
+| L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
 
-- Bước 2 – CSDL: trước khi viết `database/trekaholic.sql`, chốt và cập nhật `docs/DATABASE.md` + BR-03 về giá theo đợt khởi hành (quyết định 2026-12-24).
+- ~~Bước 2 – CSDL~~: đã xong 2026-12-24 (giá theo đợt đã ghi vào `docs/DATABASE.md` + BR-03).
 - Bước 4 – sau khi có CSDL: API `GET /api/tours`, `GET /api/tours/:slug`; chép `tours.html`, `tour-detail.html` (→ `tour-chi-tiet.html`) từ `Frontend-draft/`, thay dữ liệu viết cứng bằng dữ liệu từ API; thêm lưới thẻ tour nổi bật vào trang chủ.
 - Bước 5 – F06 đăng nhập: làm `GET /api/auth/me` để đóng L03.
 - Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
@@ -65,6 +67,36 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 **Việc tiếp theo**
 - ...
 -->
+
+### 2026-12-24 – Giai đoạn 1: CSDL `trekaholic` + dữ liệu mẫu
+
+**Tính năng đã xong**
+- `database/schema.sql`: tạo database `trekaholic` (utf8mb4_unicode_ci) và 15 bảng InnoDB đúng `docs/DATABASE.md` (PK, FK, ENUM, UNIQUE, index). Tương thích MariaDB 10.4.8 (XAMPP). Chạy lại được: chỉ xóa/tạo lại bảng của `trekaholic`, không `DROP DATABASE`, không đụng database khác.
+- `scripts/seed.js`: xóa dữ liệu cũ rồi chèn trong 1 transaction: 30 tour (10 Bắc, 8 Trung/Tây Nguyên, 12 Nam; 3 loại hình; 3 cấp độ), 65 ngày lịch trình, 106 đợt khởi hành (3–4 đợt/tour trong ~3 tháng tới, 12–20 chỗ, +1 đợt đã qua), 6 trang bị, 4 tài khoản demo (bcrypt cost 10), 4 đơn mẫu, 3 yêu cầu tư vấn. Script tự kiểm tra cấp độ từng tour theo BR-05 trước khi chèn.
+- Đơn mẫu: khach1 có 1 đơn `hoan_thanh` (đợt đã qua) + 1 đơn `da_xac_nhan` có thuê trang bị và được giảm 5% (BR-04); khach2 có 1 đơn `da_xac_nhan` 11 người ở đợt 12 chỗ của Bà Đen (→ còn 1 chỗ, thử F40) + 1 đơn `het_han`. Tiền tính đúng BR-03.
+- Lệnh npm: `db:schema`, `db:seed`, `db:reset`.
+- `GET /api/health/db` (có sẵn từ Giai đoạn 0) đã thử với CSDL thật → `{"success":true,"data":{"database":"Kết nối MySQL thành công"}}`.
+- Đã kiểm tra bằng SQL: 0 tour sai BR-05; câu BR-01 cho đợt Bà Đen ra 1 chỗ trống; mật khẩu dạng `$2b$10$...`, `bcrypt.compare` đúng/sai đều chuẩn; `du_lieu` hợp lệ JSON; chạy `db:reset` 2 lần không lỗi; thiếu `DEMO_PASSWORD` thì seed dừng, báo lỗi rõ.
+
+**File đã tạo/sửa**
+- Tạo: `database/schema.sql`, `scripts/db-schema.js`, `scripts/seed.js`, `scripts/seed-data/tours.js`, `scripts/seed-data/others.js`, `src/utils/bookingCode.js`, `public/images/tours/{trekking,hiking,camping}.svg`.
+- Sửa: `package.json` (3 lệnh db), `.env.example` (`DEMO_PASSWORD`), `src/config/env.js` (`demoPassword`, `holdMinutes`, `loyaltyDiscountPercent`), `docs/DATABASE.md` (2 cột giá ở `lich_khoi_hanh`, tên file, ghi chú MariaDB), `docs/BUSINESS_RULES.md` (BR-03 lấy giá theo đợt), `docs/ARCHITECTURE.md` (mục 3 cây thư mục, mục 8 bước 2), `README.md` (cách chạy, bảng tài khoản demo), `public/images/CREDITS.md`, `docs/PROGRESS.md`.
+
+**Quyết định quan trọng**
+- **Giá theo đợt:** thêm `gia_tron_goi`, `gia_tu_tuc` (NOT NULL) vào `lich_khoi_hanh`; giá ở `tour` là giá gốc mặc định. Dữ liệu mẫu: đợt thứ 2 của mỗi tour +10% (cuối tuần cao điểm).
+- Tên file theo yêu cầu nhóm: `database/schema.sql` + `scripts/seed.js` (thay cho `trekaholic.sql`/`seed.sql` cũ); seed bằng Node để mã hóa mật khẩu bằng bcrypt.
+- Mật khẩu demo lấy từ `DEMO_PASSWORD` trong `.env` (ghi ở README), không ghi trong code.
+- `scripts/` là công cụ chạy tay nên được viết SQL trực tiếp (ngoại lệ quy tắc "SQL chỉ trong models"). Chỉ `db-schema.js` bật `multipleStatements`; ứng dụng chính không bật.
+- Ngày khởi hành tính theo ngày chạy seed (luôn ở tương lai). Có 1 đợt `hoan` (Bạch Mộc Lương Tử), 1 đợt `dong` (Nhìu Cồ San) để thử F26.
+- Không tạo đánh giá mẫu (tránh đánh giá giả).
+- `src/utils/bookingCode.js` (BR-07) viết sẵn để booking.service dùng lại.
+
+**Lỗi còn tồn**
+- L04, L05 (xem mục 2).
+- Phân bố cấp độ chưa đều theo loại hình: mọi tour camping đều Dễ, không có trekking Dễ (đúng thực tế, chấp nhận được).
+
+**Việc tiếp theo**
+- Bước 4: `src/models/tour.model.js`, `departure.model.js`, `services/tour.service.js`, API `GET /api/tours`, `GET /api/tours/:slug`, `GET /api/filters`; trang `tours.html`, `tour-chi-tiet.html`.
 
 ### 2026-12-24 – Gắn ảnh demo cho hero và slider trang chủ
 

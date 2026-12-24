@@ -38,7 +38,7 @@ Các quy tắc dưới đây được code trong `src/services/`. Mã BR-xx dùn
 
 ## BR-03. Tính tiền
 ```text
-tien_ve   = gia_hang_ve × so_nguoi          (gia_tron_goi hoặc gia_tu_tuc của tour)
+tien_ve   = gia_hang_ve × so_nguoi          (gia_tron_goi hoặc gia_tu_tuc của ĐỢT KHỞI HÀNH – bảng lich_khoi_hanh; cập nhật 2026-12-24, trước đây lấy của tour)
 tien_thue = Σ (gia_thue × so_luong)         (các trang bị thuê)
 giam_gia  = theo BR-04
 tong_tien = tien_ve + tien_thue − giam_gia

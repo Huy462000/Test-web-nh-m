@@ -31,4 +31,9 @@ module.exports = {
     password: process.env.DB_PASS || '',
     database: process.env.DB_NAME || 'trekaholic',
   },
+  // Nghiệp vụ: số phút giữ chỗ (BR-01) và % ưu đãi khách cũ (BR-04)
+  holdMinutes: Number(process.env.HOLD_MINUTES) || 15,
+  loyaltyDiscountPercent: Number(process.env.LOYALTY_DISCOUNT_PERCENT) || 5,
+  // Mật khẩu chung của các tài khoản demo – chỉ scripts/seed.js dùng (giá trị ghi trong README)
+  demoPassword: process.env.DEMO_PASSWORD || '',
 };

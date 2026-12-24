@@ -50,8 +50,11 @@ Ecommerce-Trekking-N2/
 │   └── commands/            tinh-nang.md, sua-loi.md, ra-soat.md
 ├── docs/                    ARCHITECTURE.md, DATABASE.md, BUSINESS_RULES.md, business-workflow.md, ...
 ├── database/
-│   ├── trekaholic.sql       tạo bảng
-│   └── seed.sql             dữ liệu mẫu
+│   └── schema.sql           tạo database + 15 bảng (npm run db:schema)
+├── scripts/                 công cụ chạy tay, không thuộc ứng dụng (được viết SQL trực tiếp)
+│   ├── db-schema.js         chạy database/schema.sql
+│   ├── seed.js              chèn dữ liệu mẫu, mã hóa mật khẩu demo bằng bcrypt (npm run db:seed)
+│   └── seed-data/           nội dung tour, trang bị, tài khoản demo (dữ liệu giả)
 ├── src/
 │   ├── server.js            điểm khởi động: require app.js rồi app.listen(PORT)
 │   ├── app.js               cấu hình Express: express.static(public), JSON, session, router /api, xử lý 404/lỗi
@@ -183,7 +186,7 @@ Trang thanh-toan.html: khách bấm "Thanh toán" → fetch POST /api/payment/:m
 
 ## 8. Thứ tự xây dựng
 1. Khung dự án: `package.json`, `src/app.js`, `config/`, `.env.example`, `GET /api/health`.
-2. CSDL: `database/trekaholic.sql`, `database/seed.sql` theo `docs/DATABASE.md`.
+2. CSDL: `database/schema.sql` + `scripts/seed.js` theo `docs/DATABASE.md` (`npm run db:reset`).
 3. Giao diện chung: `public/js/layout.js` (header/footer), `api.js`, `css/style.css`, `404.html`, `500.html`.
 4. Trang khách: trang chủ, danh sách + lọc, chi tiết tour (API `/api/tours` + trang HTML).
 5. Đăng ký, đăng nhập, quên mật khẩu, hồ sơ (`/api/auth`, `/api/account/profile`).
