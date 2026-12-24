@@ -139,7 +139,7 @@ Mức độ ưu tiên: **Bắt buộc** = làm xong trong tuần 1–10; **Nên 
 ## 6. Giới hạn và giả định
 - **Thời gian:** 1 học phần, khoảng 12 tuần; tuần 1–10 cho chức năng "Bắt buộc", tuần 11–12 cho "Nên có".
 - **Nguồn lực:** 6 thành viên; 1 người phụ trách chính cho mỗi mảng Frontend, Backend, Database + Thanh toán.
-- **Công nghệ:** HTML/CSS/JavaScript (Bootstrap 5, EJS), Node.js + Express, MySQL (chi tiết tại README.md). Thanh toán chỉ dùng môi trường thử nghiệm VNPay Sandbox, không giao dịch tiền thật.
+- **Công nghệ:** HTML/CSS/JavaScript (Bootstrap 5, trang HTML tĩnh gọi API JSON), Node.js + Express (API JSON), MySQL (chi tiết tại README.md). Thanh toán chỉ dùng môi trường thử nghiệm VNPay Sandbox, không giao dịch tiền thật.
 - **Mô hình vận hành:** Trekaholic tự tổ chức tour; toàn bộ dữ liệu tour do quản trị viên nhập. Dữ liệu mẫu gồm 30–50 tour phủ cả 3 miền.
 - **Thang độ khó:** Dễ / Trung bình / Khó, xác định theo quãng đường và độ cao tích lũy (nhóm chốt ngưỡng cụ thể).
 - **Giả định:** khách có email và số điện thoại hợp lệ; tour có ngày khởi hành cố định.

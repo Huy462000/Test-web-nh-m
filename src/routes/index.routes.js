@@ -1,10 +1,19 @@
-// Gộp tất cả routes của website vào một chỗ.
+// Gộp tất cả API. File này được gắn tại /api trong app.js,
+// nên router.use(healthRoutes) ở đây tương ứng đường dẫn /api/health.
 // Khi thêm chức năng mới (tours, auth, cart…), require file routes tương ứng và router.use() ở đây.
 const express = require('express');
-const homeRoutes = require('./home.routes');
+const checkOrigin = require('../middlewares/checkOrigin');
+const { apiNotFound } = require('../middlewares/errorHandler');
+const healthRoutes = require('./health.routes');
 
 const router = express.Router();
 
-router.use(homeRoutes);
+// Mọi API ghi dữ liệu phải qua kiểm tra JSON + Origin (chống CSRF)
+router.use(checkOrigin);
+
+router.use(healthRoutes);
+
+// Không khớp API nào → 404 dạng JSON
+router.use(apiNotFound);
 
 module.exports = router;

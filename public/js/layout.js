@@ -1,0 +1,177 @@
+/* =========================================================
+   layout.js – chèn header và footer dùng chung vào mọi trang
+   Trang cần có: <div id="site-header"></div> và <div id="site-footer"></div>
+   Bố cục và class lấy theo Frontend-draft/index.html (CSS trong css/header.css, css/style.css).
+   Khung HTML dưới đây là chuỗi CỐ ĐỊNH do nhóm viết nên được dùng innerHTML;
+   dữ liệu từ API (ví dụ tên người dùng) luôn gán bằng textContent.
+   ========================================================= */
+(function () {
+  // Icon SVG dùng lại nhiều lần
+  const ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 4.5 4.5"></path></svg>';
+  const ICON_CART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>';
+  const ICON_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>';
+
+  // Menu chính: [đường dẫn, tên hiển thị]
+  const NAV_LINKS = [
+    ['/', 'Trang chủ'],
+    ['/tours', 'Tour'],
+    ['/tu-van', 'Tư vấn'],
+    ['/chinh-sach', 'Chính sách'],
+  ];
+
+  const HEADER_HTML = `
+<header class="site-header">
+ <div class="site-header-inner">
+  <a class="site-brand" href="/"><img src="/images/logo.jpg" alt="" width="40" height="40">TREKAHOLIC</a>
+  <nav class="site-nav" aria-label="Điều hướng chính">
+   ${NAV_LINKS.map(([href, text]) => `<a href="${href}" data-nav="${href}">${text}</a>`).join('')}
+  </nav>
+  <div class="site-actions">
+   <button class="site-icon-button" type="button" data-search-toggle aria-label="Tìm kiếm" aria-expanded="false">${ICON_SEARCH}</button>
+   <a class="site-icon-link" href="/gio-hang" aria-label="Giỏ hàng">${ICON_CART}<span class="site-badge" data-cart-count>0</span></a>
+   <div class="site-account">
+    <button class="site-account-trigger" type="button" aria-expanded="false"><span data-account-name>Tài khoản</span> <span aria-hidden="true">⌄</span></button>
+    <div class="site-account-menu" data-account-menu></div>
+   </div>
+   <a class="site-cta" href="/tours">Đặt tour</a>
+  </div>
+  <button class="site-hamburger" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="site-drawer">${ICON_MENU}</button>
+ </div>
+ <div class="site-drawer" id="site-drawer"><div class="site-drawer-inner">
+  <nav class="site-drawer-nav" aria-label="Điều hướng di động">
+   ${NAV_LINKS.map(([href, text]) => `<a href="${href}" data-nav="${href}">${text}</a>`).join('')}
+  </nav>
+  <div class="site-mobile-actions">
+   <button type="button" data-search-toggle>${ICON_SEARCH}Tìm kiếm</button>
+   <a href="/gio-hang">${ICON_CART}Giỏ hàng <span class="site-badge" data-cart-count>0</span></a>
+  </div>
+  <div class="site-mobile-account" data-account-menu></div>
+  <a class="site-cta site-mobile-cta" href="/tours">Đặt tour</a>
+ </div></div>
+ <div class="site-search-panel">
+  <form class="site-search-form" action="/tours" method="get" role="search">
+   <input type="search" name="q" aria-label="Tìm tour" placeholder="Tìm tên tour hoặc địa điểm…" maxlength="100">
+   <button class="site-cta" type="submit">Tìm</button>
+  </form>
+ </div>
+</header>`;
+
+  const FOOTER_HTML = `
+<footer><div class="wrap">
+ <div class="row">
+  <div class="col-12 col-md-6 col-lg-3">
+   <a class="logo" href="/"><img src="/images/logo.jpg" alt="" width="36" height="36">TREKAHOLIC</a>
+   <p style="color:#A7F0DD">Tour trekking, hiking và cắm trại nhóm nhỏ khắp ba miền Việt Nam. Thông tin cung đường rõ ràng để bạn chọn đúng sức mình.</p>
+  </div>
+  <div class="col-6 col-md-6 col-lg-3"><h4>Khám phá</h4><a href="/tours">Tất cả tour</a><a href="/tours?cap_do=de">Tour cho người mới</a><a href="/tours?cap_do=kho">Tour thử thách</a></div>
+  <div class="col-6 col-md-6 col-lg-3"><h4>Hỗ trợ</h4><a href="/chinh-sach">Chính sách hủy và dời tour</a><a href="/cau-hoi-thuong-gap">Câu hỏi thường gặp</a><a href="/tu-van">Gửi yêu cầu tư vấn</a></div>
+  <div class="col-12 col-md-6 col-lg-3"><h4>Liên hệ</h4><a href="tel:0900000000">0900 000 000</a><a href="mailto:lienhe@trekaholic.local">lienhe@trekaholic.local</a><span class="footer-text">TP. Hồ Chí Minh, Việt Nam</span></div>
+ </div>
+ <div class="bot"><span>© 2026 Trekaholic.</span><span>Website phục vụ đồ án học phần Phát triển ứng dụng Web/TMĐT – UEH, Nhóm 2.</span></div>
+</div></footer>`;
+
+  // ---------- 1. Chèn header, footer ----------
+  const headerSlot = document.getElementById('site-header');
+  const footerSlot = document.getElementById('site-footer');
+  if (headerSlot) headerSlot.innerHTML = HEADER_HTML;
+  if (footerSlot) footerSlot.innerHTML = FOOTER_HTML;
+
+  const header = headerSlot && headerSlot.querySelector('.site-header');
+  if (!header) return;
+
+  // ---------- 2. Tô màu mục menu của trang đang mở ----------
+  const path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+  header.querySelectorAll('[data-nav]').forEach((link) => {
+    const href = link.dataset.nav;
+    const active = href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+    if (active) {
+      link.classList.add('current');
+      link.setAttribute('aria-current', 'page');
+    }
+  });
+
+  // ---------- 3. Menu Tài khoản: khách / đã đăng nhập ----------
+  // Tạo link bằng createElement để không dùng innerHTML với dữ liệu
+  function fillAccountMenus(user) {
+    header.querySelectorAll('[data-account-menu]').forEach((menu) => {
+      menu.textContent = '';
+      const items = user
+        ? [['/tai-khoan', 'Hồ sơ cá nhân'], ['/don-hang', 'Đơn hàng của tôi'], ['/lich-su-tour', 'Lịch sử tour']]
+        : [['/dang-nhap', 'Đăng nhập'], ['/dang-ky', 'Đăng ký']];
+      if (user && (user.vai_tro === 'quan_tri' || user.vai_tro === 'dieu_hanh')) {
+        items.push(['/quan-tri/', 'Trang quản trị']);
+      }
+      items.forEach(([href, text]) => {
+        const a = document.createElement('a');
+        a.href = href;
+        a.textContent = text;
+        menu.appendChild(a);
+      });
+      if (user) {
+        const logout = document.createElement('button');
+        logout.type = 'button';
+        logout.textContent = 'Đăng xuất';
+        logout.addEventListener('click', async () => {
+          try { await api('/api/auth/logout', { method: 'POST', body: {} }); } catch { /* bỏ qua */ }
+          location.href = '/';
+        });
+        menu.appendChild(logout);
+      }
+    });
+    const nameEl = header.querySelector('[data-account-name]');
+    if (nameEl) nameEl.textContent = user ? user.ho_ten : 'Tài khoản';
+  }
+  fillAccountMenus(null);
+
+  // Hỏi server xem đã đăng nhập chưa (API /api/auth/me sẽ có ở chức năng F06).
+  // Lỗi (401, chưa có API…) thì giữ menu khách.
+  if (typeof api === 'function') {
+    api('/api/auth/me').then(fillAccountMenus).catch(() => {});
+  }
+
+  // ---------- 4. Mở/đóng menu điện thoại, menu tài khoản, ô tìm kiếm ----------
+  const hamburger = header.querySelector('.site-hamburger');
+  const drawer = header.querySelector('.site-drawer');
+  const account = header.querySelector('.site-account');
+  const accountTrigger = header.querySelector('.site-account-trigger');
+  const searchPanel = header.querySelector('.site-search-panel');
+
+  function setDrawer(open) {
+    drawer.classList.toggle('open', open);
+    hamburger.setAttribute('aria-expanded', String(open));
+    hamburger.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+  }
+  function setAccount(open) {
+    account.classList.toggle('open', open);
+    accountTrigger.setAttribute('aria-expanded', String(open));
+  }
+  function setSearch(open) {
+    searchPanel.classList.toggle('open', open);
+    header.querySelectorAll('[data-search-toggle]').forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    if (open) {
+      setDrawer(false);
+      searchPanel.querySelector('input').focus();
+    }
+  }
+
+  hamburger.addEventListener('click', () => setDrawer(!drawer.classList.contains('open')));
+  accountTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setAccount(!account.classList.contains('open'));
+  });
+  header.querySelectorAll('[data-search-toggle]').forEach((button) => {
+    button.addEventListener('click', () => setSearch(!searchPanel.classList.contains('open')));
+  });
+
+  // Bấm ra ngoài thì đóng menu tài khoản; bấm Esc thì đóng tất cả
+  document.addEventListener('click', (e) => {
+    if (!account.contains(e.target)) setAccount(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      setAccount(false);
+      setSearch(false);
+      setDrawer(false);
+    }
+  });
+})();

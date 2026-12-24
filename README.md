@@ -41,8 +41,8 @@ Chi tiết xem tại [REQUIREMENTS.md](REQUIREMENTS.md).
 | Thành phần | Công nghệ | Lý do chọn |
 |---|---|---|
 | Frontend | HTML, CSS, JavaScript, Bootstrap 5 | Dễ học; Bootstrap giúp làm giao diện responsive nhanh |
-| Hiển thị trang | EJS (template engine của Express) | Viết gần giống HTML, chuyển các trang HTML đã làm sang dễ dàng |
-| Backend | Node.js (bản LTS) + Express | Dùng chung ngôn ngữ JavaScript với frontend; nhiều tài liệu và thư viện |
+| Hiển thị trang | Trang HTML tĩnh trong `public/`, JavaScript gọi API bằng `fetch()` | Giữ nguyên giao diện HTML đã thiết kế; frontend và backend tách rõ |
+| Backend | Node.js (bản LTS) + Express, chỉ làm API trả JSON (đường dẫn `/api/...`) | Dùng chung ngôn ngữ JavaScript với frontend; nhiều tài liệu và thư viện |
 | Cơ sở dữ liệu | MySQL (quản lý bằng MySQL Workbench hoặc phpMyAdmin) | Hỗ trợ transaction để giữ chỗ, chống bán quá số chỗ |
 | Kết nối CSDL | Thư viện mysql2, câu lệnh chuẩn bị sẵn (prepared statements) | Chống SQL Injection; hỗ trợ transaction |
 | Đăng nhập | express-session, bcrypt | Lưu phiên đăng nhập; mã hóa mật khẩu |
@@ -56,9 +56,10 @@ Chi tiết xem tại [REQUIREMENTS.md](REQUIREMENTS.md).
 ### Cách chạy dự án trên máy
 1. Cài **Node.js** (bản LTS) và **MySQL**.
 2. Tạo CSDL `trekaholic`, chạy file `database/trekaholic.sql` và `database/seed.sql`.
-3. Sao chép `.env.example` thành `.env` và điền thông tin kết nối CSDL, VNPay, Gmail.
+3. Sao chép `.env.example` thành `.env` (PowerShell: `Copy-Item .env.example .env`) và điền thông tin kết nối CSDL, VNPay, Gmail.
 4. Mở terminal trong thư mục dự án, chạy `npm install`, sau đó `npm run dev`.
-5. Mở trình duyệt tại `http://localhost:3000`.
+5. Mở trình duyệt tại `http://localhost:3000` để xem trang web (file HTML trong `public/`).
+6. Kiểm tra API: mở `http://localhost:3000/api/health`, thấy `{"success":true}` là server chạy đúng; `http://localhost:3000/api/health/db` kiểm tra kết nối MySQL (chỉ có khi `NODE_ENV=development`).
 
 ## 6. Kế hoạch thực hiện
 | Giai đoạn | Nội dung | Thời gian |

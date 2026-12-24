@@ -48,7 +48,7 @@ erDiagram
 | Cột | Kiểu | Ràng buộc | Ghi chú |
 |---|---|---|---|
 | id | INT UNSIGNED | PK | |
-| slug | VARCHAR(160) | NOT NULL, UNIQUE | dùng trên URL `/tours/:slug` |
+| slug | VARCHAR(160) | NOT NULL, UNIQUE | dùng trên URL `/tour-chi-tiet?slug=...` và API `/api/tours/:slug` |
 | ten_tour | VARCHAR(150) | NOT NULL | |
 | tinh | VARCHAR(60) | NOT NULL | |
 | mien | ENUM('bac','trung','nam') | NOT NULL | |

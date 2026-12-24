@@ -1,24 +1,16 @@
-// Tạo và cấu hình ứng dụng Express (chưa chạy server ở đây – xem server.js).
+// Tạo và cấu hình ứng dụng Express (chưa mở cổng ở đây – xem server.js).
+// Express làm 2 việc: phục vụ file giao diện trong public/ và trả JSON cho /api/...
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
 const env = require('./config/env');
-const locals = require('./middlewares/locals');
-const routes = require('./routes/index.routes');
-const { notFound, errorHandler } = require('./middlewares/errorHandler');
+const apiRoutes = require('./routes/index.routes');
+const { pageNotFound, errorHandler } = require('./middlewares/errorHandler');
 
 const app = express();
 
-// Giao diện EJS nằm trong src/views
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
-
-// File tĩnh: CSS, JS, ảnh trong thư mục public/
-app.use(express.static(path.join(__dirname, '..', 'public')));
-
-// Đọc dữ liệu form (POST) và JSON
-app.use(express.urlencoded({ extended: false }));
-app.use(express.json());
+// Đọc dữ liệu JSON gửi lên API (giới hạn 100 KB cho an toàn)
+app.use(express.json({ limit: '100kb' }));
 
 // Phiên đăng nhập (lưu trong bộ nhớ khi phát triển)
 app.use(session({
@@ -28,19 +20,19 @@ app.use(session({
   saveUninitialized: false,
   cookie: {
     httpOnly: true,       // JavaScript ở trình duyệt không đọc được cookie
-    sameSite: 'lax',
+    sameSite: 'lax',      // trang web khác gửi POST sang sẽ không kèm cookie (chống CSRF)
     secure: !env.isDev,   // chỉ gửi qua HTTPS khi chạy thật
   },
 }));
 
-// Biến dùng chung cho mọi view (user, đường dẫn hiện tại…)
-app.use(locals);
+// API: mọi đường dẫn bắt đầu bằng /api
+app.use('/api', apiRoutes);
 
-// Các đường dẫn của website
-app.use(routes);
+// Giao diện: file trong public/. extensions: ['html'] để /dang-nhap mở được dang-nhap.html
+app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
 
-// Không khớp đường dẫn nào → 404; có lỗi → 500
-app.use(notFound);
+// Không có file nào khớp → trang 404.html; có lỗi → 500 (JSON cho /api, 500.html cho trang)
+app.use(pageNotFound);
 app.use(errorHandler);
 
 module.exports = app;

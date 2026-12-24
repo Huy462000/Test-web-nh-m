@@ -15,10 +15,10 @@ Cập nhật lần cuối: 2026-12-24
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
-| 1. Khung dự án (`package.json`, `src/app.js`, `config/`, `.env.example`) | – | Xong |
+| 1. Khung dự án (`package.json`, `src/app.js`, `config/`, `.env.example`, `GET /api/health`) | – | Xong |
 | 2. CSDL (`database/trekaholic.sql`, `database/seed.sql`) | – | Chưa làm |
-| 3. Giao diện chung (partials, `style.css`) | – | Đang làm |
-| 4. Trang khách: trang chủ, danh sách + lọc, chi tiết | F01, F02, F03 | Chưa làm |
+| 3. Giao diện chung (`public/js/layout.js`, `api.js`, `css/style.css`, `404.html`, `500.html`) | – | Xong |
+| 4. Trang khách: trang chủ, danh sách + lọc, chi tiết | F01, F02, F03 | Đang làm (mới có trang chủ tạm, chưa có thẻ tour từ API) |
 | 5. Đăng ký, đăng nhập, quên mật khẩu, hồ sơ | F05, F06, F08 | Chưa làm |
 | 6. Giỏ hàng, đặt tour, giữ chỗ | F09, F10, F39, F40 | Chưa làm |
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
@@ -32,13 +32,16 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 
 | Mã | Mô tả | Chức năng liên quan | Trạng thái |
 |---|---|---|---|
-| L01 | Chưa so sánh giao diện bằng screenshot với `Frontend-draft/` (chờ nhóm chụp 375/768/1280px) | Giao diện chung | Mở |
-| L02 | `public/img/logo.jpg` nặng ~870 KB, nên nén lại (< 50 KB) | Giao diện chung | Mở |
+| L01 | So sánh trang chủ với `Frontend-draft/index.html` bằng screenshot 375/768/1280px – đã sửa lỗi khối ưu điểm, cột footer, màu số 404; các điểm khác còn lại là cố ý (xem nhật ký 2026-12-24 – Kiểm tra giao diện) | Giao diện chung | Đã xử lý |
+| L02 | `public/images/logo.jpg` nặng ~870 KB, nên nén lại (< 50 KB) – nhóm đã nén còn 3,6 KB (60×60 px) | Giao diện chung | Đã xử lý |
+| L03 | Header gọi `/api/auth/me` nhưng API này chưa có (F06) → trình duyệt báo 404 trong Console; menu vẫn hiện bản khách. Nhóm đồng ý xử lý khi làm F06 | Giao diện chung, F06 | Mở (làm ở F06) |
 
 ## 3. Việc tiếp theo
 
 - Bước 2 – CSDL: trước khi viết `database/trekaholic.sql`, chốt và cập nhật `docs/DATABASE.md` + BR-03 về giá theo đợt khởi hành (quyết định 2026-12-24).
-- Bước 3 – hoàn thiện giao diện chung sau khi so sánh screenshot (L01).
+- Bước 4 – sau khi có CSDL: API `GET /api/tours`, `GET /api/tours/:slug`; chép `tours.html`, `tour-detail.html` (→ `tour-chi-tiet.html`) từ `Frontend-draft/`, thay dữ liệu viết cứng bằng dữ liệu từ API; thêm lưới thẻ tour nổi bật vào trang chủ.
+- Bước 5 – F06 đăng nhập: làm `GET /api/auth/me` để đóng L03.
+- Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
 
 ## 4. Nhật ký tính năng
 
@@ -62,6 +65,85 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 **Việc tiếp theo**
 - ...
 -->
+
+### 2026-12-24 – Gắn ảnh demo cho hero và slider trang chủ
+
+**Tính năng đã xong**
+- Hero và 3 slide trang chủ dùng lại ảnh của `Frontend-draft/` như design gốc.
+- Ảnh được nén từ PNG ~2 MB/ảnh sang JPEG 1344×756 (~190–240 KB/ảnh); tổng ảnh trang chủ giảm từ ~6,4 MB xuống ~630 KB.
+- Đã chụp lại 375px và 1280px: không có thanh cuộn ngang, chữ trên ảnh đọc rõ.
+
+**File đã tạo/sửa**
+- Tạo: `public/images/lao-than.jpg`, `public/images/fansipan-dinh.jpg`, `public/images/ta-nang-phan-dung.jpg`, `public/images/CREDITS.md`.
+- Sửa: `public/css/style.css` (ảnh nền `.hero`), `public/css/home.css` (ảnh nền `.promo-*`), `docs/PROGRESS.md`.
+
+**Quyết định quan trọng**
+- Nhóm quyết định dùng 3 ảnh phong cảnh chưa rõ nguồn trong `Frontend-draft/images/` **chỉ cho demo đồ án**; ghi lại trong `public/images/CREDITS.md`, thay ảnh nếu đưa website ra dùng thật.
+- Nén ảnh bằng canvas của Chrome headless (script tạm), không cài thêm thư viện vào dự án.
+- L02 đã xử lý (logo do nhóm nén). L03 để làm cùng F06.
+
+**Lỗi còn tồn**
+- L03 (xem mục 2) – làm cùng F06.
+- Ảnh hero/slider chỉ dùng cho demo, chưa rõ nguồn; phải thay nếu đưa website ra dùng thật.
+- Logo chỉ 60×60 px: hiển thị 40px nên trên màn hình độ phân giải cao có thể hơi mờ (nếu cần thì xuất lại 120×120 px).
+
+**Việc tiếp theo**
+- Bước 2 – CSDL: chốt "giá theo đợt khởi hành", cập nhật `docs/DATABASE.md` + BR-03, rồi viết `database/trekaholic.sql` và `database/seed.sql`.
+- Bước 4 – API danh sách/chi tiết tour và chuyển 2 trang tour từ `Frontend-draft/` (xem mục 3).
+
+### 2026-12-24 – Kiểm tra giao diện trang chủ bằng screenshot (L01)
+
+**Tính năng đã xong**
+- Chụp trang chủ mới và `Frontend-draft/index.html` ở 375 / 768 / 1280px bằng Chrome headless + giả lập thiết bị qua DevTools Protocol (script tạm, không đưa vào repo). Cả 3 độ rộng: `scrollWidth` = độ rộng màn hình → không có thanh cuộn ngang; ≤ 991px hiện nút ☰.
+- Sửa 3 điểm khác design:
+  1. Khối ưu điểm: tiêu đề dính liền mô tả (mất kiểu `.fg b` / `.fg span` khi đổi sang lưới Bootstrap) → thêm `.feat .col>b`, `.feat .col>span`.
+  2. Footer: cột lệch (4/2/3/3) → 4 cột bằng nhau `col-lg-3` cho gần tỉ lệ 1.2:1:1:1 của draft.
+  3. Trang 404: số "404" bị màu xám do `.error-page p` đè → tăng độ ưu tiên `.error-page .error-code`.
+
+**File đã tạo/sửa**
+- Sửa: `public/css/style.css`, `public/js/layout.js`, `docs/PROGRESS.md`.
+
+**Quyết định quan trọng**
+- Ảnh nhóm gửi qua chat quá nhỏ (8×95 px, 161×381 px) nên không dùng để so; Claude tự chụp lại.
+- Chrome headless trên Windows luôn mở cửa sổ tối thiểu 500px → phải giả lập thiết bị (DevTools) mới chụp đúng 375px.
+- Các điểm khác draft **giữ cố ý**: hero và slider dùng nền gradient (chưa có ảnh rõ nguồn); không có wishlist, cờ ngôn ngữ, dropdown tên tour; menu là Trang chủ / Tour / Tư vấn / Chính sách thay cho Cung đường / Về Trekaholic; bỏ dòng đánh giá/số khách ở hero; 6 thẻ tour có giá thay bằng 3 thẻ cấp độ (sẽ có thẻ tour khi làm API `/api/tours`); nội dung slider và footer tự viết.
+
+**Lỗi còn tồn**
+- L02, L03 (xem mục 2).
+
+**Việc tiếp theo**
+- Khi có ảnh rõ nguồn (tự chụp hoặc giấy phép CC), thêm vào `public/images/` + ghi nguồn, rồi gắn cho hero/slider.
+- Bước 2 – CSDL.
+
+### 2026-12-24 – Đổi kiến trúc: HTML tĩnh + API JSON (bỏ EJS)
+
+**Tính năng đã xong**
+- Bỏ EJS. Giao diện là HTML/CSS/JS thuần trong `public/`, Express phục vụ bằng `express.static` (bật `extensions: ['html']` để `/dang-nhap` mở `dang-nhap.html`).
+- Express chỉ trả JSON dưới `/api`: `GET /api/health` → `{"success":true}`; `GET /api/health/db` kiểm tra MySQL (chỉ development).
+- 404/500: `/api/...` trả JSON; trang web trả `public/404.html` / `public/500.html`.
+- Chống CSRF cách A: middleware `checkOrigin.js` cho mọi API POST/PUT/PATCH/DELETE (Origin/Referer phải trùng `APP_URL`, dữ liệu phải là JSON), cookie `sameSite=lax`.
+- Trang chủ tạm theo bố cục `Frontend-draft/index.html`: hero chữ TREKAHOLIC 3D, slider 3 slide (nội dung tự viết), thẻ cấp độ tour (BR-05), khối ưu điểm; header/footer chèn bằng `layout.js`; hiệu ứng `.reveal`.
+- Sửa tài liệu cho khớp kiến trúc mới.
+
+**File đã tạo/sửa**
+- Tài liệu (chỉ sửa từng đoạn): `CLAUDE.md` (mục Công nghệ, quy tắc chia lớp), `AGENTS.md` (dòng Công nghệ), `README.md` (bảng công nghệ, cách chạy), `REQUIREMENTS.md` (mục 6 dòng Công nghệ), `docs/ARCHITECTURE.md` (mục 1–8 viết lại, thêm mục 9 "Quy ước frontend – API"), `docs/DATABASE.md` (ghi chú cột `tour.slug` dùng URL mới), `.claude/commands/tinh-nang.md`, `.claude/commands/ra-soat.md` (bỏ quy tắc EJS/CSRF token, thêm quy tắc JSON/textContent), `.env.example` (`VNP_RETURN_URL`, ví dụ IPN chuyển sang `/api/payment/...`).
+- Tạo: `src/utils/response.js`, `src/middlewares/checkOrigin.js`, `src/routes/health.routes.js`, `src/controllers/health.controller.js`, `public/index.html`, `public/404.html`, `public/500.html`, `public/css/header.css` (chép từ draft `ecommerce-header.css`), `public/css/home.css` (chép từ draft `home-commerce.css`), `public/js/api.js`, `public/js/layout.js`, `public/js/slider.js` (chép từ draft `home-commerce.js`), `public/js/home.js` (chữ 3D, chép từ draft `index.html`).
+- Sửa: `src/app.js`, `src/routes/index.routes.js`, `src/middlewares/errorHandler.js`, `public/css/style.css` (lấy khối `<style>` của draft `index.html` + `.reveal`), `package.json` (gỡ `ejs`).
+- Xóa: `src/views/` (toàn bộ), `src/controllers/home.controller.js`, `src/routes/home.routes.js`, `src/middlewares/locals.js`. Chuyển `public/img/logo.jpg` → `public/images/logo.jpg`.
+
+**Quyết định quan trọng**
+- **Lý do đổi kiến trúc:** giữ nguyên giao diện HTML đã thiết kế trong `Frontend-draft/`, không phải viết lại sang EJS; frontend và backend tách rõ. Các tầng backend, BR-01..BR-10 và CSDL không đổi.
+- CSRF: chọn cách A (sameSite=lax + chỉ nhận JSON + kiểm tra Origin), không dùng CSRF token – lý do ghi ở ARCHITECTURE.md mục 6.
+- Tên trang HTML tiếng Việt không dấu, trừ `index.html`, `tours.html`, `404.html`, `500.html`; đường dẫn API tiếng Anh (`/api/tours`, `/api/auth/login`).
+- VNPay return: `GET /api/payment/vnpay-return` kiểm tra chữ ký rồi chuyển sang `/ket-qua-thanh-toan`; IPN giữ như cũ. **Mỗi thành viên phải sửa `VNP_RETURN_URL` trong `.env` của mình.**
+- Không chép từ draft: dropdown tên tour viết cứng (Nature Walking/Mountain Hiking…), wishlist, nút đổi ngôn ngữ, dữ liệu `localStorage`, thẻ tour/giá/đánh giá/số khách/khuyến mãi, ảnh chưa rõ nguồn (hero và slider dùng nền gradient). `ecommerce-header.js` không chép nguyên, chỉ viết lại phần hành vi menu trong `layout.js`.
+- Thông báo lỗi 4xx của người dùng chỉ in một dòng ở console; lỗi 500 mới in stack.
+
+**Lỗi còn tồn**
+- L01, L02, L03 (xem mục 2). Link trên menu (`/tours`, `/tu-van`, `/gio-hang`, `/dang-nhap`…) ra trang 404 vì chưa làm.
+
+**Việc tiếp theo**
+- Bước 2 – CSDL (xem mục 3).
 
 ### 2026-12-24 – Khung dự án (Giai đoạn 0)
 

@@ -1,35 +1,43 @@
 # Kiến trúc hệ thống Trekaholic
 
 ## 1. Tổng quan
-Ứng dụng web chạy phía máy chủ (server-side rendering): Express nhận yêu cầu, lấy dữ liệu từ MySQL, đổ vào file EJS và trả về trang HTML hoàn chỉnh. JavaScript ở trình duyệt chỉ dùng cho tương tác nhỏ (tính tạm tổng tiền, đồng hồ đếm ngược, bật/tắt menu).
+> **Cập nhật 2026-12-24 – đổi kiến trúc.** Trước đây dự án định dùng EJS (server-side rendering). Nhóm đổi sang **trang HTML tĩnh + API JSON** để giữ nguyên giao diện HTML đã thiết kế trong `Frontend-draft/`, không phải viết lại sang EJS. Các tầng backend, quy tắc nghiệp vụ BR-01..BR-10 và `docs/DATABASE.md` **không đổi**.
+
+Ứng dụng gồm hai phần chạy trên cùng một server Express (cùng địa chỉ `http://localhost:3000`):
+- **Giao diện (frontend):** các file HTML/CSS/JS thuần + Bootstrap 5 nằm trong `public/`, Express phục vụ nguyên file bằng `express.static`. JavaScript ở trình duyệt gọi API bằng `fetch()` rồi hiển thị dữ liệu lên trang.
+- **API (backend):** Express chỉ trả **JSON**, mọi đường dẫn bắt đầu bằng `/api`. Server không tạo HTML.
 
 ```text
-Trình duyệt
-   │  ví dụ: GET /tours?cap_do=de
+Trình duyệt mở /tours  ──►  express.static trả public/tours.html (+ css, js)
+        │
+        │  tours.js gọi fetch('/api/tours?cap_do=de')
+        ▼
+routes        /api/... nào → controller nào
    ▼
-routes        URL nào → controller nào
+middlewares   kiểm tra JSON + Origin, đăng nhập, vai trò, dọn đơn hết hạn
    ▼
-middlewares   kiểm tra đăng nhập, vai trò, CSRF, dọn đơn hết hạn
-   ▼
-controllers   đọc req (query, body, params, session), gọi service, chọn view
+controllers   đọc req (query, body, params, session), kiểm tra dữ liệu, gọi service, trả res.json
    ▼
 services      nghiệp vụ: tính giá, giữ chỗ, đổi trạng thái đơn, VNPay, email
    ▼
 models        câu lệnh SQL (đọc/ghi MySQL)
    ▼
 MySQL
-views (EJS)   controller truyền dữ liệu vào → HTML trả về trình duyệt
+        ▲
+        │  JSON {"success": true, "data": ...}
+        │
+tours.js nhận JSON → tạo phần tử bằng createElement/textContent → hiện lên trang
 ```
 
 ## 2. Nguyên tắc chia lớp
 | Lớp | Được làm | Không được làm |
 |---|---|---|
-| `routes/` | Khai báo URL, gắn middleware, gọi hàm controller | Chứa logic, SQL |
-| `middlewares/` | Kiểm tra điều kiện trước khi vào controller | Render trang (trừ chuyển hướng/lỗi) |
-| `controllers/` | Đọc dữ liệu từ `req`, kiểm tra dữ liệu đầu vào, gọi service, `res.render` / `res.redirect` | Viết SQL, tính giá, xử lý trạng thái đơn |
-| `services/` | Toàn bộ quy tắc nghiệp vụ trong `docs/BUSINESS_RULES.md`, mở transaction | Đọc `req`/`res`, render |
+| `routes/` | Khai báo đường dẫn `/api/...`, gắn middleware, gọi hàm controller | Chứa logic, SQL |
+| `middlewares/` | Kiểm tra điều kiện trước khi vào controller; lỗi thì trả JSON lỗi | Gọi SQL trực tiếp, tính giá |
+| `controllers/` | Đọc dữ liệu từ `req`, kiểm tra dữ liệu đầu vào, gọi service, trả `sendOk` / `sendError` (JSON); riêng VNPay return được `res.redirect` sang trang `.html` | Viết SQL, tính giá, xử lý trạng thái đơn, trả HTML |
+| `services/` | Toàn bộ quy tắc nghiệp vụ trong `docs/BUSINESS_RULES.md`, mở transaction | Đọc `req`/`res` |
 | `models/` | Câu lệnh SQL, luôn dùng `?` | Quy tắc nghiệp vụ |
-| `views/` | Hiển thị dữ liệu, vòng lặp, điều kiện hiển thị | Gọi CSDL, tính toán nghiệp vụ |
+| `public/` (trình duyệt) | Trang HTML, CSS, JS gọi API và hiển thị dữ liệu; kiểm tra form sơ bộ cho tiện người dùng | Tính giá chính thức, quyết định quyền, chứa khóa bí mật, dùng `innerHTML` với dữ liệu từ API |
 
 Hàm trong `models/` nhận thêm tham số `conn` (tùy chọn) để dùng chung một transaction do service mở; không truyền `conn` thì dùng pool.
 
@@ -45,31 +53,31 @@ Ecommerce-Trekking-N2/
 │   ├── trekaholic.sql       tạo bảng
 │   └── seed.sql             dữ liệu mẫu
 ├── src/
-│   ├── app.js               khởi động Express, cấu hình EJS, session, static, routes, xử lý lỗi
+│   ├── server.js            điểm khởi động: require app.js rồi app.listen(PORT)
+│   ├── app.js               cấu hình Express: express.static(public), JSON, session, router /api, xử lý 404/lỗi
 │   ├── config/
 │   │   ├── env.js           đọc .env bằng dotenv, xuất object cấu hình
-│   │   └── db.js            pool mysql2/promise (utf8mb4, timezone '+07:00')
-│   ├── routes/
-│   │   ├── index.routes.js       gộp tất cả routes
-│   │   ├── home.routes.js        /
-│   │   ├── tours.routes.js       /tours, /tours/:slug
-│   │   ├── auth.routes.js        /dang-nhap, /dang-ky, /dang-xuat, /quen-mat-khau, /dat-lai-mat-khau/:token
-│   │   ├── cart.routes.js        /gio-hang
-│   │   ├── booking.routes.js     /dat-tour
-│   │   ├── payment.routes.js     /thanh-toan/:maDon, /thanh-toan/vnpay-return, /thanh-toan/vnpay-ipn
-│   │   ├── account.routes.js     /tai-khoan, /tai-khoan/don-hang, /tai-khoan/lich-su
-│   │   ├── pages.routes.js       /tu-van, /chinh-sach, /cau-hoi-thuong-gap
-│   │   └── admin/                dashboard, tours, departures, orders, requests, consultations, users, gear
+│   │   └── db.js            pool mysql2/promise (utf8mb4, timezone '+07:00'), checkConnection()
+│   ├── routes/                   (tất cả gắn dưới /api trong index.routes.js)
+│   │   ├── index.routes.js       gộp routes, gắn checkOrigin, 404 JSON cho /api
+│   │   ├── health.routes.js      GET /api/health, GET /api/health/db (chỉ development)
+│   │   ├── tours.routes.js       GET /api/tours, GET /api/tours/:slug, GET /api/filters
+│   │   ├── auth.routes.js        POST /api/auth/register, /login, /logout, /forgot-password, /reset-password; GET /api/auth/me
+│   │   ├── cart.routes.js        GET/PUT/DELETE /api/cart
+│   │   ├── booking.routes.js     POST /api/bookings (tạo đơn, giữ chỗ), POST /api/bookings/:maDon/cancel
+│   │   ├── payment.routes.js     POST /api/payment/:maDon (tạo URL VNPay), GET /api/payment/vnpay-return, GET /api/payment/vnpay-ipn
+│   │   ├── account.routes.js     GET/PUT /api/account/profile, GET /api/account/orders, /orders/:maDon, /history, POST /orders/:maDon/change-request
+│   │   ├── pages.routes.js       POST /api/consultations (gửi tư vấn)
+│   │   └── admin/                /api/admin/... : dashboard, tours, departures, orders, requests, consultations, users, gear
 │   ├── middlewares/
-│   │   ├── locals.js             đưa user, giỏ hàng, flash vào res.locals cho mọi view
-│   │   ├── requireLogin.js
-│   │   ├── requireRole.js        requireRole('quan_tri'), requireRole('quan_tri','dieu_hanh')
-│   │   ├── csrf.js               tạo và kiểm tra CSRF token cho form POST
+│   │   ├── checkOrigin.js        API ghi dữ liệu: chỉ nhận JSON + Origin đúng (thay CSRF token, xem mục 6)
+│   │   ├── requireLogin.js       chưa đăng nhập → 401 JSON
+│   │   ├── requireRole.js        requireRole('quan_tri'), requireRole('quan_tri','dieu_hanh'); sai vai trò → 403 JSON
 │   │   ├── expireOrders.js       chuyển đơn quá hạn sang 'het_han' (xem BR-01)
 │   │   ├── upload.js             multer: jpg/png/webp, tối đa 2 MB
-│   │   └── errorHandler.js       trang 404 và 500
+│   │   └── errorHandler.js       404/500: JSON cho /api, file 404.html/500.html cho trang
 │   ├── controllers/
-│   │   ├── home.controller.js, tour.controller.js, auth.controller.js, cart.controller.js,
+│   │   ├── health.controller.js, tour.controller.js, auth.controller.js, cart.controller.js,
 │   │   ├── booking.controller.js, payment.controller.js, account.controller.js, page.controller.js
 │   │   └── admin/                một controller cho mỗi mục quản trị
 │   ├── services/
@@ -85,28 +93,31 @@ Ecommerce-Trekking-N2/
 │   │   ├── departure.model.js, gear.model.js, order.model.js, traveler.model.js,
 │   │   ├── orderGear.model.js, payment.model.js, changeRequest.model.js,
 │   │   └── orderLog.model.js, consultation.model.js, passwordReset.model.js, review.model.js
-│   ├── utils/
-│   │   ├── money.js              formatVND(3290000) → "3.290.000đ"
-│   │   ├── bookingCode.js        sinh mã TRK-XXXXXXXX
-│   │   ├── slug.js               tạo slug không dấu
-│   │   └── validators.js         kiểm tra email, số điện thoại, mật khẩu
-│   └── views/
-│       ├── layouts/              (nếu dùng express-ejs-layouts) hoặc dùng include partials
-│       ├── partials/             head.ejs, header.ejs, footer.ejs, tour-card.ejs, flash.ejs, pagination.ejs
-│       ├── home/                 index.ejs
-│       ├── tours/                list.ejs, detail.ejs
-│       ├── auth/                 login.ejs, register.ejs, forgot.ejs, reset.ejs
-│       ├── cart/                 index.ejs
-│       ├── booking/              checkout.ejs
-│       ├── payment/              pay.ejs, result.ejs
-│       ├── account/              profile.ejs, orders.ejs, order-detail.ejs, history.ejs
-│       ├── pages/                consult.ejs, policy.ejs, faq.ejs
-│       ├── admin/                layout riêng và các trang quản trị
-│       └── errors/               404.ejs, 500.ejs
-├── public/
-│   ├── css/style.css
-│   ├── js/                       main.js (menu), booking.js (tạm tính tiền), countdown.js
-│   ├── img/                      logo, ảnh tour, ảnh mặc định
+│   └── utils/
+│       ├── response.js           sendOk(res, data, status), sendError(res, status, message)
+│       ├── money.js              formatVND(3290000) → "3.290.000đ" (dùng cho email)
+│       ├── bookingCode.js        sinh mã TRK-XXXXXXXX
+│       ├── slug.js               tạo slug không dấu
+│       └── validators.js         kiểm tra email, số điện thoại, mật khẩu
+├── public/                       giao diện – Express phục vụ nguyên file (extensions: ['html'])
+│   ├── index.html, tours.html, 404.html, 500.html
+│   ├── tour-chi-tiet.html, dang-nhap.html, dang-ky.html, quen-mat-khau.html, dat-lai-mat-khau.html,
+│   ├── gio-hang.html, dat-tour.html, thanh-toan.html, ket-qua-thanh-toan.html,
+│   ├── tai-khoan.html, don-hang.html, chi-tiet-don.html, lich-su-tour.html,
+│   ├── tu-van.html, chinh-sach.html, cau-hoi-thuong-gap.html, gioi-thieu.html
+│   ├── quan-tri/                 các trang quản trị (index.html, tour.html, lich-khoi-hanh.html, don-dat.html…)
+│   ├── css/
+│   │   ├── style.css             biến màu, font, nút, hero, footer, hiệu ứng .reveal
+│   │   ├── header.css            header + menu điện thoại
+│   │   ├── home.css              trang chủ: slider, thẻ tour, thẻ cấp độ (chép từ draft home-commerce.css)
+│   │   └── <trang>.css           CSS riêng của từng trang khác (nếu cần), ví dụ tours.css
+│   ├── js/
+│   │   ├── api.js                hàm api() bọc fetch, requireLogin(), formatVND()
+│   │   ├── layout.js             chèn header/footer dùng chung, menu, ô tìm kiếm
+│   │   ├── reveal.js             hiệu ứng xuất hiện khi cuộn (IntersectionObserver)
+│   │   ├── slider.js             slider trang chủ
+│   │   └── <trang>.js            mỗi trang một file: home.js, tours.js, tour-chi-tiet.js, gio-hang.js…
+│   ├── images/                   logo, ảnh giao diện, ảnh tour mẫu (rõ nguồn)
 │   └── uploads/                  ảnh do quản trị viên tải lên (không đưa lên GitHub)
 ├── tests/                        test cho services quan trọng (booking, payment)
 ├── .env.example
@@ -119,46 +130,121 @@ Ecommerce-Trekking-N2/
 |---|---|---|
 | Bảng, cột CSDL | tiếng Việt không dấu, snake_case | `lich_khoi_hanh`, `so_cho_trong` |
 | Biến, hàm JavaScript | tiếng Anh, camelCase | `getAvailableSeats`, `createOrder` |
-| File JS | tên.loại.js | `tour.controller.js`, `booking.service.js` |
-| File EJS, thư mục view | tiếng Anh, chữ thường, gạch ngang | `order-detail.ejs` |
-| URL hiển thị cho khách | tiếng Việt không dấu, gạch ngang | `/dat-tour`, `/tai-khoan/don-hang` |
+| File JS backend | tên.loại.js | `tour.controller.js`, `booking.service.js` |
+| Đường dẫn API | `/api/` + tiếng Anh, chữ thường, gạch ngang | `/api/tours`, `/api/auth/forgot-password` |
+| Trang HTML (cũng là URL khách thấy) | tiếng Việt không dấu, chữ thường, gạch ngang; **ngoại lệ:** `index.html`, `tours.html`, `404.html`, `500.html` | `dang-nhap.html` → `/dang-nhap`, `tour-chi-tiet.html?slug=lao-than` |
+| File CSS/JS của trang | trùng tên trang | `tour-chi-tiet.html` ↔ `js/tour-chi-tiet.js` |
+| Trường JSON trong API | giữ đúng tên cột (snake_case) | `{ "ten_tour": "...", "so_cho_trong": 5 }` |
 | Chú thích trong code | tiếng Việt | `// Khóa dòng đợt khởi hành để tránh bán quá chỗ` |
 
-Model đọc từ CSDL trả về đúng tên cột (snake_case); service/controller có thể dùng trực tiếp, không cần đổi tên.
+- Model đọc từ CSDL trả về đúng tên cột (snake_case); service/controller trả thẳng ra JSON, không cần đổi tên.
+- Khi chép trang từ `Frontend-draft/` sang `public/`, **đổi tên file theo quy ước trên** (ví dụ `cart.html` → `gio-hang.html`, `account.html` → `tai-khoan.html`, `tour-detail.html` → `tour-chi-tiet.html`, `ve-trekaholic.html` → `gioi-thieu.html`) và sửa lại các link trỏ tới.
 
 ## 5. Xử lý lỗi và thông báo
-- Lỗi do người dùng (thiếu dữ liệu, hết chỗ): hiển thị ngay trên form hoặc bằng flash message, không làm sập trang.
-- Lỗi hệ thống: `errorHandler.js` ghi log ra console và hiển thị trang 500 thân thiện; không in chi tiết lỗi ra trình duyệt khi `NODE_ENV=production`.
-- Hàm async trong controller bọc bằng try/catch hoặc helper `asyncHandler` để lỗi được chuyển tới `errorHandler`.
+- API luôn trả JSON đúng định dạng ở mục 9, kể cả khi lỗi.
+- Lỗi do người dùng (thiếu dữ liệu, hết chỗ): API trả mã 4xx kèm `message` tiếng Việt dễ hiểu; JS trang hiển thị `message` ngay trên form hoặc bằng thông báo (alert Bootstrap), không làm hỏng trang.
+- Lỗi hệ thống: `errorHandler.js` ghi log ra console; với `/api` trả `{"success": false, "message": "Hệ thống đang gặp sự cố"}` mã 500; với trang thường trả `public/500.html`. Không gửi chi tiết lỗi (stack) về trình duyệt khi `NODE_ENV=production`.
+- Đường dẫn không tồn tại: `/api/...` → JSON 404; trang → `public/404.html` mã 404.
+- Express 5 tự chuyển lỗi của hàm `async` trong controller tới `errorHandler`, không cần `try/catch` ở mọi nơi.
 
 ## 6. Bảo mật
 - Mật khẩu: `bcrypt` (cost 10). Đăng nhập thành công thì tạo lại session (`req.session.regenerate`).
-- Session: cookie `httpOnly`, `sameSite: 'lax'`; `SESSION_SECRET` lấy từ `.env`.
-- Mọi form POST có CSRF token (`middlewares/csrf.js`).
-- EJS: in dữ liệu bằng `<%= %>` (tự escape). Chỉ dùng `<%- %>` cho partial (`include`), không dùng cho dữ liệu người dùng nhập.
+- Session: `express-session`, cookie `httpOnly`, `sameSite: 'lax'`, `secure` khi chạy HTTPS; `SESSION_SECRET` lấy từ `.env`. Trình duyệt gửi cookie tự động khi gọi `fetch` cùng địa chỉ (`credentials: 'same-origin'`).
+- **Chống CSRF – cách A (không dùng CSRF token):**
+  - *Lý do:* giao diện và API cùng một địa chỉ, chỉ đăng nhập bằng cookie session. Ba lớp dưới đây đủ chặn trang web lạ gửi yêu cầu thay người dùng, mà không cần sinh/gửi token ở mọi form → code đơn giản hơn cho nhóm.
+    1. `sameSite: 'lax'`: trình duyệt **không gửi cookie** khi trang web khác gửi POST/PUT/DELETE hoặc gọi `fetch` sang Trekaholic.
+    2. **Chỉ nhận JSON:** API ghi dữ liệu bắt buộc `Content-Type: application/json`. Form HTML của trang lạ không gửi được kiểu này; `fetch` từ trang lạ với JSON sẽ bị trình duyệt chặn (CORS preflight) vì server không bật CORS.
+    3. **Kiểm tra Origin:** header `Origin` (hoặc `Referer` nếu thiếu Origin) phải trùng `APP_URL`. Phòng trường hợp trình duyệt cũ hoặc cấu hình sai.
+  - *Cách làm:* middleware `checkOrigin.js` gắn cho mọi `/api` với phương thức POST, PUT, PATCH, DELETE:
+    - Origin/Referer không khớp `APP_URL` hoặc không có cả hai → 403 `"Yêu cầu không hợp lệ"`.
+    - Không phải JSON → 400 `"Dữ liệu phải gửi dạng JSON"`. Ngoại lệ duy nhất: API upload ảnh (multipart) vẫn kiểm tra Origin.
+    - **Quy tắc đi kèm:** API `GET` không bao giờ thay đổi dữ liệu (trừ `vnpay-return`/`vnpay-ipn` của VNPay, đã được bảo vệ bằng chữ ký); server không bật CORS.
+- **Hiển thị an toàn (chống XSS):** dữ liệu từ API đưa lên trang bằng `textContent`, `value`, `setAttribute` hoặc `document.createElement`. **Không dùng `innerHTML` với dữ liệu từ API hoặc người dùng nhập.** `innerHTML` chỉ được dùng với chuỗi HTML cố định do nhóm viết (ví dụ khung header trong `layout.js`).
 - SQL: chỉ dùng prepared statements; không ghép chuỗi trực tiếp từ dữ liệu người dùng.
-- Phân quyền: kiểm tra ở middleware cho trang, và kiểm tra quyền sở hữu ở service (khách chỉ xem được đơn của mình).
-- Giá luôn tính lại ở server; không tin giá gửi từ trình duyệt.
+- Phân quyền: trình duyệt chỉ dùng `/api/auth/me` để quyết định *hiển thị*; **API tự kiểm tra** bằng `requireLogin` / `requireRole` và kiểm tra quyền sở hữu ở service (khách chỉ xem được đơn của mình). File HTML trong `public/` ai cũng tải được, nên dữ liệu nhạy cảm chỉ được trả qua API đã kiểm tra quyền.
+- Giá luôn tính lại ở server (BR-03); không tin giá, tổng tiền, giảm giá gửi từ trình duyệt.
+- Đường dẫn chuyển về sau đăng nhập (`?next=`) chỉ chấp nhận đường dẫn nội bộ bắt đầu bằng `/` và không bắt đầu bằng `//` (BR-09).
 - Upload: chỉ jpg/png/webp, tối đa 2 MB, đổi tên file ngẫu nhiên.
-- Bí mật (mật khẩu CSDL, khóa VNPay, mật khẩu Gmail) chỉ nằm trong `.env`.
+- Bí mật (mật khẩu CSDL, khóa VNPay, mật khẩu Gmail) chỉ nằm trong `.env`, không bao giờ xuất hiện trong `public/`.
 
 ## 7. Thanh toán VNPay (tóm tắt luồng)
 ```text
-Khách bấm "Thanh toán" → payment.service tạo URL VNPay (vnp_TxnRef = ma_don, số tiền × 100, chữ ký HMAC SHA512)
-→ chuyển khách sang VNPay Sandbox → khách thanh toán bằng thẻ test
-→ VNPay gọi /thanh-toan/vnpay-ipn (server-to-server): kiểm tra chữ ký, số tiền, trạng thái → cập nhật đơn (BR-02) → trả JSON RspCode
-→ VNPay đưa khách về /thanh-toan/vnpay-return: chỉ kiểm tra chữ ký và HIỂN THỊ kết quả, không cập nhật đơn
+Trang thanh-toan.html: khách bấm "Thanh toán" → fetch POST /api/payment/:maDon
+→ payment.service tạo URL VNPay (vnp_TxnRef = ma_don, số tiền × 100, chữ ký HMAC SHA512) → API trả { data: { url } }
+→ JS chuyển khách sang URL VNPay Sandbox → khách thanh toán bằng thẻ test
+→ VNPay gọi GET /api/payment/vnpay-ipn (server-to-server): kiểm tra chữ ký, số tiền, trạng thái → cập nhật đơn (BR-02) → trả JSON RspCode (định dạng của VNPay)
+→ VNPay đưa trình duyệt khách về GET /api/payment/vnpay-return: server CHỈ kiểm tra chữ ký, KHÔNG cập nhật đơn,
+  rồi res.redirect sang /ket-qua-thanh-toan?ma_don=...&ket_qua=thanh_cong | that_bai | sai_chu_ky
+→ ket-qua-thanh-toan.js gọi GET /api/account/orders/:maDon để lấy trạng thái đơn thật và hiển thị
 ```
-Khi chạy trên máy cá nhân, dùng ngrok để có địa chỉ công khai cho IPN. Khi `NODE_ENV=development` có thêm nút "Giả lập thanh toán thành công/thất bại" để demo khi không có mạng.
+- `VNP_RETURN_URL` trong `.env` = `http://localhost:3000/api/payment/vnpay-return`.
+- IPN và return là hai API duy nhất không theo định dạng `{success, ...}`: IPN trả JSON theo yêu cầu của VNPay, return trả chuyển hướng.
+- Khi chạy trên máy cá nhân, dùng ngrok để có địa chỉ công khai cho IPN. Khi `NODE_ENV=development` có thêm API giả lập thanh toán thành công/thất bại để demo khi không có mạng.
 
 ## 8. Thứ tự xây dựng
-1. Khung dự án: `package.json`, `src/app.js`, `config/`, `.env.example`, trang kiểm tra kết nối CSDL.
+1. Khung dự án: `package.json`, `src/app.js`, `config/`, `.env.example`, `GET /api/health`.
 2. CSDL: `database/trekaholic.sql`, `database/seed.sql` theo `docs/DATABASE.md`.
-3. Giao diện chung: partials header/footer, `public/css/style.css`.
-4. Trang khách: trang chủ, danh sách + lọc, chi tiết tour.
-5. Đăng ký, đăng nhập, quên mật khẩu, hồ sơ.
+3. Giao diện chung: `public/js/layout.js` (header/footer), `api.js`, `css/style.css`, `404.html`, `500.html`.
+4. Trang khách: trang chủ, danh sách + lọc, chi tiết tour (API `/api/tours` + trang HTML).
+5. Đăng ký, đăng nhập, quên mật khẩu, hồ sơ (`/api/auth`, `/api/account/profile`).
 6. Giỏ hàng, đặt tour, giữ chỗ.
 7. VNPay, email xác nhận.
 8. Trang tài khoản: đơn hàng, lịch sử, yêu cầu hủy/dời.
-9. Trang quản trị.
+9. Trang quản trị (`public/quan-tri/` + `/api/admin`).
 10. Trang phụ, chức năng "Nên có", kiểm thử, rà soát bảo mật.
+
+## 9. Quy ước frontend – API
+
+### 9.1. Cấu trúc một trang HTML
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <!-- meta viewport, Google Fonts Be Vietnam Pro, Bootstrap 5 CDN, /css/style.css, /css/header.css -->
+</head>
+<body>
+  <div id="site-header"></div>        <!-- layout.js chèn header vào đây -->
+  <main> ... nội dung riêng của trang ... </main>
+  <div id="site-footer"></div>        <!-- layout.js chèn footer vào đây -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/reveal.js"></script>
+  <script src="/js/<trang>.js"></script>
+</body>
+</html>
+```
+- Dùng đường dẫn tuyệt đối (`/css/...`, `/js/...`, `/images/...`) để trang trong `quan-tri/` cũng dùng được.
+- Mỗi trang một file JS riêng; code dùng chung đặt trong `api.js`, `layout.js`. Riêng trang chủ `index.html` dùng `home.css` / `home.js`.
+
+### 9.2. Định dạng JSON
+| Trường hợp | Mã HTTP | Nội dung |
+|---|---|---|
+| Thành công | 200 (201 khi tạo mới) | `{"success": true, "data": ...}` (`data` có thể bỏ khi không có gì trả về) |
+| Dữ liệu gửi lên sai/thiếu | 400 | `{"success": false, "message": "Số điện thoại không hợp lệ"}` |
+| Chưa đăng nhập | 401 | `{"success": false, "message": "Vui lòng đăng nhập"}` |
+| Không đủ quyền / Origin sai | 403 | `{"success": false, "message": "Bạn không có quyền thực hiện"}` |
+| Không tìm thấy | 404 | `{"success": false, "message": "Không tìm thấy tour"}` |
+| Xung đột (hết chỗ, email đã tồn tại, bước chuyển trạng thái sai) | 409 | `{"success": false, "message": "Đợt này không còn đủ chỗ"}` |
+| Lỗi hệ thống | 500 | `{"success": false, "message": "Hệ thống đang gặp sự cố"}` |
+
+Controller dùng `sendOk(res, data, status)` và `sendError(res, status, message)` trong `src/utils/response.js`, không tự viết `res.json` khác định dạng. Có thể thêm `errors` (object theo tên trường) khi cần báo lỗi từng ô của form.
+
+### 9.3. Gọi API từ trình duyệt (`public/js/api.js`)
+- `api(path, { method, body })`: gọi `fetch` với `credentials: 'same-origin'`; có `body` thì gửi `JSON.stringify(body)` và header `Content-Type: application/json`. Nhận về JSON: `success: true` → trả `data`; `success: false` → ném lỗi có `status` và `message` để trang hiển thị.
+- `requireLogin()`: gọi `GET /api/auth/me`; nhận 401 thì chuyển sang `/dang-nhap?next=<đường dẫn hiện tại>`; thành công thì trả thông tin người dùng (id, ho_ten, vai_tro).
+- Trang quản trị gọi `requireLogin()` rồi kiểm tra `vai_tro` để **hiển thị**; quyền thật do API kiểm tra (mục 6).
+- `formatVND(n)`: hiển thị tiền dạng `3.290.000đ`. Chỉ để hiển thị, không dùng kết quả để gửi lên server.
+
+### 9.4. Đăng nhập
+- `POST /api/auth/login` thành công → server lưu `req.session.user` → cookie session (httpOnly, sameSite=lax) tự gửi kèm các lần gọi sau.
+- `GET /api/auth/me` → 200 kèm thông tin người dùng, hoặc 401 khi chưa đăng nhập. `layout.js` gọi API này để đổi menu Tài khoản (Đăng nhập/Đăng ký ↔ tên người dùng, Đăng xuất).
+- `POST /api/auth/logout` → hủy session.
+- JS trình duyệt không lưu mật khẩu, token hay thông tin đăng nhập vào `localStorage`.
+
+### 9.5. Giá tiền
+Server tính lại toàn bộ theo BR-03/BR-04 và trả về `tien_ve`, `tien_thue`, `giam_gia`, `tong_tien`. Trình duyệt chỉ hiển thị; trên trang đặt tour có thể tạm tính để xem trước nhưng số chính thức lấy từ API (ví dụ `GET /api/cart` trả tổng tiền).
+
+### 9.6. Hiệu ứng và giao diện
+- Mọi trang khách dùng lưới Bootstrap 5, kiểm tra ở 375px / 768px / 1280px (xem CLAUDE.md).
+- Section ở trang khách thêm class `.reveal` (CSS trong `style.css`, JS trong `reveal.js`); không dùng cho form và trang quản trị.

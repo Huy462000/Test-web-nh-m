@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trekaholic – đang xây dựng</title>
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<!-- Thêm class "js" để CSS biết trình duyệt chạy JavaScript (dùng cho hiệu ứng .reveal) -->
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/home.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+ <!-- HERO: chữ TREKAHOLIC 3D (kéo để xoay), nền gradient -->
+ <div class="hero"><div class="wrap">
+  <div class="eyebrow">Trekking · Hiking · Cắm trại · Ba miền Việt Nam</div>
+  <div class="fx">
+   <div class="persp" id="persp" title="Kéo để xoay chữ">
+    <h1 class="t3d stage" id="stage" aria-label="Trekaholic"><span class="ly front" id="front">TREKAHOLIC</span></h1>
+   </div>
+  </div>
+  <div class="floor" id="floor"></div>
+  <p class="lead">Website đang được xây dựng. Sắp tới bạn có thể xem cung đường kèm quãng đường, độ cao, độ khó, chọn đợt còn chỗ và đặt tour chỉ trong vài phút.</p>
+  <div class="cta"><a class="btn" href="/tu-van">Gửi yêu cầu tư vấn →</a><a class="btn ghost" href="#cap-do">Xem cấp độ tour</a></div>
+ </div></div>
+
+ <!-- SLIDER: nội dung giới thiệu tự viết (sau này thay bằng banner do Marketing cập nhật – F35) -->
+ <section class="promo-section reveal" aria-label="Giới thiệu Trekaholic">
+  <div class="container">
+   <div class="promo-carousel" id="promo-carousel" aria-roledescription="carousel" aria-label="Giới thiệu Trekaholic">
+    <div class="promo-slide promo-fansipan is-active" aria-hidden="false">
+     <div class="promo-copy"><span class="promo-kicker">Chọn đúng sức mình</span><h2>Mỗi cung đường<br><em>đều có số liệu rõ ràng</em></h2><p>Quãng đường, độ cao tích lũy và cấp độ Dễ – Trung bình – Khó giúp bạn biết trước tour có hợp thể lực không.</p><a class="promo-cta" href="#cap-do">Xem cấp độ <span aria-hidden="true">→</span></a></div><span class="promo-index">01 <i>/ 03</i></span>
+    </div>
+    <div class="promo-slide promo-group" aria-hidden="true">
+     <div class="promo-copy"><span class="promo-kicker">Biết ngay còn chỗ</span><h2>Lịch khởi hành<br><em>cập nhật số chỗ trống</em></h2><p>Chọn đợt còn chỗ, hệ thống giữ chỗ cho bạn 15 phút trong lúc thanh toán.</p><a class="promo-cta" href="/tours">Xem tour <span aria-hidden="true">→</span></a></div><span class="promo-index">02 <i>/ 03</i></span>
+    </div>
+    <div class="promo-slide promo-season" aria-hidden="true">
+     <div class="promo-copy"><span class="promo-kicker">Đi theo nhóm riêng</span><h2>Công ty, lớp học<br><em>muốn đi tour riêng?</em></h2><p>Để lại số người và thời gian dự kiến, đội ngũ Trekaholic sẽ liên hệ tư vấn.</p><a class="promo-cta" href="/tu-van">Gửi yêu cầu <span aria-hidden="true">→</span></a></div><span class="promo-index">03 <i>/ 03</i></span>
+    </div>
+    <button class="promo-arrow promo-prev" type="button" aria-label="Slide trước">‹</button><button class="promo-arrow promo-next" type="button" aria-label="Slide tiếp theo">›</button>
+    <div class="promo-dots" role="group" aria-label="Chọn slide"><button class="is-active" type="button" aria-label="Slide 1" aria-current="true"></button><button type="button" aria-label="Slide 2" aria-current="false"></button><button type="button" aria-label="Slide 3" aria-current="false"></button></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- CẤP ĐỘ TOUR (BR-05) – thay cho lưới tour nổi bật cho tới khi có API /api/tours -->
+ <section class="s featured-tours" id="cap-do" aria-labelledby="level-title"><div class="container">
+  <div class="featured-heading reveal"><div><div class="eb">Cấp độ tour</div><h2 id="level-title">Chọn cung đường hợp thể lực</h2><p>Cấp độ dựa trên quãng đường và độ cao tích lũy; hai chỉ số khác mức thì lấy mức cao hơn.</p></div><a class="featured-all" href="/tours">Xem tất cả tour <span aria-hidden="true">→</span></a></div>
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+   <div class="col reveal"><a class="level-card" href="/tours?cap_do=de"><span class="level-badge level-de">Dễ</span><b>Cho người mới bắt đầu</b><span>Dưới 10 km · độ cao tích lũy dưới 500 m</span></a></div>
+   <div class="col reveal"><a class="level-card" href="/tours?cap_do=trung_binh"><span class="level-badge level-tb">Trung bình</span><b>Đã quen đi bộ đường dài</b><span>10–20 km · độ cao tích lũy 500–1.000 m</span></a></div>
+   <div class="col reveal"><a class="level-card" href="/tours?cap_do=kho"><span class="level-badge level-kho">Khó</span><b>Thử thách thể lực</b><span>Trên 20 km · độ cao tích lũy trên 1.000 m</span></a></div>
+  </div>
+ </div></section>
+
+ <!-- ƯU ĐIỂM -->
+ <div class="feat reveal"><div class="wrap">
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+   <div class="col"><div class="fi" aria-hidden="true">↗</div><b>Thông tin rõ ràng</b><span>Lịch trình từng ngày, dịch vụ bao gồm và chính sách hủy/dời.</span></div>
+   <div class="col"><div class="fi" aria-hidden="true">⏱</div><b>Giữ chỗ 15 phút</b><span>Chỗ của bạn được giữ trong lúc hoàn tất thanh toán.</span></div>
+   <div class="col"><div class="fi" aria-hidden="true">✓</div><b>Thanh toán trực tuyến</b><span>Thanh toán qua VNPay, nhận email xác nhận kèm mã đặt chỗ.</span></div>
+   <div class="col"><div class="fi" aria-hidden="true">❦</div><b>Thuê trang bị kèm tour</b><span>Gậy trekking, balo, lều, túi ngủ… chọn ngay khi đặt tour.</span></div>
+  </div>
+ </div></div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/reveal.js"></script>
+<script src="/js/slider.js"></script>
+<script src="/js/home.js"></script>
+</body>
+</html>

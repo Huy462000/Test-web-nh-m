@@ -5,7 +5,7 @@
 
 - Tên dự án: **Trekaholic** – website đặt tour trekking và cắm trại trực tuyến tại Việt Nam.
 - Loại ứng dụng: ứng dụng đặt dịch vụ (Nhóm B), trọng tâm là lịch khởi hành theo đợt, số chỗ trống, giữ chỗ, trạng thái đơn và thanh toán trực tuyến.
-- Công nghệ: HTML, CSS, JavaScript, Bootstrap 5 (giao diện viết bằng EJS); Node.js (bản LTS) + Express; MySQL (kết nối bằng thư viện mysql2, dùng prepared statements); express-session; bcrypt; Nodemailer; dotenv. Thanh toán chỉ dùng VNPay Sandbox. Quản lý thư viện bằng npm. Không tự đổi sang framework hoặc ngôn ngữ khác khi chưa được nhóm đồng ý.
+- Công nghệ: HTML, CSS, JavaScript, Bootstrap 5 (giao diện là trang HTML tĩnh trong `public/`, gọi API JSON bằng fetch); Node.js (bản LTS) + Express chỉ làm API JSON dưới `/api`; MySQL (kết nối bằng thư viện mysql2, dùng prepared statements); express-session; bcrypt; Nodemailer; dotenv. Thanh toán chỉ dùng VNPay Sandbox. Quản lý thư viện bằng npm. Không tự đổi sang framework hoặc ngôn ngữ khác khi chưa được nhóm đồng ý.
 - Tài liệu cần đọc trước khi làm việc: README.md, REQUIREMENTS.md, docs/business-workflow.md, docs/user-roles.md.
 
 ## 2. Scope

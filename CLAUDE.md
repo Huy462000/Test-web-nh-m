@@ -13,7 +13,8 @@ Người dùng chính của Claude là sinh viên mới học lập trình: gi�
 Khi `docs/business-workflow.md` và `docs/BUSINESS_RULES.md` nói khác nhau, làm theo `docs/BUSINESS_RULES.md`.
 
 ## Công nghệ (không tự đổi)
-- Node.js LTS + Express, giao diện EJS + Bootstrap 5 (CDN), JavaScript thuần ở trình duyệt.
+- Giao diện: HTML/CSS/JavaScript thuần + Bootstrap 5 (CDN), đặt trong `public/`, Express phục vụ bằng `express.static`. JS ở trình duyệt gọi API bằng `fetch()`.
+- Backend: Node.js LTS + Express, chỉ làm API trả JSON; mọi đường dẫn API bắt đầu bằng `/api`. Không dùng EJS hay template engine khác.
 - MySQL qua thư viện `mysql2/promise` (pool), luôn dùng prepared statements (dấu `?`).
 - `express-session`, `bcrypt`, `nodemailer`, `dotenv`, `multer` (upload ảnh), `nodemon` (khi phát triển).
 - Thanh toán: VNPay Sandbox, làm theo tài liệu chính thức của VNPay.
@@ -25,7 +26,7 @@ Khi `docs/business-workflow.md` và `docs/BUSINESS_RULES.md` nói khác nhau, l�
 - `npm test` – chạy test (khi đã có)
 
 ## Quy tắc bắt buộc
-- Đặt code đúng lớp theo `docs/ARCHITECTURE.md`: SQL chỉ trong `src/models/`, nghiệp vụ chỉ trong `src/services/`, `src/views/` chỉ hiển thị.
+- Đặt code đúng lớp theo `docs/ARCHITECTURE.md`: SQL chỉ trong `src/models/`, nghiệp vụ chỉ trong `src/services/`, `public/` chỉ hiển thị (không tính giá, không quyết định quyền). API trả JSON đúng định dạng ở `docs/ARCHITECTURE.md` mục 9; dữ liệu từ API đưa lên trang bằng `textContent`, không dùng `innerHTML`.
 - Tên bảng/cột theo đúng `docs/DATABASE.md`. Cần thêm bảng hoặc cột thì đề xuất trước và cập nhật luôn `docs/DATABASE.md`.
 - Mỗi lần chỉ làm 1 chức năng. Lập kế hoạch trước (liệt kê file sẽ tạo/sửa), chờ tôi đồng ý rồi mới viết code.
 - Không xóa hoặc ghi đè các file tài liệu: README.md, REQUIREMENTS.md, PROJECT_PLAN.md, AGENTS.md, AI_USAGE_LOG.md, CLAUDE.md, docs/.
