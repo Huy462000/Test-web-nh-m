@@ -1,0 +1,69 @@
+<%#
+  Header dùng chung. Dùng navbar của Bootstrap 5:
+  - Màn hình lớn (>= 992px): menu nằm ngang.
+  - Điện thoại / máy tính bảng: menu thu gọn, bấm nút ☰ để mở.
+  Hàm isActive() tô màu mục menu đang mở dựa vào currentPath (lấy từ middleware locals.js).
+%>
+<%
+  const isActive = (path) => (path === '/' ? currentPath === '/' : currentPath.startsWith(path)) ? 'active' : '';
+%>
+<header class="site-header sticky-top">
+  <nav class="navbar navbar-expand-lg" aria-label="Điều hướng chính">
+    <div class="container">
+      <a class="navbar-brand site-brand" href="/">
+        <img src="/img/logo.jpg" alt="" width="40" height="40">
+        <span>TREKAHOLIC</span>
+      </a>
+
+      <button class="navbar-toggler site-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-lg-auto site-nav">
+          <li class="nav-item"><a class="nav-link <%= isActive('/') %>" href="/">Trang chủ</a></li>
+          <li class="nav-item"><a class="nav-link <%= isActive('/tours') %>" href="/tours">Tour</a></li>
+          <li class="nav-item"><a class="nav-link <%= isActive('/tu-van') %>" href="/tu-van">Tư vấn</a></li>
+          <li class="nav-item"><a class="nav-link <%= isActive('/chinh-sach') %>" href="/chinh-sach">Chính sách</a></li>
+        </ul>
+
+        <div class="site-actions">
+          <a class="site-icon-link" href="/tours" aria-label="Tìm tour">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 4.5 4.5"></path></svg>
+            <span class="d-lg-none">Tìm tour</span>
+          </a>
+          <a class="site-icon-link" href="/gio-hang" aria-label="Giỏ hàng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+            <span class="d-lg-none">Giỏ hàng</span>
+            <span class="site-badge"><%= cartCount %></span>
+          </a>
+
+          <div class="dropdown">
+            <button class="site-account-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <%= currentUser ? currentUser.ho_ten : 'Tài khoản' %>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <% if (currentUser) { %>
+                <li><a class="dropdown-item" href="/tai-khoan">Hồ sơ cá nhân</a></li>
+                <li><a class="dropdown-item" href="/tai-khoan/don-hang">Đơn hàng của tôi</a></li>
+                <li><a class="dropdown-item" href="/tai-khoan/lich-su">Lịch sử tour</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form action="/dang-xuat" method="post">
+                    <button class="dropdown-item" type="submit">Đăng xuất</button>
+                  </form>
+                </li>
+              <% } else { %>
+                <li><a class="dropdown-item" href="/dang-nhap">Đăng nhập</a></li>
+                <li><a class="dropdown-item" href="/dang-ky">Đăng ký</a></li>
+              <% } %>
+            </ul>
+          </div>
+
+          <a class="btn btn-trek" href="/tours">Đặt tour</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
