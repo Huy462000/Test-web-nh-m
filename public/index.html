@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trekaholic – đang xây dựng</title>
+<title>Trekaholic – Tour trekking, hiking và cắm trại</title>
 <link rel="icon" type="image/jpeg" href="/images/logo.jpg">
 <!-- Thêm class "js" để CSS biết trình duyệt chạy JavaScript (dùng cho hiệu ứng .reveal) -->
 <script>document.documentElement.classList.add('js');</script>
@@ -28,8 +28,8 @@
    </div>
   </div>
   <div class="floor" id="floor"></div>
-  <p class="lead">Website đang được xây dựng. Sắp tới bạn có thể xem cung đường kèm quãng đường, độ cao, độ khó, chọn đợt còn chỗ và đặt tour chỉ trong vài phút.</p>
-  <div class="cta"><a class="btn" href="/tu-van">Gửi yêu cầu tư vấn →</a><a class="btn ghost" href="#cap-do">Xem cấp độ tour</a></div>
+  <p class="lead">Xem cung đường kèm quãng đường, độ cao, độ khó, chọn đợt còn chỗ và đặt tour chỉ trong vài phút.</p>
+  <div class="cta"><a class="btn" href="/tours">Xem tất cả tour →</a><a class="btn ghost" href="/tu-van">Gửi yêu cầu tư vấn</a></div>
  </div></div>
 
  <!-- SLIDER: nội dung giới thiệu tự viết (sau này thay bằng banner do Marketing cập nhật – F35) -->
@@ -51,8 +51,17 @@
   </div>
  </section>
 
- <!-- CẤP ĐỘ TOUR (BR-05) – thay cho lưới tour nổi bật cho tới khi có API /api/tours -->
- <section class="s featured-tours" id="cap-do" aria-labelledby="level-title"><div class="container">
+ <!-- TOUR NỔI BẬT: 6 thẻ lấy từ GET /api/tours?noi_bat=1 (home.js) – bố cục theo Frontend-draft/index.html -->
+ <section class="s featured-tours" id="tour-noi-bat" aria-labelledby="featured-title"><div class="container">
+  <div class="featured-heading reveal"><div><div class="eb">Tour nổi bật</div><h2 id="featured-title">Cung đường được chọn nhiều nhất</h2><p>Chọn hành trình hợp với thời gian và thể lực của bạn.</p></div><a class="featured-all" href="/tours">Xem tất cả tour <span aria-hidden="true">→</span></a></div>
+  <div class="reveal">
+   <p class="featured-status" id="featured-status">Đang tải tour…</p>
+   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="featured-grid"></div>
+  </div>
+ </div></section>
+
+ <!-- CẤP ĐỘ TOUR (BR-05) -->
+ <section class="s featured-tours level-section" id="cap-do" aria-labelledby="level-title"><div class="container">
   <div class="featured-heading reveal"><div><div class="eb">Cấp độ tour</div><h2 id="level-title">Chọn cung đường hợp thể lực</h2><p>Cấp độ dựa trên quãng đường và độ cao tích lũy; hai chỉ số khác mức thì lấy mức cao hơn.</p></div><a class="featured-all" href="/tours">Xem tất cả tour <span aria-hidden="true">→</span></a></div>
   <div class="row row-cols-1 row-cols-md-3 g-4">
    <div class="col reveal"><a class="level-card" href="/tours?cap_do=de"><span class="level-badge level-de">Dễ</span><b>Cho người mới bắt đầu</b><span>Dưới 10 km · độ cao tích lũy dưới 500 m</span></a></div>

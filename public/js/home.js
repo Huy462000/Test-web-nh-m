@@ -42,3 +42,71 @@
  persp.addEventListener('dblclick',()=>{inertia=14});  // bấm đúp: quay mạnh một vòng
  tick();
 })();
+
+/* ===== TOUR NỔI BẬT: lấy 6 tour từ GET /api/tours?noi_bat=1 =====
+   Thẻ theo bố cục .tour-card của Frontend-draft/index.html (CSS trong home.css).
+   Dữ liệu từ API gán bằng el()/textContent, không dùng innerHTML. */
+(function () {
+  const grid = document.getElementById('featured-grid');
+  if (!grid) return;
+  const status = document.getElementById('featured-status');
+
+  function createTourCard(tour) {
+    const href = '/tour-chi-tiet?slug=' + encodeURIComponent(tour.slug);
+    const col = el('article', 'col');
+    const card = el('div', 'tour-card');
+
+    const photo = el('a', 'tour-photo');
+    photo.href = href;
+    photo.setAttribute('aria-label', 'Xem tour ' + tour.ten_tour);
+    const img = el('img');
+    img.src = tour.anh_dai_dien || '/images/tours/trekking.svg';
+    img.alt = tour.ten_tour;
+    img.loading = 'lazy';
+    photo.append(
+      img,
+      el('span', 'tour-category' + (tour.loai_hinh === 'trekking' ? '' : ' hiking'), LABELS.loai_hinh[tour.loai_hinh] || tour.loai_hinh),
+      el('span', 'tour-level lv-' + tour.cap_do, LABELS.cap_do[tour.cap_do] || tour.cap_do)
+    );
+
+    const body = el('div', 'tour-card-body');
+    const h3 = el('h3');
+    const link = el('a', null, tour.ten_tour);
+    link.href = href;
+    h3.appendChild(link);
+
+    const facts = el('div', 'tour-facts');
+    facts.append(
+      el('span', null, formatNumber(tour.quang_duong_km) + ' km'),
+      el('span', null, '↑ ' + formatNumber(tour.do_cao_tich_luy_m) + ' m'),
+      el('span', null, tour.thoi_luong)
+    );
+
+    const next = tour.dot_gan_nhat
+      ? `Còn ${tour.dot_gan_nhat.so_cho_trong} chỗ · khởi hành ${formatDate(tour.dot_gan_nhat.ngay_di, true)}`
+      : 'Chưa có đợt còn chỗ';
+
+    const price = el('div', 'tour-price');
+    price.append(el('small', null, 'Giá từ'), el('strong', null, formatVND(tour.gia_tu)));
+
+    const detail = el('a', 'tour-detail-link', 'Xem chi tiết');
+    detail.href = href;
+
+    body.append(h3, el('p', 'tour-location', tour.tinh), facts, el('div', 'tour-next', next), price, detail);
+    card.append(photo, body);
+    col.appendChild(card);
+    return col;
+  }
+
+  api('/api/tours?noi_bat=1&moi_trang=6')
+    .then((data) => {
+      grid.textContent = '';
+      data.tours.forEach((tour) => grid.appendChild(createTourCard(tour)));
+      status.hidden = data.tours.length > 0;
+      if (!data.tours.length) status.textContent = 'Chưa có tour nổi bật.';
+    })
+    .catch((error) => {
+      status.hidden = false;
+      showAlert(status, error.message);
+    });
+})();

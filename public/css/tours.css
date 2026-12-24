@@ -1,0 +1,63 @@
+/* =========================================================
+   tours.css – trang danh sách tour (/tours)
+   Phần 1 chép từ Frontend-draft/css/tours-list.css (đã bỏ phần so sánh tour, yêu thích, giảm giá, đánh giá).
+   ========================================================= */
+/* Trang tìm tour: giữ khu vực lọc và kết quả cân đối trên desktop. */
+.tour-listing{padding:20px 0 70px}.tour-listing-inner{width:min(1320px,94%);margin:auto}.tour-filter-panel{position:sticky;top:96px;padding:20px 18px;border:1px solid #e1e7df;border-radius:16px;background:#fff;box-shadow:0 8px 24px #17251b08}.filter-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.filter-eyebrow{color:#768277;font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.filter-heading h2{margin:2px 0;color:#165B33;font-size:20px;font-weight:800}.mobile-filter-close{display:none}
+.filter-group{margin:0;padding:13px 0 11px;border:0;border-top:1px solid #edf0eb}.filter-group legend{float:none;width:auto;margin:0 0 7px;padding:0;color:#29352c;font-size:12px;font-weight:800}.filter-group label{display:flex;align-items:center;gap:9px;min-height:31px;margin:0;color:#4c584e;font-size:11px;cursor:pointer}.filter-group input{width:15px;height:15px;flex:none;margin:0;accent-color:#165B33}.filter-group label>span{flex:1}.filter-group label small{color:#7e897f;font-size:9px}.filter-group label>small{margin-left:auto}.departure-filter{display:grid;gap:7px;padding:12px 0;border-top:1px solid #edf0eb;color:#29352c;font-size:11px;font-weight:800}.departure-filter input{width:100%;padding:8px 9px;border:1px solid #dce4dc;border-radius:8px;color:#3e4c40;font:inherit;font-weight:500}.filter-actions{display:grid;gap:8px;margin-top:12px}.filter-apply,.filter-reset{min-height:39px;padding:8px 12px;border:1px solid #165B33;border-radius:9px;background:#165B33;color:#fff;font-size:11px;font-weight:800;transition:background .2s,color .2s}.filter-apply:hover{background:#104728}.filter-reset{background:#fff;color:#165B33}.filter-reset:hover{background:#edf4ef}
+.mobile-filter-open{display:none}.filter-backdrop{display:none}
+.tour-results{min-width:0}.results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px;border:1px solid #e3e8e1;border-radius:14px;background:#fff}.results-search{display:flex;align-items:center;gap:9px;min-width:180px;flex:1}.results-search svg{width:19px;height:19px;flex:none;fill:none;stroke:#617064;stroke-width:1.8;stroke-linecap:round}.results-search input{width:100%;min-width:0;padding:7px 0;border:0;outline:0;background:transparent;color:#263329;font:inherit;font-size:12px}.results-search button{width:28px;height:28px;border:0;border-radius:50%;background:#f1f4f0;color:#657267;font-size:18px}.sort-control{display:flex;align-items:center;gap:8px;flex:none;color:#657267;font-size:10px}.sort-control select{min-width:145px;padding:8px 28px 8px 10px;border:1px solid #e0e5de;border-radius:8px;background:#fff;color:#263329;font:inherit;font-size:10px}.results-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 12px}.results-summary h2{margin:0;color:#202923;font-size:20px;font-weight:800}.results-summary p{margin:0;color:#748075;font-size:11px}.results-summary strong{color:#165B33;font-size:15px}.active-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.filter-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:99px;background:#edf4ef;color:#165B33;font-size:10px}.filter-chip button{padding:0;border:0;background:none;color:inherit;font-size:14px;line-height:1}
+.catalog-card{position:relative;height:100%;overflow:hidden;border:1px solid #e4e8e1;border-radius:15px;background:#fff;box-shadow:0 5px 18px #17251b08;transition:transform .25s,box-shadow .25s,border-color .25s}.catalog-card:hover{transform:translateY(-5px);border-color:#c5d6c5;box-shadow:0 15px 30px #17251b16}.catalog-photo{position:relative;display:block;height:178px;overflow:hidden;background:#e8eee7}.catalog-photo img{width:100%;height:100%;object-fit:cover;transition:transform .45s}.catalog-card:hover .catalog-photo img{transform:scale(1.05)}.catalog-body{padding:14px}.catalog-topline{display:flex;align-items:center;justify-content:space-between;gap:8px}.catalog-category{display:inline-flex;padding:4px 7px;border-radius:6px;background:#edf4ef;color:#165B33;font-size:9px;font-weight:800}.catalog-level{color:#738074;font-size:9px}.catalog-body h3{margin:9px 34px 4px 0;font-size:14px;font-weight:800;line-height:1.4}.catalog-body h3 a:hover{color:#165B33}.catalog-location{margin:0 0 9px;color:#738074;font-size:10px}.catalog-specs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.catalog-specs span{padding:4px 6px;border-radius:5px;background:#f3f5f2;color:#4c594e;font-size:9px}.catalog-stock{display:inline-flex;margin:1px 0 8px;padding:4px 7px;border-radius:6px;background:#fff3e9;color:#a64b12;font-size:9px;font-weight:700}.catalog-price{display:flex;align-items:baseline;gap:8px;margin:2px 0 11px}.catalog-price strong{color:#165B33;font-size:16px;font-weight:800}.catalog-actions{display:grid;grid-template-columns:40px 1fr;gap:7px}.catalog-detail{display:grid;place-items:center;min-height:36px;border-radius:8px;background:#165B33;color:#fff;font-size:10px;font-weight:800;transition:background .2s}.catalog-detail:hover{background:#104728;color:#fff}
+.no-results{padding:42px 18px;border:1px dashed #cbd6ca;border-radius:14px;background:#fff;text-align:center}.no-results>span{color:#165B33;font-size:28px}.no-results h3{margin:5px 0;color:#253329;font-size:17px}.no-results p{color:#778177;font-size:11px}.no-results button{padding:8px 13px}
+@media(max-width:991.98px){.tour-listing{padding-top:14px}.mobile-filter-open{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:9px 13px;border:1px solid #165B33;border-radius:9px;background:#fff;color:#165B33;font-size:11px;font-weight:800}.mobile-filter-open span{display:grid;min-width:18px;height:18px;place-items:center;border-radius:50%;background:#165B33;color:#fff;font-size:9px}.tour-filter-panel{position:fixed;z-index:111;top:0;bottom:0;left:0;width:min(370px,88vw);overflow:auto;border:0;border-radius:0 16px 16px 0;box-shadow:18px 0 50px #17251b24;transform:translateX(-105%);visibility:hidden;transition:transform .28s ease,visibility .28s}.tour-filter-panel.is-open{transform:translateX(0);visibility:visible}.mobile-filter-close{display:grid;width:32px;height:32px;place-items:center;border:0;border-radius:50%;background:#f1f4f0;color:#4d5c4f;font-size:20px}.filter-backdrop.is-open{position:fixed;z-index:110;inset:0;display:block;background:#101a1280}.results-toolbar{align-items:stretch;flex-direction:column}.sort-control{justify-content:space-between}.sort-control select{flex:1}.catalog-photo{height:185px}}
+@media(max-width:575.98px){.tour-listing-inner{width:92%}.results-summary{margin-top:18px}.catalog-photo{height:205px}}
+@media(prefers-reduced-motion:reduce){.catalog-card,.catalog-photo img,.catalog-detail,.tour-filter-panel{transition:none}}
+@media(max-width:991.98px){body.filters-open{overflow:hidden}}
+
+
+/* CTA trên thẻ tour dùng cùng kiểu khối vuông như header. */
+.catalog-detail{border-radius:0;background:#DCCFA5;color:#123F33;box-shadow:inset 0 -3px #9CAC54}.catalog-detail:hover{background:#9CAC54;color:#123F33}
+
+
+/* Thanh tìm kiếm và sắp xếp rõ ràng, dễ thao tác hơn trên mọi kích thước màn hình. */
+.results-toolbar{gap:14px;padding:12px;border-color:#e0e7df;border-radius:16px;background:#fff;box-shadow:0 7px 22px rgba(31,61,40,.055);outline:0;transition:border-color .2s,box-shadow .2s}.results-toolbar:focus-within{border-color:#9cac54;box-shadow:0 0 0 3px rgba(156,172,84,.13),0 8px 24px rgba(31,61,40,.06)}.results-search{min-height:48px;gap:11px;padding:0 12px;border:1px solid #e5ebe3;border-radius:11px;background:#f8faf7;transition:border-color .2s,background .2s}.results-search:focus-within{border-color:#9cac54;background:#fff}.results-search svg{width:18px;height:18px;color:#345c32}.results-search input{min-height:44px;font-size:13px}.results-search input::placeholder{color:#879288;opacity:1}.results-search button{display:grid;place-items:center;flex:none;width:30px;height:30px;background:#edf2ec;color:#56675a;font-size:17px;transition:background .2s,color .2s}.results-search button:hover{background:#345c32;color:#fff}.sort-control{gap:9px;color:#536256;font-size:11px;font-weight:700;white-space:nowrap}.sort-control select{min-height:44px;min-width:158px;padding:0 34px 0 12px;border-color:#e1e8df;border-radius:10px;background-color:#fff;font-size:12px;cursor:pointer}.sort-control select:focus{border-color:#9cac54;outline:0;box-shadow:0 0 0 3px rgba(156,172,84,.14)}
+@media(max-width:991.98px){.results-toolbar{gap:10px;padding:10px}.sort-control{gap:10px}.sort-control select{min-width:0}}
+@media(max-width:575.98px){.results-toolbar{padding:9px;border-radius:13px}.results-search{min-height:45px;padding:0 10px}.sort-control{align-items:center}.sort-control select{min-height:42px}}
+
+/* ---------- Phần 2: bổ sung cho bản dùng dữ liệu thật ---------- */
+/* Tiêu đề trang (trong draft là khối <style> riêng của tours.html) */
+.listing-hero{padding:56px 0 8px}
+.listing-hero .container{max-width:1240px}
+.listing-hero h1{color:#165B33;font-size:clamp(30px,4vw,46px);font-weight:800}
+.listing-hero p{max-width:650px;color:#69736b}
+
+/* Ô chọn tỉnh trong bộ lọc */
+.filter-group select{width:100%;min-height:40px;margin-top:6px;padding:6px 9px;border:1px solid #dce4dc;border-radius:8px;background:#fff;color:#3e4c40;font:inherit;font-size:11px}
+.departure-filter .date-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.departure-filter .date-row input{min-width:0;min-height:40px;padding:6px 6px;font-size:11px}
+.departure-filter .date-row label{display:grid;gap:4px;font-weight:600;color:#617064}
+
+/* Thẻ tour: chỉ còn 1 nút "Xem chi tiết" (bỏ nút yêu thích) */
+.catalog-actions{grid-template-columns:1fr}
+.catalog-detail{min-height:44px}
+.catalog-price small{color:#748075;font-size:10px}
+.catalog-stock.is-empty{background:#f1f3f0;color:#6d776e}
+.catalog-body p.catalog-desc{margin:0 0 9px;color:#5b665d;font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Trên điện thoại: ô lọc và nút đủ lớn để bấm bằng ngón tay */
+@media(max-width:991.98px){
+ .filter-group label{min-height:40px;font-size:12px}
+ .mobile-filter-open{min-height:44px}
+ .mobile-filter-close{width:44px;height:44px}
+ .filter-apply,.filter-reset{min-height:44px}
+}
+
+/* Dòng đang tải */
+.results-loading{padding:40px 0;color:#748075;text-align:center}
+
+/* Phân trang */
+.tour-pagination{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:28px}
+.tour-pagination button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid #dce5dc;border-radius:9px;background:#fff;color:#165B33;font-size:12px;font-weight:700}
+.tour-pagination button:hover:not(:disabled){background:#edf4ef}
+.tour-pagination button.is-current{border-color:#165B33;background:#165B33;color:#fff}
+.tour-pagination button:disabled:not(.is-current){opacity:.45}

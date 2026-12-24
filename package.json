@@ -10,7 +10,7 @@
     "db:schema": "node scripts/db-schema.js",
     "db:seed": "node scripts/seed.js",
     "db:reset": "npm run db:schema && npm run db:seed",
-    "test": "echo \"Chưa có test\" && exit 0"
+    "test": "node --test tests/*.test.js"
   },
   "engines": {
     "node": ">=20"

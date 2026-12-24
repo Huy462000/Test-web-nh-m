@@ -18,7 +18,7 @@ Cập nhật lần cuối: 2026-12-24
 | 1. Khung dự án (`package.json`, `src/app.js`, `config/`, `.env.example`, `GET /api/health`) | – | Xong |
 | 2. CSDL (`database/schema.sql`, `scripts/seed.js` – trước đây ghi `database/trekaholic.sql`, `database/seed.sql`) | – | Xong |
 | 3. Giao diện chung (`public/js/layout.js`, `api.js`, `css/style.css`, `404.html`, `500.html`) | – | Xong |
-| 4. Trang khách: trang chủ, danh sách + lọc, chi tiết | F01, F02, F03 | Đang làm (mới có trang chủ tạm, chưa có thẻ tour từ API) |
+| 4. Trang khách: trang chủ, danh sách + lọc, chi tiết | F01, F02, F03 | Xong (còn `expireOrders` – làm ở Bước 6) |
 | 5. Đăng ký, đăng nhập, quên mật khẩu, hồ sơ | F05, F06, F08 | Chưa làm |
 | 6. Giỏ hàng, đặt tour, giữ chỗ | F09, F10, F39, F40 | Chưa làm |
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
@@ -36,12 +36,15 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L02 | `public/images/logo.jpg` nặng ~870 KB, nên nén lại (< 50 KB) – nhóm đã nén còn 3,6 KB (60×60 px) | Giao diện chung | Đã xử lý |
 | L03 | Header gọi `/api/auth/me` nhưng API này chưa có (F06) → trình duyệt báo 404 trong Console; menu vẫn hiện bản khách. Nhóm đồng ý xử lý khi làm F06 | Giao diện chung, F06 | Mở (làm ở F06) |
 | L04 | Mỗi thành viên phải tự thêm dòng `DEMO_PASSWORD=...` vào `.env` của mình (đã có trong `.env.example`); thiếu thì `npm run db:seed` dừng và báo lỗi | CSDL | Mở (mỗi người tự làm) |
+| L06 | Chưa có middleware `expireOrders` (BR-01): đơn `cho_thanh_toan` quá hạn chưa được chuyển sang `het_han`. Số chỗ trống vẫn đúng vì câu BR-01 đã bỏ qua đơn hết hạn. Làm cùng `changeOrderStatus` ở Bước 6 | F02, F40 | Mở (làm ở Bước 6) |
+| L07 | Nút "Đặt tour" ở trang chi tiết đang tắt (chưa có giỏ hàng); tổng tiền ở khung đặt tour chỉ là tạm tính | F09, F39 | Mở (làm ở Bước 6) |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
 
 - ~~Bước 2 – CSDL~~: đã xong 2026-12-24 (giá theo đợt đã ghi vào `docs/DATABASE.md` + BR-03).
-- Bước 4 – sau khi có CSDL: API `GET /api/tours`, `GET /api/tours/:slug`; chép `tours.html`, `tour-detail.html` (→ `tour-chi-tiet.html`) từ `Frontend-draft/`, thay dữ liệu viết cứng bằng dữ liệu từ API; thêm lưới thẻ tour nổi bật vào trang chủ.
+- ~~Bước 4~~: đã xong 2026-12-24 (API tour, `tours.html`, `tour-chi-tiet.html`, tour nổi bật trang chủ).
+- Bước 6 – giỏ hàng/đặt tour: nối nút "Đặt tour" ở trang chi tiết vào giỏ (đóng L07); làm `changeOrderStatus` + `expireOrders` (đóng L06); dùng lại `departure.model.findUpcomingWithSeats` / `SEATS_LEFT_SQL` khi tính chỗ trống trong transaction.
 - Bước 5 – F06 đăng nhập: làm `GET /api/auth/me` để đóng L03.
 - Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
 
@@ -67,6 +70,44 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 **Việc tiếp theo**
 - ...
 -->
+
+### 2026-12-24 – Danh sách tour, chi tiết tour, tour nổi bật (F01, F02, F03)
+
+**Tính năng đã xong**
+- `GET /api/tours`: chỉ tour `trang_thai = 'hien'`; lọc kết hợp theo từ khóa `q`, `loai_hinh`, `mien`, `tinh`, `cap_do`, `so_ngay`, `gia_min`/`gia_max` ("giá từ"), `tu_ngay`/`den_ngay` (có đợt mở bán trong khoảng), `noi_bat`; sắp xếp `noi_bat` / `gia_tang` / `gia_giam` / `ngay_gan`; phân trang `trang`, `moi_trang` (≤ 24). Mỗi tour có `gia_tu` (giá thấp nhất của các đợt mở bán sắp tới) và `dot_gan_nhat` (đợt gần nhất còn chỗ, tính theo BR-01). Giá trị lọc sai → 400 "Bộ lọc không hợp lệ".
+- `GET /api/tours/:slug`: thông tin tour, lịch trình, ảnh, các đợt sắp tới kèm `so_cho_trong` (câu SQL BR-01) và `dat_duoc` (mở bán + ngày đi sau hôm nay + còn chỗ). Tour ẩn / không có → 404.
+- `GET /api/filters`: lựa chọn cho bộ lọc (loại hình, miền, cấp độ, tỉnh, thời lượng) kèm số tour.
+- Trang `/tours` theo bố cục `Frontend-draft/tours.html`: panel lọc (ngăn kéo trên điện thoại), ô tìm + sắp xếp, chip bộ lọc đang chọn, phân trang, "Không có tour phù hợp, thử bỏ bớt bộ lọc". Bộ lọc lưu trên URL (gửi link / bấm Quay lại vẫn giữ); ô tìm ở header (`/tours?q=...`) và link cấp độ ở trang chủ (`/tours?cap_do=de`) dùng được luôn.
+- Trang `/tour-chi-tiet?slug=...` theo bố cục `Frontend-draft/tour.html`: hero, thanh tab dính, 4 ô số liệu, giới thiệu + điểm nổi bật, lịch trình mở/đóng từng ngày, bao gồm / không bao gồm / hành lý, bảng lịch khởi hành ("Còn N chỗ" / "Hết chỗ" / "Tạm đóng" / "Hoãn"), chính sách hủy/dời (BR-10), khung đặt tour (chọn đợt đặt được, hạng vé, số khách tối đa = chỗ trống, tạm tính).
+- Trang chủ: mục "Tour nổi bật" 6 thẻ từ `/api/tours?noi_bat=1&moi_trang=6`, đặt trước mục cấp độ; sửa câu "Website đang được xây dựng" ở hero, nút chính trỏ tới `/tours`.
+- Test tự động `tests/tour.service.test.js` (node:test, không cần MySQL): 6 test pass.
+- Đã thử với CSDL thật: 30 tour / 4 trang; `cap_do=de&mien=nam` → 5 tour đều Dễ/Nam; lọc giá 2–4 triệu sắp tăng dần đúng; Bà Đen đợt 09/01 còn 1/12 chỗ; đợt `hoan` (Bạch Mộc Lương Tử) và `dong` (Nhìu Cồ San) → `dat_duoc: false`; ẩn tạm Nhìu Cồ San → mất khỏi danh sách, chi tiết 404 (đã trả lại `hien`).
+- Screenshot Chrome headless ở 375 / 768 / 1280px cho trang chủ, danh sách (có/không lọc, không có kết quả), chi tiết, tour không tồn tại: `scrollWidth` = độ rộng màn hình ở cả 12 ảnh (không cuộn ngang).
+
+**File đã tạo/sửa**
+- Tạo: `src/routes/tours.routes.js`, `src/controllers/tour.controller.js`, `src/services/tour.service.js`, `src/models/tour.model.js`, `src/models/departure.model.js`, `src/models/itinerary.model.js`, `src/models/tourImage.model.js`, `public/tours.html`, `public/css/tours.css`, `public/js/tours.js`, `public/tour-chi-tiet.html`, `public/css/tour-chi-tiet.css`, `public/js/tour-chi-tiet.js`, `tests/tour.service.test.js`.
+- Sửa: `src/routes/index.routes.js` (gắn tours.routes), `public/js/api.js` (thêm `LABELS`, `formatDate`, `formatNumber`, `el`, `showAlert`), `public/index.html`, `public/js/home.js`, `public/css/home.css`, `package.json` (`npm test` = `node --test tests/*.test.js`), `docs/PROGRESS.md`.
+
+**Quyết định quan trọng**
+- "Tour đang mở bán" = tour `trang_thai = 'hien'`; tour chưa có đợt còn chỗ vẫn hiện, thẻ ghi "Chưa có đợt còn chỗ".
+- "Giá từ" lấy theo đợt (BR-03): giá thấp nhất (trọn gói/tự túc) của các đợt `mo_ban` có ngày đi sau hôm nay; chưa có đợt thì lấy giá gốc ở bảng `tour`.
+- Đợt khởi hành **hôm nay** không đặt được nữa (`ngay_di > hôm nay`), hiện "Ngừng nhận khách".
+- Ngày trả về dạng chuỗi `YYYY-MM-DD` (`DATE_FORMAT` trong SQL) để không lệch múi giờ khi chuyển JSON.
+- Câu có LIMIT/OFFSET dùng `pool.query` (vẫn dùng dấu `?`) vì mysql2 hay lỗi LIMIT trong prepared statement; cột sắp xếp chọn từ bảng tra cố định.
+- Nhiều giá trị cùng nhóm gửi dạng `cap_do=de,kho` (cùng nhóm = HOẶC, khác nhóm = VÀ). Gửi `?cap_do=a&cap_do=b` → 400.
+- CSS của `tour.html` (draft) được giới hạn trong `.tour-detail` và đổi tên `.hero` → `.tour-hero`, `.row` → `.sum-row`, `.card` → `.t-card` để không đè Bootstrap và trang chủ.
+- Bỏ khỏi bản nháp: biểu đồ độ cao, bản đồ (không có tọa độ), form nhận lịch trình qua email, hướng dẫn viên, đánh giá/sao/số khách đã đi (tránh đánh giá giả – F15 làm sau), giá gạch/% giảm, đặt cọc 30%, yêu thích, so sánh tour; sắp xếp "Đánh giá cao nhất" → "Khởi hành sớm nhất".
+- `.reveal` gắn cho section tĩnh (thẻ dựng sau khi fetch nằm trong section đó nên không cần sửa `reveal.js`); không gắn cho panel lọc và khung đặt tour (là form).
+
+**Lỗi còn tồn**
+- L03, L05, L06, L07 (xem mục 2).
+- Tìm kiếm dùng LIKE với collation `utf8mb4_unicode_ci`: gõ không dấu vẫn ra kết quả với đa số chữ (vd. "lao than"), nhưng chữ "đ" phải gõ đúng "đ".
+- Ảnh SVG giữ chỗ có in sẵn chữ loại hình (TREKKING…) nên thẻ tour hiện nhãn loại hình 2 lần; hết khi thay ảnh thật (L05).
+- Trên điện thoại, khung đặt tour nằm cuối trang (giống bản nháp); có nút "Chọn đợt khởi hành" và nút "Chọn" ở bảng lịch để nhảy xuống.
+
+**Việc tiếp theo**
+- Bước 5 – F05/F06/F08: đăng ký, đăng nhập, `GET /api/auth/me` (đóng L03), quên mật khẩu, hồ sơ.
+- Bước 6 – giỏ hàng, đặt tour, giữ chỗ (đóng L06, L07).
 
 ### 2026-12-24 – Giai đoạn 1: CSDL `trekaholic` + dữ liệu mẫu
 

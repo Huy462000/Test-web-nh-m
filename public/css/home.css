@@ -34,3 +34,15 @@ footer{background:#345C32;color:#EAF8EF;padding:36px 0 20px;font-size:12px}foote
 .level-badge{align-self:flex-start;padding:3px 12px;border-radius:99px;color:#fff;font-size:12px;font-weight:700}
 .level-de{background:#3f8f4e}.level-tb{background:#c98a12}.level-kho{background:#c2410c}
 @media(prefers-reduced-motion:reduce){.level-card{transition:none}.level-card:hover{transform:none}}
+
+/* ---------- Thẻ tour nổi bật dùng dữ liệu thật (GET /api/tours?noi_bat=1) ---------- */
+/* Nhãn cấp độ ở góc phải ảnh (thay cho nhãn % giảm giá của bản nháp) */
+.tour-level{position:absolute;z-index:1;top:13px;right:13px;padding:5px 9px;border-radius:99px;background:#fff;color:#165B33;font-size:10px;font-weight:800}
+.tour-level.lv-trung_binh{color:#8a5a00}
+.tour-level.lv-kho{background:#e8590c;color:#fff}
+.tour-card-body h3{margin-right:0}
+.tour-next{display:inline-flex;margin:0 0 2px;padding:4px 7px;border-radius:6px;background:#fff3e9;color:#a64b12;font-size:10px;font-weight:700}
+.tour-price small{color:#748075;font-size:10px}
+.tour-detail-link{min-height:44px}
+.featured-status{color:#748075;font-size:13px}
+.level-section{padding-top:10px}

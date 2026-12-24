@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi tiết tour | Trekaholic</title>
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<!-- Thêm class "js" để CSS biết trình duyệt chạy JavaScript (dùng cho hiệu ứng .reveal) -->
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/tour-chi-tiet.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="tour-detail">
+ <!-- Đang tải / không tìm thấy tour (tour-chi-tiet.js bật/tắt) -->
+ <div class="wrap state-box" id="state-loading"><p>Đang tải thông tin tour…</p></div>
+ <div class="wrap state-box" id="state-error" hidden>
+  <h1 id="error-title">Không tìm thấy tour</h1>
+  <p id="error-message">Tour có thể đã ngừng mở bán hoặc đường dẫn không đúng.</p>
+  <a class="btn" href="/tours">Xem các tour khác →</a>
+ </div>
+
+ <div id="tour-content" hidden>
+  <!-- HERO: ảnh đại diện làm nền -->
+  <div class="tour-hero" id="tour-hero"><div class="wrap">
+   <nav class="bc" aria-label="Đường dẫn"><a href="/">Trang chủ</a> › <a href="/tours">Tour</a> › <span id="bc-name"></span></nav>
+   <div class="tags" id="hero-tags"></div>
+   <h1 id="tour-name"></h1>
+   <p id="tour-short"></p>
+   <div class="meta" id="hero-meta"></div>
+  </div></div>
+
+  <div class="tabs"><div class="wrap" id="tabs">
+   <a href="#tong-quan" class="on">Tổng quan</a><a href="#lich-trinh">Lịch trình</a><a href="#bao-gom">Bao gồm</a><a href="#lich-khoi-hanh">Lịch khởi hành</a><a href="#chinh-sach">Chính sách</a>
+  </div></div>
+
+  <div class="wrap cols">
+   <div class="row g-4 align-items-start">
+    <div class="col-lg-8">
+     <!-- TỔNG QUAN -->
+     <section class="t-section reveal" id="tong-quan">
+      <div class="stats">
+       <div class="stat"><span class="ic" aria-hidden="true">↗</span><small>Quãng đường</small><b id="stat-km"></b></div>
+       <div class="stat"><span class="ic" aria-hidden="true">▲</span><small>Độ cao tích lũy</small><b id="stat-up"></b></div>
+       <div class="stat"><span class="ic" aria-hidden="true">⛰</span><small>Đỉnh cao nhất</small><b id="stat-peak"></b></div>
+       <div class="stat"><span class="ic" aria-hidden="true">●</span><small>Cấp độ</small><b id="stat-level"></b></div>
+      </div>
+      <div class="t-card">
+       <h2 style="font-size:18px">Giới thiệu cung đường</h2>
+       <p class="desc" id="tour-desc"></p>
+       <div class="chk" id="tour-highlights"></div>
+       <div class="gal" id="tour-gallery"></div>
+      </div>
+     </section>
+
+     <!-- LỊCH TRÌNH -->
+     <section class="t-section reveal" id="lich-trinh">
+      <div class="eb">Lịch trình</div><h2 id="itinerary-title">Lịch trình từng ngày</h2>
+      <div id="day-list"></div>
+     </section>
+
+     <!-- BAO GỒM -->
+     <section class="t-section reveal" id="bao-gom">
+      <div class="eb">Chi phí tour</div><h2>Giá tour bao gồm những gì?</h2>
+      <div class="inc">
+       <div class="t-card yes"><h3 style="margin-bottom:10px">Đã bao gồm</h3><ul id="inc-yes"></ul></div>
+       <div class="t-card no"><h3 style="margin-bottom:10px">Không bao gồm</h3><ul id="inc-no"></ul></div>
+      </div>
+      <div class="t-card" style="margin-top:14px" id="prepare-card"><h3>Hành lý nên mang theo</h3><div class="chips" id="prepare-list"></div></div>
+     </section>
+
+     <!-- LỊCH KHỞI HÀNH -->
+     <section class="t-section reveal" id="lich-khoi-hanh">
+      <div class="eb">Lịch khởi hành</div><h2>Chọn đợt còn chỗ</h2>
+      <div class="t-card">
+       <table class="dep-table">
+        <thead><tr><th>Ngày đi – về</th><th>Trọn gói</th><th>Tự túc</th><th>Chỗ trống</th><th><span class="visually-hidden">Chọn</span></th></tr></thead>
+        <tbody id="dep-rows"></tbody>
+       </table>
+       <p class="mt-2 mb-0" style="font-size:11px;color:var(--mu)">Trọn gói: có xe đưa đón. Tự túc: bạn tự di chuyển tới điểm tập trung. Giá tính theo người.</p>
+      </div>
+     </section>
+
+     <!-- CHÍNH SÁCH HỦY / DỜI (BR-10) -->
+     <section class="t-section reveal" id="chinh-sach">
+      <div class="eb">Chính sách</div><h2>Hủy và dời tour</h2>
+      <div class="t-card policy">
+       <ul class="mb-0">
+        <li>Sau khi thanh toán, bạn gửi yêu cầu hủy hoặc dời tour trong mục <b>Đơn hàng của tôi</b>, <b>trước ngày khởi hành</b>.</li>
+        <li>Dời tour: chọn một đợt khác của cùng tour đang mở bán và còn đủ chỗ cho số người trong đơn.</li>
+        <li>Mỗi đơn chỉ có một yêu cầu đang chờ xử lý; nhân viên Trekaholic sẽ duyệt và báo kết quả.</li>
+        <li>Yêu cầu hủy được duyệt: Trekaholic liên hệ để hoàn tiền thủ công theo chính sách tại thời điểm hủy.</li>
+       </ul>
+       <a href="/chinh-sach" class="d-inline-block mt-2" style="font-size:12px;color:var(--g);font-weight:700">Xem đầy đủ chính sách →</a>
+      </div>
+     </section>
+
+     <div class="cta-box reveal"><div><h3 style="font-size:18px" id="cta-title">Chọn ngày và giữ chỗ</h3><div style="font-size:12px;opacity:.8">Chỗ được giữ 15 phút trong lúc bạn thanh toán.</div></div><a class="btn" href="#dat-tour">Chọn đợt khởi hành</a></div>
+    </div>
+
+    <!-- KHUNG ĐẶT TOUR (form → không dùng .reveal). Giá ở đây chỉ là tạm tính; giá chính thức do server tính (BR-03) -->
+    <div class="col-lg-4">
+     <aside class="t-card book" id="dat-tour" aria-label="Đặt tour">
+      <small style="font-size:10px;color:var(--mu);text-transform:uppercase">Giá từ</small>
+      <div class="price" id="book-price-from"></div>
+      <div style="font-size:11px;color:var(--mu)">/ khách</div>
+      <div class="warn" id="book-warn" hidden></div>
+      <div id="book-form">
+       <label>Chọn ngày khởi hành<select id="book-departure"></select></label>
+       <label>Hạng vé<select id="book-class">
+        <option value="tron_goi">Trọn gói (có xe đưa đón)</option>
+        <option value="tu_tuc">Tự túc di chuyển</option>
+       </select></label>
+       <label>Số khách<div class="qty"><button id="qty-minus" type="button" aria-label="Bớt 1 khách">−</button><b id="qty-value" aria-live="polite">1 khách</b><button id="qty-plus" type="button" aria-label="Thêm 1 khách">+</button></div></label>
+       <div class="prog"><i id="seat-bar"></i></div><div class="seat-note" id="seat-note"></div>
+       <div class="sum-row"><span id="calc-text"></span><span id="calc-sub"></span></div>
+       <div class="tot"><span>Tạm tính</span><b id="calc-total"></b></div>
+      </div>
+      <button class="btn" type="button" id="book-button" disabled>Đặt tour</button>
+      <p class="soon">Đặt tour trực tuyến sẽ mở ở bước Giỏ hàng. Tổng tiền chính thức được tính lại khi đặt.</p>
+      <a class="btn line" href="/tu-van">Gửi yêu cầu tư vấn</a>
+      <div class="trust"><span>✓ Giữ chỗ 15 phút khi đặt</span><span>✓ Thanh toán trực tuyến qua VNPay</span><span>✓ Gửi yêu cầu hủy/dời trước ngày khởi hành</span></div>
+     </aside>
+    </div>
+   </div>
+  </div>
+ </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/tour-chi-tiet.js"></script>
+<script src="/js/reveal.js"></script>
+</body>
+</html>

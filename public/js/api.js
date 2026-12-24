@@ -74,3 +74,45 @@ async function requireLogin() {
 function formatVND(amount) {
   return Number(amount || 0).toLocaleString('vi-VN') + 'đ';
 }
+
+/* ---------- Hàm hiển thị dùng chung (chỉ để HIỂN THỊ) ---------- */
+
+/** Nhãn tiếng Việt cho các giá trị ENUM trả về từ API. */
+const LABELS = {
+  loai_hinh: { trekking: 'Trekking', hiking: 'Hiking', camping: 'Cắm trại' },
+  mien: { bac: 'Miền Bắc', trung: 'Miền Trung', nam: 'Miền Nam' },
+  cap_do: { de: 'Dễ', trung_binh: 'Trung bình', kho: 'Khó' },
+  trang_thai_dot: { mo_ban: 'Mở bán', dong: 'Tạm đóng', hoan: 'Hoãn', huy: 'Đã hủy' },
+};
+
+/** Ngày từ API '2027-01-09' → '09/01/2027' (hoặc '09/01' khi short = true). */
+function formatDate(isoDate, short = false) {
+  if (!isoDate) return '';
+  const [y, m, d] = String(isoDate).slice(0, 10).split('-');
+  return short ? `${d}/${m}` : `${d}/${m}/${y}`;
+}
+
+/** Số có dấu chấm ngăn cách: 1300 → "1.300". */
+function formatNumber(n) {
+  return Number(n || 0).toLocaleString('vi-VN');
+}
+
+/**
+ * Tạo phần tử HTML an toàn: chữ luôn gán bằng textContent (không dùng innerHTML với dữ liệu API).
+ * Ví dụ: el('span', 'tag', tour.tinh)
+ */
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+
+/** Hiện thông báo lỗi (alert Bootstrap) vào khung `container`, thay nội dung cũ. */
+function showAlert(container, message, type = 'danger') {
+  if (!container) return;
+  container.textContent = '';
+  const box = el('div', `alert alert-${type}`, message);
+  box.setAttribute('role', 'alert');
+  container.appendChild(box);
+}

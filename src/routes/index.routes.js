@@ -5,6 +5,7 @@ const express = require('express');
 const checkOrigin = require('../middlewares/checkOrigin');
 const { apiNotFound } = require('../middlewares/errorHandler');
 const healthRoutes = require('./health.routes');
+const toursRoutes = require('./tours.routes');
 
 const router = express.Router();
 
@@ -12,6 +13,7 @@ const router = express.Router();
 router.use(checkOrigin);
 
 router.use(healthRoutes);
+router.use(toursRoutes);   // /api/tours, /api/tours/:slug, /api/filters
 
 // Không khớp API nào → 404 dạng JSON
 router.use(apiNotFound);

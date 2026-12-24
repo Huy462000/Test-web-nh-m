@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danh sách tour | Trekaholic</title>
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<!-- Thêm class "js" để CSS biết trình duyệt chạy JavaScript (dùng cho hiệu ứng .reveal) -->
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/tours.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+ <!-- Tiêu đề trang -->
+ <section class="listing-hero reveal"><div class="container">
+  <span class="eb">Trekaholic · Chọn hành trình</span>
+  <h1>Danh sách tour</h1>
+  <p>Trekking, hiking và cắm trại khắp ba miền. Lọc theo cấp độ, địa điểm, giá và ngày khởi hành để tìm cung đường hợp sức mình.</p>
+ </div></section>
+
+ <section class="tour-listing container-fluid">
+  <div class="tour-listing-inner">
+   <button class="mobile-filter-open" id="open-filters" type="button" aria-controls="tour-filter-panel" aria-expanded="false">☷ Bộ lọc <span id="mobile-filter-count">0</span></button>
+   <div class="filter-backdrop" id="filter-backdrop"></div>
+   <div class="row g-4 align-items-start">
+
+    <!-- BỘ LỌC: các lựa chọn lấy từ GET /api/filters (tours.js tạo phần tử) -->
+    <aside class="col-lg-3" aria-label="Bộ lọc tour">
+     <section class="tour-filter-panel" id="tour-filter-panel">
+      <div class="filter-heading"><div><span class="filter-eyebrow">Tùy chỉnh</span><h2>Bộ lọc tour</h2></div><button class="mobile-filter-close" id="close-filters" type="button" aria-label="Đóng bộ lọc">×</button></div>
+      <fieldset class="filter-group"><legend>Loại hình</legend><div data-options="loai_hinh"></div></fieldset>
+      <fieldset class="filter-group"><legend>Địa điểm</legend><div data-options="mien"></div>
+       <label class="visually-hidden" for="filter-tinh">Tỉnh</label>
+       <select id="filter-tinh"><option value="">Tất cả tỉnh</option></select>
+      </fieldset>
+      <fieldset class="filter-group"><legend>Cấp độ</legend><div data-options="cap_do"></div></fieldset>
+      <fieldset class="filter-group"><legend>Thời lượng</legend><div data-options="so_ngay"></div></fieldset>
+      <fieldset class="filter-group"><legend>Khoảng giá (giá từ)</legend>
+       <label><input type="radio" name="gia" value=""><span>Tất cả</span></label>
+       <label><input type="radio" name="gia" value="0-1999999"><span>Dưới 2 triệu</span></label>
+       <label><input type="radio" name="gia" value="2000000-4000000"><span>2 – 4 triệu</span></label>
+       <label><input type="radio" name="gia" value="4000001-"><span>Trên 4 triệu</span></label>
+      </fieldset>
+      <div class="departure-filter">Ngày khởi hành
+       <div class="date-row">
+        <label>Từ ngày<input id="filter-tu-ngay" type="date"></label>
+        <label>Đến ngày<input id="filter-den-ngay" type="date"></label>
+       </div>
+      </div>
+      <div class="filter-actions"><button class="filter-apply" id="apply-filters" type="button">Xem kết quả</button><button class="filter-reset" id="clear-filters" type="button">Xóa bộ lọc</button></div>
+     </section>
+    </aside>
+
+    <!-- KẾT QUẢ -->
+    <section class="col-lg-9 tour-results reveal" aria-labelledby="results-title">
+     <div class="results-toolbar">
+      <form class="results-search" id="search-form" role="search">
+       <label class="visually-hidden" for="tour-keyword">Tìm theo tên tour hoặc địa điểm</label>
+       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 4.5 4.5"></path></svg>
+       <input id="tour-keyword" type="search" placeholder="Tìm theo tên tour hoặc địa điểm…" maxlength="100">
+       <button id="clear-keyword" type="button" aria-label="Xóa nội dung tìm kiếm">×</button>
+      </form>
+      <label class="sort-control">Sắp xếp<select id="tour-sort">
+       <option value="noi_bat">Nổi bật nhất</option>
+       <option value="gia_tang">Giá: Thấp đến Cao</option>
+       <option value="gia_giam">Giá: Cao đến Thấp</option>
+       <option value="ngay_gan">Khởi hành sớm nhất</option>
+      </select></label>
+     </div>
+     <div class="results-summary"><h2 id="results-title">Tour phù hợp</h2><p><strong id="result-count">0</strong> tour tìm thấy</p></div>
+     <div class="active-filters" id="active-filters" aria-live="polite"></div>
+     <div id="results-alert"></div>
+     <p class="results-loading" id="results-loading">Đang tải tour…</p>
+     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" id="tour-results-grid"></div>
+     <div class="no-results" id="no-results" hidden><span aria-hidden="true">⌕</span><h3>Không có tour phù hợp, thử bỏ bớt bộ lọc</h3><p>Bạn có thể đổi từ khóa, bỏ bớt điều kiện hoặc chọn khoảng ngày rộng hơn.</p><button class="filter-reset" type="button" data-reset-filters>Xóa bộ lọc</button></div>
+     <nav class="tour-pagination" id="tour-pagination" aria-label="Phân trang"></nav>
+    </section>
+   </div>
+  </div>
+ </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/reveal.js"></script>
+<script src="/js/tours.js"></script>
+</body>
+</html>
