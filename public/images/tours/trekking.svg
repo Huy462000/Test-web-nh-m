@@ -11,5 +11,5 @@
   <path d="M0 520 L220 300 L360 420 L560 200 L760 430 L900 330 L1200 560 L1200 675 L0 675 Z" fill="#5d7b6f"/>
   <path d="M0 600 L260 430 L460 560 L700 400 L940 580 L1200 470 L1200 675 L0 675 Z" fill="#2f4f3e"/>
   <path d="M560 200 L520 240 L545 238 L560 222 L578 240 L600 240 Z" fill="#fff" opacity="0.85"/>
-  <text x="60" y="630" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="44" font-weight="700" fill="#fff" opacity="0.9">TREKKING</text>
+  <text x="600" y="630" text-anchor="middle" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="44" font-weight="700" fill="#fff" opacity="0.9">TREKKING</text>
 </svg>
