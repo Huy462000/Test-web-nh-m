@@ -273,6 +273,7 @@ CREATE TABLE tu_van (
   email            VARCHAR(150) NULL,
   tour_id          INT UNSIGNED NULL,
   so_nguoi_du_kien SMALLINT UNSIGNED NULL,
+  ngay_du_kien     DATE NULL,
   noi_dung         TEXT NOT NULL,
   trang_thai       ENUM('moi','da_xu_ly') NOT NULL DEFAULT 'moi',
   nguoi_xu_ly_id   INT UNSIGNED NULL,

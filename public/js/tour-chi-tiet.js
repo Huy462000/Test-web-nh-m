@@ -351,6 +351,8 @@
     renderInfo();
     renderDepartures();
     renderBookingBox();
+    // Nút "Cần tư vấn" mở trang tư vấn và chọn sẵn tour này (F07)
+    $('consult-link').href = '/tu-van?tour=' + encodeURIComponent(tour.slug);
     $('state-loading').hidden = true;
     $('tour-content').hidden = false;
     watchTabs();

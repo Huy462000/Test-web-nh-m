@@ -72,6 +72,7 @@ Ecommerce-Trekking-N2/
 │   │   ├── payment.routes.js     POST /api/payment/:maDon (tạo URL VNPay), GET /api/payment/vnpay-return, GET /api/payment/vnpay-ipn
 │   │   ├── account.routes.js     GET/PUT /api/account/profile, PUT /api/account/password, GET /api/account/orders (?trang_thai=&page=), /orders/:maDon, /trips (thay cho /history – cập nhật 2026-12-26), POST /orders/:maDon/change-request (Bước 8, chưa làm)
 │   │   ├── pages.routes.js       POST /api/consultations (gửi tư vấn)
+│   │   ├── consultation.routes.js GET /api/consultations/tours (tour cho ô chọn), POST /api/consultations (thay cho pages.routes.js – cập nhật 2026-12-26)
 │   │   └── admin/                /api/admin/... : dashboard, tours, departures, orders, requests, consultations, users, gear
 │   ├── middlewares/
 │   │   ├── checkOrigin.js        API ghi dữ liệu: chỉ nhận JSON + Origin đúng (thay CSRF token, xem mục 6)
@@ -79,10 +80,12 @@ Ecommerce-Trekking-N2/
 │   │   ├── requireRole.js        requireRole('quan_tri'), requireRole('quan_tri','dieu_hanh'); sai vai trò → 403 JSON
 │   │   ├── expireOrders.js       chuyển đơn quá hạn sang 'het_han' (xem BR-01)
 │   │   ├── upload.js             multer: jpg/png/webp, tối đa 2 MB
+│   │   ├── limitConsultation.js  chống spam form tư vấn: tối đa 3 lần/10 phút theo session và IP → 429 (thêm 2026-12-26)
 │   │   └── errorHandler.js       404/500: JSON cho /api, file 404.html/500.html cho trang
 │   ├── controllers/
 │   │   ├── health.controller.js, tour.controller.js, auth.controller.js, cart.controller.js,
 │   │   ├── booking.controller.js, payment.controller.js, account.controller.js, page.controller.js
+│   │   ├── consultation.controller.js   tư vấn F07 + ô bẫy honeypot (thay cho page.controller.js – cập nhật 2026-12-26)
 │   │   └── admin/                một controller cho mỗi mục quản trị
 │   ├── services/
 │   │   ├── tour.service.js       tìm kiếm, lọc, phân trang, chi tiết tour + số chỗ trống
@@ -109,7 +112,7 @@ Ecommerce-Trekking-N2/
 │   ├── tour-chi-tiet.html, dang-nhap.html, dang-ky.html, quen-mat-khau.html, dat-lai-mat-khau.html,
 │   ├── gio-hang.html, dat-tour.html, xac-nhan-don.html (thay cho thanh-toan.html – cập nhật 2026-12-26), ket-qua-thanh-toan.html,
 │   ├── tai-khoan.html, don-hang.html, don-hang-chi-tiet.html (thay cho chi-tiet-don.html – cập nhật 2026-12-26), lich-su-tour.html,
-│   ├── tu-van.html, chinh-sach.html, cau-hoi-thuong-gap.html, gioi-thieu.html
+│   ├── tu-van.html, chinh-sach.html, cau-hoi-thuong-gap.html, gioi-thieu.html, tin-tuc.html (thêm 2026-12-26: bài viết mẫu dạng tĩnh)
 │   ├── quan-tri/                 các trang quản trị (index.html, tour.html, lich-khoi-hanh.html, don-dat.html…)
 │   ├── css/
 │   │   ├── style.css             biến màu, font, nút, hero, footer, hiệu ứng .reveal
@@ -118,6 +121,7 @@ Ecommerce-Trekking-N2/
 │   │   ├── auth.css              dùng chung cho 4 trang đăng nhập/đăng ký/quên/đặt lại mật khẩu (thêm 2026-12-24)
 │   │   ├── booking.css           dùng chung cho 3 trang đặt tour: gio-hang, dat-tour, xac-nhan-don (thêm 2026-12-26)
 │   │   ├── account.css           dùng chung cho 4 trang tài khoản: tai-khoan, don-hang, don-hang-chi-tiet, lich-su-tour (thêm 2026-12-26)
+│   │   ├── pages.css             dùng chung cho các trang thông tin + tư vấn: gioi-thieu, chinh-sach, tin-tuc, cau-hoi-thuong-gap, tu-van, quan-tri tạm (thêm 2026-12-26)
 │   │   └── <trang>.css           CSS riêng của từng trang khác (nếu cần), ví dụ tours.css
 │   ├── js/
 │   │   ├── api.js                hàm api() bọc fetch, requireLogin(), formatVND()
@@ -235,6 +239,7 @@ Trang xac-nhan-don.html (trước đây ghi thanh-toan.html): khách bấm "Than
 | Không đủ quyền / Origin sai | 403 | `{"success": false, "message": "Bạn không có quyền thực hiện"}` |
 | Không tìm thấy | 404 | `{"success": false, "message": "Không tìm thấy tour"}` |
 | Xung đột (hết chỗ, email đã tồn tại, bước chuyển trạng thái sai) | 409 | `{"success": false, "message": "Đợt này không còn đủ chỗ"}` |
+| Gửi quá nhiều lần (chống spam form tư vấn – thêm 2026-12-26) | 429 | `{"success": false, "message": "Bạn gửi quá nhiều yêu cầu, vui lòng thử lại sau ít phút"}` |
 | Lỗi hệ thống | 500 | `{"success": false, "message": "Hệ thống đang gặp sự cố"}` |
 
 Controller dùng `sendOk(res, data, status)` và `sendError(res, status, message)` trong `src/utils/response.js`, không tự viết `res.json` khác định dạng. Có thể thêm `errors` (object theo tên trường) khi cần báo lỗi từng ô của form.

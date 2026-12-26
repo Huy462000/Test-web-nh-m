@@ -99,6 +99,14 @@ async function findBySlug(slug) {
   return rows[0] || null;
 }
 
+/** Danh sách ngắn (slug, tên) các tour đang hiện – dùng cho ô chọn tour ở form tư vấn (F07). */
+async function findVisibleOptions() {
+  const [rows] = await pool.execute(
+    `SELECT id, slug, ten_tour FROM tour WHERE trang_thai = 'hien' ORDER BY ten_tour`
+  );
+  return rows;
+}
+
 /** Các cột dùng cho bộ lọc của mọi tour đang hiện (service tự đếm). */
 async function findFilterFields() {
   const [rows] = await pool.execute(
@@ -107,4 +115,4 @@ async function findFilterFields() {
   return rows;
 }
 
-module.exports = { findVisible, countVisible, findBySlug, findFilterFields };
+module.exports = { findVisible, countVisible, findBySlug, findFilterFields, findVisibleOptions };

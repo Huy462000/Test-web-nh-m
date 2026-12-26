@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-26 (trang tài khoản khách hàng)
+Cập nhật lần cuối: 2026-12-26 (trang tư vấn + trang thông tin tĩnh)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -24,7 +24,7 @@ Cập nhật lần cuối: 2026-12-26 (trang tài khoản khách hàng)
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Đang làm (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán xong; còn F14 hủy/dời đơn đã thanh toán – sau Bước 7) |
 | 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Chưa làm |
-| 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Chưa làm |
+| 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 
@@ -46,6 +46,10 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L13 | Trên máy chạy thử, mật khẩu demo trong `.env` khác `Trekaholic@2026` ghi ở README → không đăng nhập được khach1 bằng curl; Bước 6 kiểm tra khach1/khach2 bằng `scripts/test-booking-db.js` (gọi thẳng service) | CSDL | Mở (mỗi người kiểm tra `.env` của mình) |
 | L14 | Đổi mật khẩu chưa giới hạn số lần nhập sai mật khẩu hiện tại, và không đăng xuất các phiên khác đang đăng nhập (chưa có cách tìm phiên theo người dùng trong bảng `sessions`) | F08 | Mở (đề xuất sau) |
 | L15 | Đổi số điện thoại không cần xác minh (OTP) – chỉ kiểm tra đúng định dạng và không trùng người khác | F08 | Mở (ngoài phạm vi đồ án) |
+| L16 | Giới hạn gửi tư vấn theo IP lưu trong bộ nhớ server: khởi động lại server thì mất đếm; chạy sau proxy/ngrok mà chưa bật `app.set('trust proxy', …)` thì mọi khách chung 1 IP (có thể bị chặn nhầm) | F07 | Mở |
+| L17 | Chưa có trang quản trị xem yêu cầu tư vấn (F31) – yêu cầu đã lưu vào `tu_van` nhưng nhân viên chỉ xem được trong CSDL. `/quan-tri/` đang là trang tạm | F07, F31 | Mở (Bước 9) |
+| L18 | Máy của từng thành viên cần thêm cột `tu_van.ngay_du_kien`: chạy lại `npm run db:reset` (hoặc `ALTER TABLE tu_van ADD COLUMN ngay_du_kien DATE NULL AFTER so_nguoi_du_kien`); thiếu cột thì gửi tư vấn báo lỗi 500 | CSDL, F07 | Mở (mỗi người tự làm) |
+| L19 | Số liệu ở trang Giới thiệu (30 tour, 3 miền…) và bài viết tin tức là nội dung tĩnh viết tay; đổi dữ liệu tour thì phải sửa tay. Bài viết sẽ lấy từ CSDL khi làm F34 | F04 | Mở |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
@@ -54,6 +58,7 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - ~~Bước 4~~: đã xong 2026-12-24 (API tour, `tours.html`, `tour-chi-tiet.html`, tour nổi bật trang chủ).
 - ~~Bước 6 – giỏ hàng/đặt tour~~: đã xong 2026-12-26 (đóng L06, L07).
 - ~~F08 + xem đơn (Bước 8)~~: đã xong 2026-12-26 (đóng L08). Còn F14 – yêu cầu hủy/dời đơn đã thanh toán (BR-10), làm sau Bước 7 tại `/don-hang-chi-tiet`.
+- ~~Trang tư vấn + trang tĩnh (F07, F04)~~: đã xong 2026-12-26. Bước 9 làm F31 (danh sách `tu_van`, mới nhất trước, đánh dấu `da_xu_ly`) và thay `public/quan-tri/index.html` tạm.
 - Bước 7 – VNPay + email: bật nút ở `/xac-nhan-don`; IPN đổi trạng thái bằng `booking.service.changeOrderStatus` (đã có đủ bảng bước chuyển BR-02); trang kết quả dùng lại `GET /api/account/orders/:maDon`.
 - (cũ) Bước 6 – giỏ hàng/đặt tour: nối nút "Đặt tour" ở trang chi tiết vào giỏ (đóng L07); làm `changeOrderStatus` + `expireOrders` (đóng L06); dùng lại `departure.model.findUpcomingWithSeats` / `SEATS_LEFT_SQL` khi tính chỗ trống trong transaction.
 - ~~Bước 5 – F06 đăng nhập~~: đã xong 2026-12-24 (đóng L03). Còn F08 hồ sơ cá nhân (`/tai-khoan`, `GET/PUT /api/account/profile`).
@@ -82,6 +87,57 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 **Việc tiếp theo**
 - ...
 -->
+
+### 2026-12-26 – Sửa lỗi: chữ loại hình trên ảnh thẻ tour bị cắt
+
+**Tính năng đã xong**
+- Chữ "TREKKING" / "CAMPING" trên ảnh giữ chỗ của thẻ tour (trang chủ, danh sách tour) không còn bị mất chữ cái đầu. Đã kiểm tra bằng ảnh chụp ở 375/768/1280px (trang chủ, `/tours`, chi tiết tour).
+
+**File đã tạo/sửa**
+- Sửa: `public/images/tours/trekking.svg`, `hiking.svg`, `camping.svg` (chữ chuyển ra giữa: `x="600" text-anchor="middle"`)
+
+**Quyết định quan trọng**
+- Nguyên nhân: khung ảnh thẻ hẹp hơn tỉ lệ 16:9 của SVG, CSS `object-fit: cover` cắt hai bên ảnh nên chữ đặt sát mép trái (`x="60"`) bị mất. Sửa trong SVG (đặt chữ giữa ảnh – phần luôn còn lại khi cắt) thay vì đổi CSS sang `contain` (sẽ để lại viền trống trong thẻ).
+
+**Lỗi còn tồn**
+- Không có. Trình duyệt đã lưu ảnh cũ có thể cần tải lại mạnh (Ctrl+F5).
+
+**Việc tiếp theo**
+- Không đổi (Bước 7 – VNPay).
+
+### 2026-12-26 – Trang tư vấn và các trang thông tin tĩnh (F07, F04)
+
+**Tính năng đã xong**
+- API tư vấn (không bắt buộc đăng nhập):
+  - `GET /api/consultations/tours` – slug + tên các tour đang hiện, cho ô "Tour quan tâm".
+  - `POST /api/consultations` `{ho_ten, so_dien_thoai, email?, tour_slug?, ngay_du_kien?, so_nguoi_du_kien, noi_dung, website}` – kiểm tra ở server (họ tên 2–100 ký tự, SĐT 10 số bắt đầu bằng 0, email nếu có, ngày có thật và từ hôm nay, số người 1–200, nội dung 10–2.000 ký tự, tour phải đang hiện) → 400 kèm `errors` theo ô; hợp lệ → lưu `tu_van` trạng thái `moi`, trả 201 "Đã nhận yêu cầu, đội ngũ sẽ liên hệ trong 24 giờ".
+- Chống spam không cài thư viện: ô bẫy `website` (honeypot – có chữ thì trả 201 nhưng không lưu) + tối đa **3 lần gửi thành công / 10 phút** đếm theo cả session và IP → 429.
+- Trang `/tu-van`: form có lỗi từng ô, đã đăng nhập thì điền sẵn họ tên/email/SĐT (`GET /api/account/profile`), `?tour=<slug>` chọn sẵn tour; gửi xong ẩn form, hiện lời cảm ơn. Trang chi tiết tour có nút **"Cần tư vấn"** → `/tu-van?tour=<slug>`.
+- Trang tĩnh, nội dung nhóm tự viết: `/gioi-thieu` (bố cục từ `Frontend-draft/ve-trekaholic.html`: giá trị, bảng cấp độ BR-05, cam kết an toàn, đội ngũ 6 thành viên dạng chữ cái đầu), `/chinh-sach` (giữ chỗ 15 phút, giá và thanh toán, hủy/dời, bảo mật dữ liệu – số liệu đúng BR-01/02/03/04/08/10), `/tin-tuc` (4 bài: chuẩn bị balo, chọn tour theo sức, đi rừng an toàn, không để lại dấu vết), `/cau-hoi-thuong-gap` (11 câu, accordion Bootstrap), `/quan-tri/` (trang tạm "đang xây dựng").
+- Menu thêm "Giới thiệu", "Tin tức"; footer thêm "Về Trekaholic", "Tin tức và kinh nghiệm", "Chính sách bảo mật"; link chính sách hủy/dời trỏ thẳng `#huy-doi`.
+- Rà toàn bộ link trong `public/*.html` và `public/js/*.js`: mọi trang trên menu, footer, nút đều trả 200 (đã thử 21 đường dẫn). Link còn trỏ tới tính năng chưa làm: nút "Thanh toán qua VNPay" ở `/xac-nhan-don` (tắt, Bước 7), `/quan-tri/` (trang tạm, Bước 9), yêu cầu hủy/dời ở `/don-hang-chi-tiet` (F14), `tel:`/`mailto:` ở footer và trang tư vấn là số/địa chỉ mẫu.
+
+**File đã tạo/sửa**
+- Tạo: `src/models/consultation.model.js`, `src/services/consultation.service.js`, `src/controllers/consultation.controller.js`, `src/routes/consultation.routes.js`, `src/middlewares/limitConsultation.js`, `public/tu-van.html`, `public/js/tu-van.js`, `public/gioi-thieu.html`, `public/chinh-sach.html`, `public/tin-tuc.html`, `public/cau-hoi-thuong-gap.html`, `public/quan-tri/index.html`, `public/css/pages.css`
+- Sửa: `src/models/tour.model.js` (thêm `findVisibleOptions`), `src/routes/index.routes.js`, `database/schema.sql` (cột `tu_van.ngay_du_kien`), `public/js/layout.js` (menu, footer), `public/tour-chi-tiet.html` + `public/js/tour-chi-tiet.js` (nút "Cần tư vấn"), `docs/DATABASE.md` (mục 2.13), `docs/ARCHITECTURE.md` (mục 3, mã 429 ở mục 9.2)
+
+**Quyết định quan trọng**
+- Thêm cột `tu_van.ngay_du_kien DATE NULL` (nhóm đồng ý 2026-12-26) thay vì ghép vào nội dung, để trang quản trị F31 lọc/sắp xếp được.
+- Dùng `consultation.routes.js` / `consultation.controller.js` thay cho `pages.routes.js` / `page.controller.js` ghi trong ARCHITECTURE (tên rõ nghĩa hơn; đã ghi chú trong ARCHITECTURE mục 3).
+- Kiểm tra dữ liệu đặt trong service (giống `account.service.validateProfile`) để thống nhất với code hiện có.
+- Chỉ lần gửi **thành công** mới bị tính vào giới hạn 3 lần/10 phút; gửi sai dữ liệu không bị tính. Dùng mã 429 (đã thêm vào ARCHITECTURE 9.2).
+- Trang giới thiệu bỏ số liệu không có thật của draft (1.420 khách, 4.9/5 từ 128 đánh giá) và ảnh người thật; thay bằng số liệu của hệ thống và chữ cái đầu tên thành viên. Không thêm ảnh mới (dùng ảnh đã có trong `public/images/CREDITS.md`).
+- Chính sách không ghi % hoàn tiền hay hạn hủy trước bao nhiêu ngày vì BUSINESS_RULES.md không quy định.
+- Form tư vấn và trang quản trị tạm không dùng `.reveal` (CLAUDE.md); các section còn lại của trang khách đều có.
+- `tu-van.html` nạp thêm `auth-common.js` để dùng lại `clearFormErrors` / `showFieldErrors` / `setBusy`.
+
+**Lỗi còn tồn**
+- L16 (giới hạn theo IP nằm trong bộ nhớ, chưa bật `trust proxy`), L17 (chưa có F31), L18 (mỗi máy cần thêm cột mới), L19 (số liệu trang giới thiệu là nội dung tĩnh).
+- Kiểm tra giao diện bằng Chrome headless + DevTools Protocol ở 375/768/1280px: không trang nào bị cuộn ngang; header 6 mục vẫn vừa ở 1000px. Bảng cấp độ ở điện thoại cuộn ngang bên trong khung bảng (cố ý).
+
+**Việc tiếp theo**
+- Bước 7 – VNPay Sandbox + email xác nhận (F12, F41).
+- Bước 9 – F31: danh sách yêu cầu tư vấn cho nhân viên, thay trang `/quan-tri/` tạm.
 
 ### 2026-12-26 – Trang tài khoản khách hàng (F08, F13; khách tự hủy đơn chờ thanh toán)
 

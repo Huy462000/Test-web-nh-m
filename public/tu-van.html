@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gửi yêu cầu tư vấn | Trekaholic</title>
+<meta name="description" content="Gửi câu hỏi về tour, ngày đi, số người hoặc đặt tour riêng cho doanh nghiệp – Trekaholic liên hệ lại trong 24 giờ.">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/pages.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<!-- F07. Form KHÔNG dùng hiệu ứng .reveal (CLAUDE.md); chỉ hero và cột thông tin có hiệu ứng. -->
+<main>
+ <section class="page-hero reveal"><div class="wrap">
+  <div class="bc"><a href="/">Trang chủ</a> › Tư vấn</div>
+  <h1>Cần tư vấn trước khi đặt tour?</h1>
+  <p>Hỏi về cung đường, ngày đi, thể lực cần có, hay đặt tour riêng cho công ty – để lại vài thông tin, đội ngũ Trekaholic sẽ liên hệ lại trong 24 giờ.</p>
+ </div></section>
+
+ <section class="page-section"><div class="wrap">
+  <div class="row g-4 align-items-start">
+   <div class="col-12 col-lg-7">
+    <div class="consult-card">
+     <form class="consult-form" id="consult-form" novalidate>
+      <h2 class="page-h2 mb-1">Thông tin liên hệ</h2>
+      <p class="page-sub mb-3" id="login-hint">Đã có tài khoản? <a href="/dang-nhap?next=%2Ftu-van" style="color:var(--g);font-weight:700">Đăng nhập</a> để điền sẵn thông tin.</p>
+      <div id="form-alert" aria-live="polite"></div>
+
+      <div class="row g-3">
+       <div class="col-12">
+        <label for="ho_ten">Họ tên *</label>
+        <input class="form-control" id="ho_ten" name="ho_ten" type="text" maxlength="100" autocomplete="name" required>
+        <div class="field-error" data-error-for="ho_ten"></div>
+       </div>
+       <div class="col-12 col-md-6">
+        <label for="so_dien_thoai">Số điện thoại *</label>
+        <input class="form-control" id="so_dien_thoai" name="so_dien_thoai" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel" placeholder="0901234567" required>
+        <div class="field-error" data-error-for="so_dien_thoai"></div>
+       </div>
+       <div class="col-12 col-md-6">
+        <label for="email">Email <span class="opt">(không bắt buộc)</span></label>
+        <input class="form-control" id="email" name="email" type="email" maxlength="150" autocomplete="email">
+        <div class="field-error" data-error-for="email"></div>
+       </div>
+       <div class="col-12">
+        <label for="tour_slug">Tour quan tâm <span class="opt">(không bắt buộc)</span></label>
+        <select class="form-select" id="tour_slug" name="tour_slug">
+         <option value="">Chưa chọn tour cụ thể</option>
+        </select>
+        <div class="field-error" data-error-for="tour_slug"></div>
+       </div>
+       <div class="col-12 col-md-6">
+        <label for="ngay_du_kien">Ngày dự kiến đi <span class="opt">(không bắt buộc)</span></label>
+        <input class="form-control" id="ngay_du_kien" name="ngay_du_kien" type="date">
+        <div class="field-error" data-error-for="ngay_du_kien"></div>
+       </div>
+       <div class="col-12 col-md-6">
+        <label for="so_nguoi_du_kien">Số người *</label>
+        <input class="form-control" id="so_nguoi_du_kien" name="so_nguoi_du_kien" type="number" inputmode="numeric" min="1" max="200" step="1" value="1" required>
+        <div class="field-error" data-error-for="so_nguoi_du_kien"></div>
+       </div>
+       <div class="col-12">
+        <label for="noi_dung">Nội dung cần tư vấn *</label>
+        <textarea class="form-control" id="noi_dung" name="noi_dung" maxlength="2000" required placeholder="Ví dụ: Nhóm mình 4 người, mới đi trekking lần đầu, muốn tìm tour 2N1Đ ở miền Bắc vào tháng sau."></textarea>
+        <div class="field-hint">Từ 10 đến 2.000 ký tự. Không cần ghi thông tin sức khỏe.</div>
+        <div class="field-error" data-error-for="noi_dung"></div>
+       </div>
+       <!-- Ô bẫy chống spam (honeypot): người dùng không thấy, để trống. Bot tự điền → server bỏ qua. -->
+       <div class="hp-field" aria-hidden="true">
+        <label for="website">Website</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+       </div>
+       <div class="col-12">
+        <button class="btn" type="submit" id="consult-submit">Gửi yêu cầu tư vấn</button>
+       </div>
+      </div>
+     </form>
+
+     <div class="consult-done" id="consult-done" hidden tabindex="-1">
+      <div class="tick" aria-hidden="true">✓</div>
+      <h2 id="done-message">Đã nhận yêu cầu, đội ngũ sẽ liên hệ trong 24 giờ</h2>
+      <p class="page-sub mx-auto">Trong lúc chờ, bạn có thể xem thêm các tour hoặc đọc kinh nghiệm chuẩn bị cho chuyến đi.</p>
+      <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+       <a class="btn" href="/tours">Xem các tour</a>
+       <a class="btn" href="/tin-tuc" style="background:#345C32">Đọc kinh nghiệm</a>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <div class="col-12 col-lg-5 reveal">
+    <aside class="consult-aside">
+     <h2>Khi nào nên hỏi trước?</h2>
+     <ul>
+      <li>Bạn chưa chắc cấp độ tour có hợp sức mình không.</li>
+      <li>Đi theo nhóm đông, hoặc công ty muốn đặt tour riêng cho nhân viên.</li>
+      <li>Muốn đi vào ngày chưa có đợt khởi hành.</li>
+      <li>Cần thuê thêm trang bị hoặc hỏi về điểm hẹn, xe đưa đón.</li>
+     </ul>
+     <h2 class="mt-4">Xem nhanh</h2>
+     <ul>
+      <li><a href="/gioi-thieu#cap-do">Cách phân cấp độ tour</a></li>
+      <li><a href="/chinh-sach">Chính sách giữ chỗ, thanh toán, hủy và dời</a></li>
+      <li><a href="/cau-hoi-thuong-gap">Câu hỏi thường gặp</a></li>
+     </ul>
+     <h2 class="mt-4">Liên hệ trực tiếp</h2>
+     <ul class="mb-0">
+      <li>Điện thoại: <a href="tel:0900000000">0900 000 000</a></li>
+      <li>Email: <a href="mailto:lienhe@trekaholic.local">lienhe@trekaholic.local</a></li>
+     </ul>
+    </aside>
+   </div>
+  </div>
+ </div></section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/reveal.js"></script>
+<script src="/js/auth-common.js"></script>
+<script src="/js/tu-van.js"></script>
+</body>
+</html>

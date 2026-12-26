@@ -211,6 +211,7 @@ Không lưu thông tin sức khỏe, CCCD.
 | email | VARCHAR(150) | NULL | |
 | tour_id | INT UNSIGNED | NULL, FK → tour.id | tour quan tâm |
 | so_nguoi_du_kien | SMALLINT UNSIGNED | NULL | |
+| ngay_du_kien | DATE | NULL | ngày khách dự kiến đi, khách tự chọn ở form tư vấn (thêm 2026-12-26) |
 | noi_dung | TEXT | NOT NULL | |
 | trang_thai | ENUM('moi','da_xu_ly') | NOT NULL, DEFAULT 'moi' | |
 | nguoi_xu_ly_id | INT UNSIGNED | NULL, FK → nguoi_dung.id | |

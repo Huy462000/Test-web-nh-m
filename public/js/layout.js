@@ -15,6 +15,8 @@
   const NAV_LINKS = [
     ['/', 'Trang chủ'],
     ['/tours', 'Tour'],
+    ['/gioi-thieu', 'Giới thiệu'],
+    ['/tin-tuc', 'Tin tức'],
     ['/tu-van', 'Tư vấn'],
     ['/chinh-sach', 'Chính sách'],
   ];
@@ -63,8 +65,8 @@
    <a class="logo" href="/"><img src="/images/logo.jpg" alt="" width="36" height="36">TREKAHOLIC</a>
    <p style="color:#A7F0DD">Tour trekking, hiking và cắm trại nhóm nhỏ khắp ba miền Việt Nam. Thông tin cung đường rõ ràng để bạn chọn đúng sức mình.</p>
   </div>
-  <div class="col-6 col-md-6 col-lg-3"><h4>Khám phá</h4><a href="/tours">Tất cả tour</a><a href="/tours?cap_do=de">Tour cho người mới</a><a href="/tours?cap_do=kho">Tour thử thách</a></div>
-  <div class="col-6 col-md-6 col-lg-3"><h4>Hỗ trợ</h4><a href="/chinh-sach">Chính sách hủy và dời tour</a><a href="/cau-hoi-thuong-gap">Câu hỏi thường gặp</a><a href="/tu-van">Gửi yêu cầu tư vấn</a></div>
+  <div class="col-6 col-md-6 col-lg-3"><h4>Khám phá</h4><a href="/tours">Tất cả tour</a><a href="/tours?cap_do=de">Tour cho người mới</a><a href="/tours?cap_do=kho">Tour thử thách</a><a href="/gioi-thieu">Về Trekaholic</a><a href="/tin-tuc">Tin tức và kinh nghiệm</a></div>
+  <div class="col-6 col-md-6 col-lg-3"><h4>Hỗ trợ</h4><a href="/chinh-sach#huy-doi">Chính sách hủy và dời tour</a><a href="/chinh-sach#bao-mat">Chính sách bảo mật</a><a href="/cau-hoi-thuong-gap">Câu hỏi thường gặp</a><a href="/tu-van">Gửi yêu cầu tư vấn</a></div>
   <div class="col-12 col-md-6 col-lg-3"><h4>Liên hệ</h4><a href="tel:0900000000">0900 000 000</a><a href="mailto:lienhe@trekaholic.local">lienhe@trekaholic.local</a><span class="footer-text">TP. Hồ Chí Minh, Việt Nam</span></div>
  </div>
  <div class="bot"><span>© 2026 Trekaholic.</span><span>Website phục vụ đồ án học phần Phát triển ứng dụng Web/TMĐT – UEH, Nhóm 2.</span></div>
