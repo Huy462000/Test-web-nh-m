@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-26 (cookie phiên 7 ngày)
+Cập nhật lần cuối: 2026-12-26 (trang tài khoản khách hàng)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -19,10 +19,10 @@ Cập nhật lần cuối: 2026-12-26 (cookie phiên 7 ngày)
 | 2. CSDL (`database/schema.sql`, `scripts/seed.js` – trước đây ghi `database/trekaholic.sql`, `database/seed.sql`) | – | Xong |
 | 3. Giao diện chung (`public/js/layout.js`, `api.js`, `css/style.css`, `404.html`, `500.html`) | – | Xong |
 | 4. Trang khách: trang chủ, danh sách + lọc, chi tiết | F01, F02, F03 | Xong (`expireOrders` đã làm ở Bước 6) |
-| 5. Đăng ký, đăng nhập, quên mật khẩu, hồ sơ | F05, F06, F08 | Đang làm (F05, F06 xong; còn F08 hồ sơ) |
+| 5. Đăng ký, đăng nhập, quên mật khẩu, hồ sơ | F05, F06, F08 | Xong (F08 + đổi mật khẩu xong 2026-12-26) |
 | 6. Giỏ hàng, đặt tour, giữ chỗ | F09, F10, F39, F40 (+ F11 bắt buộc tick) | Xong (nút Thanh toán chờ Bước 7) |
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
-| 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Chưa làm |
+| 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Đang làm (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán xong; còn F14 hủy/dời đơn đã thanh toán – sau Bước 7) |
 | 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Chưa làm |
 | 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Chưa làm |
 
@@ -38,12 +38,14 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L04 | Mỗi thành viên phải tự thêm dòng `DEMO_PASSWORD=...` vào `.env` của mình (đã có trong `.env.example`); thiếu thì `npm run db:seed` dừng và báo lỗi | CSDL | Mở (mỗi người tự làm) |
 | L06 | Chưa có middleware `expireOrders` (BR-01): đơn `cho_thanh_toan` quá hạn chưa được chuyển sang `het_han`. Số chỗ trống vẫn đúng vì câu BR-01 đã bỏ qua đơn hết hạn. Làm cùng `changeOrderStatus` ở Bước 6 – đã làm 2026-12-26 (`src/middlewares/expireOrders.js`) | F02, F40 | Đã xử lý |
 | L07 | Nút "Đặt tour" ở trang chi tiết đang tắt (chưa có giỏ hàng); tổng tiền ở khung đặt tour chỉ là tạm tính – đã bật nút 2026-12-26 (vào giỏ hàng; tổng chính thức do server tính) | F09, F39 | Đã xử lý |
-| L08 | Menu đã đăng nhập có link `/tai-khoan`, `/don-hang`, `/lich-su-tour` nhưng các trang này chưa có → 404 | F08, F13 | Mở (làm ở F08, Bước 8) |
+| L08 | Menu đã đăng nhập có link `/tai-khoan`, `/don-hang`, `/lich-su-tour` nhưng các trang này chưa có → 404 – đã làm 3 trang + `/don-hang-chi-tiet` (2026-12-26) | F08, F13 | Đã xử lý |
 | L09 | Chưa giới hạn số lần gửi "Quên mật khẩu" theo IP/email (cần thư viện hoặc bảng mới – đề xuất sau) | F06 | Mở |
 | L10 | `npm audit` còn 2 cảnh báo mức moderate của `minimatch` trong `nodemon` (chỉ dùng khi phát triển, có từ trước). Sửa bằng `npm audit fix --force` sẽ hạ cấp nodemon → chưa làm | Khung dự án | Mở |
 | L11 | Máy của từng thành viên: bảng `sessions` được thư viện tự tạo khi chạy server; nên chạy lại `npm run db:reset` khi tiện để bảng tạo đúng theo `database/schema.sql` | CSDL | Mở (mỗi người tự làm) |
-| L12 | Nút "Thanh toán qua VNPay" ở `/xac-nhan-don` đang tắt; khách chưa tự hủy được đơn chờ thanh toán (chỉ chờ hết 15 phút) | F12, F13 | Mở (làm ở Bước 7, Bước 8) |
+| L12 | Nút "Thanh toán qua VNPay" ở `/xac-nhan-don` đang tắt; khách chưa tự hủy được đơn chờ thanh toán (chỉ chờ hết 15 phút) – phần tự hủy đã làm 2026-12-26 (nút "Hủy đơn" ở `/don-hang-chi-tiet`) | F12, F13 | Mở (còn nút VNPay – Bước 7) |
 | L13 | Trên máy chạy thử, mật khẩu demo trong `.env` khác `Trekaholic@2026` ghi ở README → không đăng nhập được khach1 bằng curl; Bước 6 kiểm tra khach1/khach2 bằng `scripts/test-booking-db.js` (gọi thẳng service) | CSDL | Mở (mỗi người kiểm tra `.env` của mình) |
+| L14 | Đổi mật khẩu chưa giới hạn số lần nhập sai mật khẩu hiện tại, và không đăng xuất các phiên khác đang đăng nhập (chưa có cách tìm phiên theo người dùng trong bảng `sessions`) | F08 | Mở (đề xuất sau) |
+| L15 | Đổi số điện thoại không cần xác minh (OTP) – chỉ kiểm tra đúng định dạng và không trùng người khác | F08 | Mở (ngoài phạm vi đồ án) |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
@@ -51,6 +53,7 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - ~~Bước 2 – CSDL~~: đã xong 2026-12-24 (giá theo đợt đã ghi vào `docs/DATABASE.md` + BR-03).
 - ~~Bước 4~~: đã xong 2026-12-24 (API tour, `tours.html`, `tour-chi-tiet.html`, tour nổi bật trang chủ).
 - ~~Bước 6 – giỏ hàng/đặt tour~~: đã xong 2026-12-26 (đóng L06, L07).
+- ~~F08 + xem đơn (Bước 8)~~: đã xong 2026-12-26 (đóng L08). Còn F14 – yêu cầu hủy/dời đơn đã thanh toán (BR-10), làm sau Bước 7 tại `/don-hang-chi-tiet`.
 - Bước 7 – VNPay + email: bật nút ở `/xac-nhan-don`; IPN đổi trạng thái bằng `booking.service.changeOrderStatus` (đã có đủ bảng bước chuyển BR-02); trang kết quả dùng lại `GET /api/account/orders/:maDon`.
 - (cũ) Bước 6 – giỏ hàng/đặt tour: nối nút "Đặt tour" ở trang chi tiết vào giỏ (đóng L07); làm `changeOrderStatus` + `expireOrders` (đóng L06); dùng lại `departure.model.findUpcomingWithSeats` / `SEATS_LEFT_SQL` khi tính chỗ trống trong transaction.
 - ~~Bước 5 – F06 đăng nhập~~: đã xong 2026-12-24 (đóng L03). Còn F08 hồ sơ cá nhân (`/tai-khoan`, `GET/PUT /api/account/profile`).
@@ -79,6 +82,47 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 **Việc tiếp theo**
 - ...
 -->
+
+### 2026-12-26 – Trang tài khoản khách hàng (F08, F13; khách tự hủy đơn chờ thanh toán)
+
+**Tính năng đã xong**
+- API (đều `requireLogin`, chỉ đọc/ghi dữ liệu của chính người đang đăng nhập; PUT/POST qua `checkOrigin`):
+  - `GET /api/account/profile`, `PUT /api/account/profile` – sửa họ tên, số điện thoại, liên hệ khẩn cấp; **không đổi email** (gửi lên bị bỏ qua). SĐT sai → 400; SĐT của tài khoản khác → 409. Lưu xong cập nhật tên trong session (menu đổi tên ngay).
+  - `PUT /api/account/password` `{mat_khau_cu, mat_khau_moi}` – sai mật khẩu hiện tại → 400 (lỗi ở ô); mật khẩu mới phải mạnh và khác mật khẩu cũ; đổi xong thì link quên mật khẩu còn hạn hết hiệu lực.
+  - `GET /api/account/orders?trang_thai=&page=` – 10 đơn/trang, mới nhất trước, `con_han` do CSDL tính; trạng thái/trang lạ → dùng mặc định.
+  - `GET /api/account/orders/:maDon` – thêm `lich_su` (từ `nhat_ky_don`, người thực hiện chỉ hiện "Hệ thống" / "Bạn" / "Nhân viên Trekaholic", không lộ id) và `co_the_huy`.
+  - `GET /api/account/trips` – lịch sử tour BR-06 (đơn `hoan_thanh` + `tong_so_chuyen`).
+  - `POST /api/bookings/:maDon/cancel` – khách tự hủy đơn `cho_thanh_toan` còn hạn: khóa đơn → `changeOrderStatus(…, 'da_huy', userId)` → chỗ mở lại ngay (BR-01 không tính đơn `da_huy`). Đơn người khác / mã bịa → 404; đơn đã hết hạn, đã thanh toán, đã hủy → 409.
+- Giao diện (theo `Frontend-draft/account.html`; không dùng `.reveal` vì là trang riêng tư có form):
+  - `/tai-khoan` – thẻ Hồ sơ (email chỉ đọc) + thẻ Đổi mật khẩu (nhập lại, nút Hiện/Ẩn).
+  - `/don-hang` – chip lọc 8 trạng thái, thẻ đơn có nhãn màu, nút "Tiếp tục thanh toán" (→ `/xac-nhan-don`) khi còn hạn, phân trang; lọc được ghi lên URL.
+  - `/don-hang-chi-tiet?ma_don=` – tour, đợt, người đi, chi tiết giá, dòng thời gian trạng thái; đơn còn hạn có "Tiếp tục thanh toán" và "Hủy đơn" (hỏi lại bằng modal).
+  - `/lich-su-tour` – tổng số chuyến, tổng km, thẻ chuyến (cấp độ, km, độ cao).
+  - Thanh tab con "Hồ sơ cá nhân · Đơn hàng của tôi · Lịch sử tour"; chưa đăng nhập → `/dang-nhap?next=…` rồi quay lại.
+- Kiểm thử: `npm test` 27/27 đạt (có 4 test mới trong `tests/account.service.test.js`); `node scripts/test-account-db.js` 22/22 đạt; curl qua server: khach2 xem/hủy đơn của khach1 → **404**, thiếu Origin → 403, SĐT `123` → 400, SĐT của khach2 → 409, sai mật khẩu cũ → 400. Screenshot Chrome headless ở 375/768/1280px: không có thanh cuộn ngang ở cả 4 trang; bấm "Hủy đơn" → nhãn chuyển "Đã hủy".
+
+**File đã tạo/sửa**
+- Tạo: `src/services/account.service.js`, `public/tai-khoan.html`, `public/don-hang.html`, `public/don-hang-chi-tiet.html`, `public/lich-su-tour.html`, `public/js/tai-khoan.js`, `public/js/don-hang.js`, `public/js/don-hang-chi-tiet.js`, `public/js/lich-su-tour.js`, `public/css/account.css`, `tests/account.service.test.js`, `scripts/test-account-db.js`.
+- Sửa: `src/models/user.model.js`, `src/models/order.model.js`, `src/models/orderLog.model.js`, `src/services/booking.service.js`, `src/controllers/account.controller.js`, `src/routes/account.routes.js`, `src/controllers/booking.controller.js`, `src/routes/booking.routes.js`, `public/js/api.js` (`LABELS.trang_thai_don`, `LABELS.hang_ve`, `formatDateTime`), `public/js/xac-nhan-don.js` (dùng nhãn chung), `public/js/layout.js` (menu "Hồ sơ cá nhân"), `docs/ARCHITECTURE.md`, `docs/PROGRESS.md`.
+- `docs/DATABASE.md`: không đổi (không thêm bảng/cột).
+
+**Quyết định quan trọng**
+- Tên theo yêu cầu của nhóm: `don-hang-chi-tiet.html` (thay `chi-tiet-don.html`), `/api/account/trips` (thay `/history`); đã ghi chú vào ARCHITECTURE.md. Tham số đơn vẫn là `:maDon` (trùng route đã có).
+- Hồ sơ có thêm **liên hệ khẩn cấp** vì F08 yêu cầu và cột `nguoi_dung.lien_he_khan_cap` đã có; không lưu thông tin sức khỏe.
+- Đơn của người khác trả **404** (không phải 403) để không cho biết mã đơn đó có tồn tại.
+- Hủy đơn khóa dòng đơn rồi mới kiểm tra còn hạn, tránh hủy đúng lúc IPN VNPay xác nhận (Bước 7). Đơn đã quá hạn nhưng chưa được dọn cũng trả 409.
+- Nhãn `can_hoan_tien` hiện cho khách là "Chờ hoàn tiền" (trước đây "Cần hoàn tiền") – dễ hiểu hơn với khách.
+- Kiểm thử HTTP/screenshot: vì L13 (mật khẩu demo trong `.env` máy này khác README), script tạm đặt mật khẩu thử cho khach1/khach2 rồi **trả lại chuỗi băm, bộ đếm sai và hồ sơ cũ** khi xong; đơn thử đều bị xóa.
+
+**Lỗi còn tồn**
+- L14: đổi mật khẩu chưa giới hạn số lần nhập sai mật khẩu hiện tại; không đăng xuất các phiên khác.
+- L15: đổi SĐT không xác minh OTP (ngoài phạm vi).
+- Nút "Tiếp tục thanh toán" đưa về `/xac-nhan-don`, nơi nút VNPay vẫn tắt (L12 – Bước 7).
+
+**Việc tiếp theo**
+- Bước 7 – VNPay Sandbox + email xác nhận (F12, F41).
+- Sau Bước 7: F14 – yêu cầu hủy/dời đơn đã thanh toán (BR-10) ở `/don-hang-chi-tiet`.
+
 
 ### 2026-12-26 – Cookie phiên sống 7 ngày (maxAge)
 

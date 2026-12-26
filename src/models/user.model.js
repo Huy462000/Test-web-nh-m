@@ -78,7 +78,42 @@ async function updatePassword(id, matKhauHash, conn = pool) {
   await conn.execute('UPDATE nguoi_dung SET mat_khau = ? WHERE id = ?', [matKhauHash, id]);
 }
 
+/* ---------- Hồ sơ cá nhân (F08) ---------- */
+
+/** Hồ sơ hiển thị ở trang /tai-khoan (không có mật khẩu). */
+async function findProfileById(id, conn = pool) {
+  const [rows] = await conn.execute(
+    'SELECT id, ho_ten, email, so_dien_thoai, lien_he_khan_cap, vai_tro FROM nguoi_dung WHERE id = ?',
+    [id]
+  );
+  return rows[0] || null;
+}
+
+/** Chuỗi bcrypt của 1 tài khoản (chỉ dùng để so mật khẩu cũ khi đổi mật khẩu). */
+async function findPasswordById(id, conn = pool) {
+  const [rows] = await conn.execute('SELECT mat_khau FROM nguoi_dung WHERE id = ?', [id]);
+  return rows[0] ? rows[0].mat_khau : null;
+}
+
+/** Số điện thoại đã thuộc về tài khoản KHÁC chưa. */
+async function isPhoneTakenByOther(phone, id, conn = pool) {
+  const [rows] = await conn.execute(
+    'SELECT 1 FROM nguoi_dung WHERE so_dien_thoai = ? AND id <> ? LIMIT 1',
+    [phone, id]
+  );
+  return rows.length > 0;
+}
+
+/** Cập nhật họ tên, số điện thoại, liên hệ khẩn cấp (không đổi email). */
+async function updateProfile(id, { hoTen, soDienThoai, lienHeKhanCap }, conn = pool) {
+  await conn.execute(
+    'UPDATE nguoi_dung SET ho_ten = ?, so_dien_thoai = ?, lien_he_khan_cap = ? WHERE id = ?',
+    [hoTen, soDienThoai, lienHeKhanCap, id]
+  );
+}
+
 module.exports = {
   findByEmailOrPhone, findByEmail, findById, existsEmailOrPhone, create,
   increaseFailedLogin, lockUntil, resetFailedLogin, updatePassword,
+  findProfileById, findPasswordById, isPhoneTakenByOther, updateProfile,
 };

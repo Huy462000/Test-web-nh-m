@@ -1,4 +1,4 @@
-// API đặt tour: POST /api/bookings (đã qua requireLogin)
+// API đặt tour: POST /api/bookings, POST /api/bookings/:maDon/cancel (đã qua requireLogin)
 const bookingService = require('../services/booking.service');
 const { sendOk, sendError } = require('../utils/response');
 
@@ -19,4 +19,15 @@ async function createBooking(req, res) {
   }
 }
 
-module.exports = { createBooking };
+// POST /api/bookings/:maDon/cancel  {} – khách tự hủy đơn đang chờ thanh toán (BR-02)
+async function cancelBooking(req, res) {
+  try {
+    await bookingService.cancelPendingOrder(req.params.maDon, req.session.user.id);
+    return sendOk(res, { message: 'Đã hủy đơn. Chỗ đã được mở lại cho khách khác.' });
+  } catch (err) {
+    if (err.status && err.status < 500) return sendError(res, err.status, err.message, err.errors);
+    throw err;
+  }
+}
+
+module.exports = { createBooking, cancelBooking };

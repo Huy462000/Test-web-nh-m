@@ -1,13 +1,63 @@
-// API tài khoản khách: GET /api/account/orders/:maDon (đã qua requireLogin)
-// Các API hồ sơ, danh sách đơn, lịch sử, yêu cầu hủy/dời sẽ thêm ở F08 và Bước 8.
+// API tài khoản khách (mọi route đã qua requireLogin – chỉ đọc/ghi dữ liệu của chính người đang đăng nhập):
+//   GET/PUT /api/account/profile, PUT /api/account/password,
+//   GET /api/account/orders, GET /api/account/orders/:maDon, GET /api/account/trips
+const accountService = require('../services/account.service');
 const bookingService = require('../services/booking.service');
 const { sendOk, sendError } = require('../utils/response');
 
+// Lỗi nghiệp vụ (có status 4xx) → trả JSON lỗi; lỗi khác (CSDL…) → errorHandler trả 500
+function handleError(res, err) {
+  if (err.status && err.status < 500) return sendError(res, err.status, err.message, err.errors);
+  throw err;
+}
+
+const currentUserId = (req) => req.session.user.id;
+
+// GET /api/account/profile
+async function getProfile(req, res) {
+  try {
+    return sendOk(res, await accountService.getProfile(currentUserId(req)));
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+// PUT /api/account/profile  { ho_ten, so_dien_thoai, lien_he_khan_cap }  (email không đổi được)
+async function updateProfile(req, res) {
+  try {
+    const profile = await accountService.updateProfile(currentUserId(req), req.body);
+    req.session.user.ho_ten = profile.ho_ten; // menu header hiện tên mới
+    return sendOk(res, profile);
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+// PUT /api/account/password  { mat_khau_cu, mat_khau_moi }
+async function changePassword(req, res) {
+  try {
+    await accountService.changePassword(currentUserId(req), req.body);
+    return sendOk(res, { message: 'Đã đổi mật khẩu.' });
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+// GET /api/account/orders?trang_thai=&page=
+async function listOrders(req, res) {
+  return sendOk(res, await accountService.listOrders(currentUserId(req), req.query));
+}
+
 // GET /api/account/orders/:maDon – chỉ xem được đơn của chính mình (đơn người khác → 404)
 async function getOrder(req, res) {
-  const order = await bookingService.getOrderForUser(req.params.maDon, req.session.user.id);
+  const order = await bookingService.getOrderForUser(req.params.maDon, currentUserId(req));
   if (!order) return sendError(res, 404, 'Không tìm thấy đơn');
   return sendOk(res, order);
 }
 
-module.exports = { getOrder };
+// GET /api/account/trips – lịch sử tour (đơn hoàn thành, BR-06)
+async function listTrips(req, res) {
+  return sendOk(res, await accountService.listTrips(currentUserId(req)));
+}
+
+module.exports = { getProfile, updateProfile, changePassword, listOrders, getOrder, listTrips };

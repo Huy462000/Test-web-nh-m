@@ -6,16 +6,7 @@
    ========================================================= */
 (function () {
   const $ = (id) => document.getElementById(id);
-  const STATUS = {
-    cho_thanh_toan: 'Chờ thanh toán',
-    da_xac_nhan: 'Đã xác nhận',
-    het_han: 'Hết hạn giữ chỗ',
-    da_huy: 'Đã hủy',
-    yeu_cau_huy_doi: 'Yêu cầu hủy/dời',
-    can_hoan_tien: 'Cần hoàn tiền',
-    da_hoan_tien: 'Đã hoàn tiền',
-    hoan_thanh: 'Hoàn thành',
-  };
+  const STATUS = LABELS.trang_thai_don; // nhãn dùng chung trong api.js
 
   const maDon = new URLSearchParams(location.search).get('ma_don') || '';
   let timerId = null;
@@ -27,9 +18,6 @@
     $('page-error-text').textContent = message;
   }
 
-  // '2026-12-26 10:54:23' → '10:54 26/12/2026'
-  const formatDateTime = (s) => (s ? `${s.slice(11, 16)} ${formatDate(s.slice(0, 10))}` : '');
-
   function render(order) {
     document.title = order.ma_don + ' | Trekaholic';
     $('order-code').textContent = order.ma_don;
@@ -40,7 +28,7 @@
     $('order-tour-link').textContent = order.tour.ten_tour;
     $('order-tour-link').href = '/tour-chi-tiet?slug=' + encodeURIComponent(order.tour.slug);
     $('order-dates').textContent = `${formatDate(order.dot.ngay_di)} – ${formatDate(order.dot.ngay_ve)} · ${order.tour.thoi_luong} · ${order.tour.tinh}`;
-    $('order-class').textContent = order.hang_ve === 'tu_tuc' ? 'Tự túc di chuyển' : 'Trọn gói (có xe đưa đón)';
+    $('order-class').textContent = LABELS.hang_ve[order.hang_ve] || order.hang_ve;
     $('order-guests').textContent = order.so_nguoi + ' người';
     $('order-created').textContent = formatDateTime(order.ngay_tao);
 

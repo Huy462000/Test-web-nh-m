@@ -101,7 +101,7 @@
       const onAuthPage = /^\/(dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau)(\.html)?$/.test(location.pathname);
       const nextQuery = onAuthPage || here === '/' ? '' : '?next=' + encodeURIComponent(here);
       const items = user
-        ? [['/tai-khoan', 'Tài khoản'], ['/don-hang', 'Đơn hàng của tôi'], ['/lich-su-tour', 'Lịch sử tour']]
+        ? [['/tai-khoan', 'Hồ sơ cá nhân'], ['/don-hang', 'Đơn hàng của tôi'], ['/lich-su-tour', 'Lịch sử tour']]
         : [['/dang-nhap' + nextQuery, 'Đăng nhập'], ['/dang-ky' + nextQuery, 'Đăng ký']];
       if (user && (user.vai_tro === 'quan_tri' || user.vai_tro === 'dieu_hanh')) {
         items.push(['/quan-tri/', 'Trang quản trị']);

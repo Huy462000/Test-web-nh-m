@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch sử tour | Trekaholic</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/account.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<!-- Trang tài khoản riêng tư, có form → không dùng hiệu ứng .reveal (CLAUDE.md) -->
+<main class="acc-page">
+ <div class="container acc-container">
+  <div class="acc-heading">
+   <span class="acc-eyebrow">Trekaholic · Tài khoản khách hàng</span>
+   <h1>Lịch sử tour</h1>
+   <p>Những cung đường bạn đã hoàn thành cùng Trekaholic.</p>
+  </div>
+  <nav class="acc-tabs" aria-label="Mục tài khoản">
+   <a class="acc-tab" href="/tai-khoan">Hồ sơ cá nhân</a>
+   <a class="acc-tab" href="/don-hang">Đơn hàng của tôi</a>
+   <a class="acc-tab is-active" href="/lich-su-tour" aria-current="page">Lịch sử tour</a>
+  </nav>
+  <div id="trips-alert" aria-live="polite"></div>
+  <p class="acc-muted" id="trips-loading">Đang tải…</p>
+  <div id="trips-content" hidden>
+   <section class="acc-panel">
+    <div class="acc-stats">
+     <div class="acc-stat"><b id="trip-count">0</b><span>chuyến</span></div>
+     <div>
+      <h2>Tổng số chuyến đã đi</h2>
+      <p class="acc-muted mb-0" id="trip-summary"></p>
+     </div>
+    </div>
+   </section>
+   <section class="acc-panel" aria-label="Các chuyến đã hoàn thành">
+    <div class="acc-orders" id="trips-list"></div>
+   </section>
+  </div>
+ </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/lich-su-tour.js"></script>
+</body>
+</html>

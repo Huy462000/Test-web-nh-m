@@ -13,4 +13,21 @@ async function add(log, conn = pool) {
   );
 }
 
-module.exports = { add };
+/**
+ * Lịch sử trạng thái của 1 đơn, cũ trước mới sau.
+ * Kèm vai_tro của người thực hiện (NULL = hệ thống) để service đổi ra nhãn; không trả id người thực hiện ra ngoài.
+ */
+async function findByOrderId(orderId, conn = pool) {
+  const [rows] = await conn.execute(
+    `SELECT nk.tu_trang_thai, nk.sang_trang_thai, nk.nguoi_thuc_hien_id, nd.vai_tro, nk.ghi_chu,
+            DATE_FORMAT(nk.ngay_tao, '%Y-%m-%d %H:%i:%s') AS ngay_tao
+     FROM nhat_ky_don nk
+     LEFT JOIN nguoi_dung nd ON nd.id = nk.nguoi_thuc_hien_id
+     WHERE nk.don_dat_id = ?
+     ORDER BY nk.ngay_tao, nk.id`,
+    [orderId]
+  );
+  return rows;
+}
+
+module.exports = { add, findByOrderId };

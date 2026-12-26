@@ -83,7 +83,24 @@ const LABELS = {
   mien: { bac: 'Miền Bắc', trung: 'Miền Trung', nam: 'Miền Nam' },
   cap_do: { de: 'Dễ', trung_binh: 'Trung bình', kho: 'Khó' },
   trang_thai_dot: { mo_ban: 'Mở bán', dong: 'Tạm đóng', hoan: 'Hoãn', huy: 'Đã hủy' },
+  // Trạng thái đơn (BR-02) – CSS màu: .acc-status.is-<giá trị> (account.css), .bk-status.is-<giá trị> (booking.css)
+  trang_thai_don: {
+    cho_thanh_toan: 'Chờ thanh toán',
+    da_xac_nhan: 'Đã xác nhận',
+    het_han: 'Hết hạn giữ chỗ',
+    da_huy: 'Đã hủy',
+    yeu_cau_huy_doi: 'Yêu cầu hủy/dời',
+    can_hoan_tien: 'Chờ hoàn tiền',
+    da_hoan_tien: 'Đã hoàn tiền',
+    hoan_thanh: 'Hoàn thành',
+  },
+  hang_ve: { tron_goi: 'Trọn gói (có xe đưa đón)', tu_tuc: 'Tự túc di chuyển' },
 };
+
+/** '2026-12-26 10:54:23' → '10:54 26/12/2026' (giờ trả từ API, đã là giờ Việt Nam). */
+function formatDateTime(s) {
+  return s ? `${String(s).slice(11, 16)} ${formatDate(String(s).slice(0, 10))}` : '';
+}
 
 /** Ngày từ API '2027-01-09' → '09/01/2027' (hoặc '09/01' khi short = true). */
 function formatDate(isoDate, short = false) {

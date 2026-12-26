@@ -70,7 +70,7 @@ Ecommerce-Trekking-N2/
 │   │   ├── cart.routes.js        GET/PUT/DELETE /api/cart, GET /api/cart/count (số trên icon giỏ), GET /api/gear (trang bị cho thuê) (thêm 2026-12-26)
 │   │   ├── booking.routes.js     POST /api/bookings (tạo đơn, giữ chỗ), POST /api/bookings/:maDon/cancel
 │   │   ├── payment.routes.js     POST /api/payment/:maDon (tạo URL VNPay), GET /api/payment/vnpay-return, GET /api/payment/vnpay-ipn
-│   │   ├── account.routes.js     GET/PUT /api/account/profile, GET /api/account/orders, /orders/:maDon, /history, POST /orders/:maDon/change-request
+│   │   ├── account.routes.js     GET/PUT /api/account/profile, PUT /api/account/password, GET /api/account/orders (?trang_thai=&page=), /orders/:maDon, /trips (thay cho /history – cập nhật 2026-12-26), POST /orders/:maDon/change-request (Bước 8, chưa làm)
 │   │   ├── pages.routes.js       POST /api/consultations (gửi tư vấn)
 │   │   └── admin/                /api/admin/... : dashboard, tours, departures, orders, requests, consultations, users, gear
 │   ├── middlewares/
@@ -88,7 +88,8 @@ Ecommerce-Trekking-N2/
 │   │   ├── tour.service.js       tìm kiếm, lọc, phân trang, chi tiết tour + số chỗ trống
 │   │   ├── auth.service.js       đăng ký, đăng nhập, khóa khi sai nhiều lần, đặt lại mật khẩu
 │   │   ├── cart.service.js       giỏ hàng trong session (BR-08)
-│   │   ├── booking.service.js    tính giá, tạo đơn, giữ chỗ, đổi trạng thái đơn (BR-01..BR-04)
+│   │   ├── booking.service.js    tính giá, tạo đơn, giữ chỗ, đổi trạng thái đơn (BR-01..BR-04), chi tiết đơn của khách, khách tự hủy đơn chờ thanh toán
+│   │   ├── account.service.js    hồ sơ, đổi mật khẩu, danh sách đơn, lịch sử tour (F08, F13, BR-06) (thêm 2026-12-26)
 │   │   ├── payment.service.js    tạo URL VNPay, kiểm tra chữ ký, xử lý IPN
 │   │   ├── mail.service.js       gửi email bằng Nodemailer
 │   │   └── admin/                nghiệp vụ trang quản trị
@@ -107,7 +108,7 @@ Ecommerce-Trekking-N2/
 │   ├── index.html, tours.html, 404.html, 500.html
 │   ├── tour-chi-tiet.html, dang-nhap.html, dang-ky.html, quen-mat-khau.html, dat-lai-mat-khau.html,
 │   ├── gio-hang.html, dat-tour.html, xac-nhan-don.html (thay cho thanh-toan.html – cập nhật 2026-12-26), ket-qua-thanh-toan.html,
-│   ├── tai-khoan.html, don-hang.html, chi-tiet-don.html, lich-su-tour.html,
+│   ├── tai-khoan.html, don-hang.html, don-hang-chi-tiet.html (thay cho chi-tiet-don.html – cập nhật 2026-12-26), lich-su-tour.html,
 │   ├── tu-van.html, chinh-sach.html, cau-hoi-thuong-gap.html, gioi-thieu.html
 │   ├── quan-tri/                 các trang quản trị (index.html, tour.html, lich-khoi-hanh.html, don-dat.html…)
 │   ├── css/
@@ -116,6 +117,7 @@ Ecommerce-Trekking-N2/
 │   │   ├── home.css              trang chủ: slider, thẻ tour, thẻ cấp độ (chép từ draft home-commerce.css)
 │   │   ├── auth.css              dùng chung cho 4 trang đăng nhập/đăng ký/quên/đặt lại mật khẩu (thêm 2026-12-24)
 │   │   ├── booking.css           dùng chung cho 3 trang đặt tour: gio-hang, dat-tour, xac-nhan-don (thêm 2026-12-26)
+│   │   ├── account.css           dùng chung cho 4 trang tài khoản: tai-khoan, don-hang, don-hang-chi-tiet, lich-su-tour (thêm 2026-12-26)
 │   │   └── <trang>.css           CSS riêng của từng trang khác (nếu cần), ví dụ tours.css
 │   ├── js/
 │   │   ├── api.js                hàm api() bọc fetch, requireLogin(), formatVND()

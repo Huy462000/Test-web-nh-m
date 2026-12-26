@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hồ sơ cá nhân | Trekaholic</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/account.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<!-- Trang tài khoản riêng tư, có form → không dùng hiệu ứng .reveal (CLAUDE.md) -->
+<main class="acc-page">
+ <div class="container acc-container">
+  <div class="acc-heading">
+   <span class="acc-eyebrow">Trekaholic · Tài khoản khách hàng</span>
+   <h1>Xin chào, <span id="hello-name">bạn</span></h1>
+   <p>Cập nhật thông tin liên hệ để Trekaholic hỗ trợ bạn trong mỗi chuyến đi.</p>
+  </div>
+  <nav class="acc-tabs" aria-label="Mục tài khoản">
+   <a class="acc-tab is-active" href="/tai-khoan" aria-current="page">Hồ sơ cá nhân</a>
+   <a class="acc-tab" href="/don-hang">Đơn hàng của tôi</a>
+   <a class="acc-tab" href="/lich-su-tour">Lịch sử tour</a>
+  </nav>
+  <p class="acc-muted" id="page-loading">Đang tải hồ sơ…</p>
+  <div id="page-error" aria-live="polite"></div>
+
+  <div id="page-content" hidden>
+   <section class="acc-panel" aria-labelledby="profile-title">
+    <h2 id="profile-title">Hồ sơ cá nhân</h2>
+    <p class="acc-desc">Email dùng để đăng nhập nên không đổi được. Trekaholic không lưu thông tin sức khỏe của bạn.</p>
+    <form id="profile-form" class="acc-form" novalidate>
+     <div class="acc-feedback acc-full" id="profile-feedback" aria-live="polite"></div>
+     <label>Họ và tên
+      <input name="ho_ten" type="text" autocomplete="name" maxlength="100" required>
+      <span class="field-error" data-error-for="ho_ten"></span>
+     </label>
+     <label>Email
+      <input name="email" type="email" readonly aria-readonly="true" tabindex="-1">
+     </label>
+     <label>Số điện thoại
+      <input name="so_dien_thoai" type="tel" autocomplete="tel" inputmode="numeric" maxlength="15" required>
+      <span class="field-error" data-error-for="so_dien_thoai"></span>
+     </label>
+     <label>Liên hệ khẩn cấp
+      <input name="lien_he_khan_cap" type="text" maxlength="150" placeholder="Ví dụ: Nguyễn Thị B (mẹ) – 0901234567" aria-describedby="emergency-hint">
+      <span class="acc-hint" id="emergency-hint">Không bắt buộc. Họ tên và số điện thoại người thân.</span>
+      <span class="field-error" data-error-for="lien_he_khan_cap"></span>
+     </label>
+     <div class="acc-full"><button class="acc-btn" type="submit">Lưu hồ sơ</button></div>
+    </form>
+   </section>
+
+   <section class="acc-panel" aria-labelledby="password-title">
+    <h2 id="password-title">Đổi mật khẩu</h2>
+    <p class="acc-desc">Mật khẩu mới cần ít nhất 8 ký tự, có cả chữ và số.</p>
+    <form id="password-form" class="acc-form" novalidate>
+     <div class="acc-feedback acc-full" id="password-feedback" aria-live="polite"></div>
+     <label class="acc-full">Mật khẩu hiện tại
+      <span class="pw-wrap">
+       <input name="mat_khau_cu" type="password" autocomplete="current-password" maxlength="72" required>
+       <button class="pw-toggle" type="button" data-pw-toggle aria-label="Hiện mật khẩu">Hiện</button>
+      </span>
+      <span class="field-error" data-error-for="mat_khau_cu"></span>
+     </label>
+     <label>Mật khẩu mới
+      <span class="pw-wrap">
+       <input name="mat_khau_moi" type="password" autocomplete="new-password" maxlength="72" required>
+       <button class="pw-toggle" type="button" data-pw-toggle aria-label="Hiện mật khẩu">Hiện</button>
+      </span>
+      <span class="field-error" data-error-for="mat_khau_moi"></span>
+     </label>
+     <label>Nhập lại mật khẩu mới
+      <span class="pw-wrap">
+       <input name="nhap_lai" type="password" autocomplete="new-password" maxlength="72" required>
+       <button class="pw-toggle" type="button" data-pw-toggle aria-label="Hiện mật khẩu">Hiện</button>
+      </span>
+      <span class="field-error" data-error-for="nhap_lai"></span>
+     </label>
+     <div class="acc-full"><button class="acc-btn" type="submit">Đổi mật khẩu</button></div>
+    </form>
+   </section>
+  </div>
+ </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/auth-common.js"></script>
+<script src="/js/tai-khoan.js"></script>
+</body>
+</html>

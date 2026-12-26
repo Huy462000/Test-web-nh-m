@@ -7,5 +7,6 @@ const expireOrders = require('../middlewares/expireOrders');
 const router = express.Router();
 
 router.post('/bookings', requireLogin, expireOrders, bookingController.createBooking);
+router.post('/bookings/:maDon/cancel', requireLogin, expireOrders, bookingController.cancelBooking);
 
 module.exports = router;

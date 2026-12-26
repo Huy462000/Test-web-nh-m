@@ -83,6 +83,73 @@ async function findByMaDonForUser(maDon, userId, conn = pool) {
   return rows[0] || null;
 }
 
+/* ---------- Trang tài khoản (F13, BR-06) ---------- */
+
+// Điều kiện lọc chung: đơn của 1 người, có thể lọc thêm theo trạng thái
+function userFilter(userId, trangThai) {
+  if (trangThai) return { where: 'd.nguoi_dung_id = ? AND d.trang_thai = ?', params: [userId, trangThai] };
+  return { where: 'd.nguoi_dung_id = ?', params: [userId] };
+}
+
+/** Đếm số đơn của 1 người (lọc theo trạng thái nếu có). */
+async function countByUser(userId, trangThai = null, conn = pool) {
+  const f = userFilter(userId, trangThai);
+  const [rows] = await conn.execute(`SELECT COUNT(*) AS n FROM don_dat d WHERE ${f.where}`, f.params);
+  return Number(rows[0].n);
+}
+
+/**
+ * Một trang danh sách đơn của 1 người, mới nhất trước.
+ * con_han = 1 khi đơn đang chờ thanh toán và còn trong thời gian giữ chỗ (giờ CSDL).
+ */
+async function listByUser(userId, { trangThai = null, limit, offset }) {
+  const f = userFilter(userId, trangThai);
+  // LIMIT/OFFSET dùng pool.query (vẫn có dấu ?) vì mysql2 hay lỗi LIMIT trong prepared statement
+  const [rows] = await pool.query(
+    `SELECT d.ma_don, d.trang_thai, d.so_nguoi, d.tong_tien,
+            DATE_FORMAT(d.ngay_tao, '%Y-%m-%d %H:%i:%s') AS ngay_tao,
+            (d.trang_thai = 'cho_thanh_toan' AND d.het_han_luc > NOW()) AS con_han,
+            DATE_FORMAT(lk.ngay_di, '%Y-%m-%d') AS ngay_di,
+            DATE_FORMAT(lk.ngay_ve, '%Y-%m-%d') AS ngay_ve,
+            t.slug, t.ten_tour, t.anh_dai_dien, t.thoi_luong
+     FROM don_dat d
+     JOIN lich_khoi_hanh lk ON lk.id = d.lich_khoi_hanh_id
+     JOIN tour t ON t.id = lk.tour_id
+     WHERE ${f.where}
+     ORDER BY d.ngay_tao DESC, d.id DESC
+     LIMIT ? OFFSET ?`,
+    [...f.params, limit, offset]
+  );
+  return rows;
+}
+
+/** Các đơn 'hoan_thanh' của 1 người (lịch sử tour – BR-06), chuyến gần nhất trước. */
+async function listCompletedByUser(userId, conn = pool) {
+  const [rows] = await conn.execute(
+    `SELECT d.ma_don, d.so_nguoi,
+            DATE_FORMAT(lk.ngay_di, '%Y-%m-%d') AS ngay_di,
+            DATE_FORMAT(lk.ngay_ve, '%Y-%m-%d') AS ngay_ve,
+            t.slug, t.ten_tour, t.tinh, t.cap_do, t.thoi_luong, t.quang_duong_km, t.do_cao_tich_luy_m, t.anh_dai_dien
+     FROM don_dat d
+     JOIN lich_khoi_hanh lk ON lk.id = d.lich_khoi_hanh_id
+     JOIN tour t ON t.id = lk.tour_id
+     WHERE d.nguoi_dung_id = ? AND d.trang_thai = 'hoan_thanh'
+     ORDER BY lk.ngay_di DESC, d.id DESC`,
+    [userId]
+  );
+  return rows;
+}
+
+/** Id đơn theo mã, CHỈ khi đơn thuộc về userId (dùng khi khách tự hủy đơn). */
+async function findIdByMaDonForUser(maDon, userId, conn = pool) {
+  const [rows] = await conn.execute(
+    'SELECT id FROM don_dat WHERE ma_don = ? AND nguoi_dung_id = ?',
+    [maDon, userId]
+  );
+  return rows[0] ? rows[0].id : null;
+}
+
 module.exports = {
+  countByUser, listByUser, listCompletedByUser, findIdByMaDonForUser,
   existsMaDon, countCompletedByUser, create, findOverdueIds, lockById, updateStatus, findByMaDonForUser,
 };

@@ -334,10 +334,12 @@ async function getOrderForUser(maDon, userId) {
   if (typeof maDon !== 'string' || !/^TRK-[A-Z0-9]{8}$/.test(maDon)) return null;
   const o = await orderModel.findByMaDonForUser(maDon, userId);
   if (!o) return null;
-  const [nguoiDi, trangBi] = await Promise.all([
+  const [nguoiDi, trangBi, logs] = await Promise.all([
     travelerModel.findByOrderId(o.id),
     orderGearModel.findByOrderId(o.id),
+    orderLogModel.findByOrderId(o.id),
   ]);
+  const conHan = o.trang_thai === 'cho_thanh_toan' && Number(o.giay_con_lai) > 0;
   const num = (v) => Number(v);
   return {
     ma_don: o.ma_don,
@@ -357,7 +359,51 @@ async function getOrderForUser(maDon, userId) {
     dot: { id: o.lich_khoi_hanh_id, ngay_di: o.ngay_di, ngay_ve: o.ngay_ve },
     nguoi_di: nguoiDi.map((p) => ({ ...p, nam_sinh: num(p.nam_sinh) })),
     trang_bi: trangBi.map((g) => ({ ...g, thanh_tien: g.don_gia * g.so_luong })),
+    // Khách chỉ tự hủy được đơn đang chờ thanh toán và còn hạn giữ chỗ (BR-02)
+    co_the_huy: conHan,
+    lich_su: logs.map((l) => ({
+      tu_trang_thai: l.tu_trang_thai,
+      sang_trang_thai: l.sang_trang_thai,
+      nguoi_thuc_hien: actorLabel(l, userId),
+      ghi_chu: l.ghi_chu,
+      ngay_tao: l.ngay_tao,
+    })),
   };
+}
+
+// Nhãn người đổi trạng thái hiện cho khách: không lộ id/tên nhân viên
+function actorLabel(log, userId) {
+  if (!log.nguoi_thuc_hien_id) return 'Hệ thống';
+  if (log.nguoi_thuc_hien_id === userId) return 'Bạn';
+  return log.vai_tro === 'khach' ? 'Khách hàng' : 'Nhân viên Trekaholic';
+}
+
+/**
+ * Khách tự hủy đơn đang chờ thanh toán (BR-02: cho_thanh_toan → da_huy).
+ * Đơn 'da_huy' không còn được tính trong câu chỗ trống BR-01 nên chỗ mở lại ngay.
+ * Mã sai / đơn của người khác → 404; đơn không còn chờ thanh toán hoặc đã quá hạn → 409.
+ */
+async function cancelPendingOrder(maDon, userId) {
+  if (typeof maDon !== 'string' || !/^TRK-[A-Z0-9]{8}$/.test(maDon)) throw appError(404, 'Không tìm thấy đơn');
+  const orderId = await orderModel.findIdByMaDonForUser(maDon, userId);
+  if (!orderId) throw appError(404, 'Không tìm thấy đơn');
+
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    // Khóa đơn rồi mới kiểm tra: tránh hủy đúng lúc IPN thanh toán đang xác nhận đơn
+    const order = await orderModel.lockById(orderId, conn);
+    if (order.trang_thai !== 'cho_thanh_toan' || Number(order.da_qua_han) === 1) {
+      throw appError(409, 'Đơn không còn ở trạng thái chờ thanh toán nên không hủy được');
+    }
+    await changeOrderStatus(orderId, 'da_huy', userId, { conn, note: 'Khách tự hủy trước khi thanh toán' });
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback().catch(() => {});
+    throw err;
+  } finally {
+    conn.release();
+  }
 }
 
 module.exports = {
@@ -372,5 +418,6 @@ module.exports = {
   expireOverdueOrders,
   createOrder,
   getOrderForUser,
+  cancelPendingOrder,
   ALLOWED_TRANSITIONS,
 };
