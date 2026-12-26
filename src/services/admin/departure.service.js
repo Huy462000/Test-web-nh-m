@@ -5,14 +5,22 @@
 // Quy tắc:
 //   - Không giảm số chỗ thấp hơn số chỗ đã đặt (đã bán + đang giữ chỗ, BR-01).
 //   - Đợt đã có đơn còn hiệu lực thì không đổi ngày khởi hành.
-//   - Đợt đã khởi hành hoặc đã hủy thì không sửa. Hủy cả đợt (kéo theo hoàn tiền) làm ở lần 2.
+//   - Đợt đã khởi hành hoặc đã hủy thì không sửa.
+//   - Hủy cả đợt (chỉ quan_tri, lần 2 – 2026-12-26): đơn chờ thanh toán → da_huy, đơn đã thanh toán → can_hoan_tien,
+//     tất cả qua bookingService.changeOrderStatus trong CÙNG 1 transaction; xong mới gửi email cho khách.
 // Không đọc req/res; SQL nằm trong src/models/.
 const { pool } = require('../../config/db');
 const departureModel = require('../../models/departure.model');
 const tourModel = require('../../models/tour.model');
+const orderModel = require('../../models/order.model');
+const travelerModel = require('../../models/traveler.model');
+const bookingService = require('../booking.service');
+const mailService = require('../mail.service');
 const { todayVN } = require('../tour.service');
+const { toCsv } = require('../../utils/csv');
+const { formatVND } = require('../../utils/money');
 
-const TRANG_THAI_DOI_DUOC = ['mo_ban', 'dong', 'hoan']; // 'huy' để lần 2
+const TRANG_THAI_DOI_DUOC = ['mo_ban', 'dong', 'hoan']; // 'huy' chỉ qua cancelDeparture
 const TRANG_THAI_LOC = ['mo_ban', 'dong', 'hoan', 'huy'];
 const KHOANG = ['sap_toi', 'da_qua', 'tat_ca'];
 const MAX_SEATS = 100;
@@ -280,9 +288,129 @@ async function setDepartureStatus(idParam, body = {}) {
   return getDeparture(id);
 }
 
+/* ================= Hủy cả đợt (BR-02: Quản trị) ================= */
+
+const CANCEL_REASON_MIN = 5;
+const CANCEL_REASON_MAX = 200; // ghi chú nhật ký tối đa 255 ký tự, trừ phần "Hủy cả đợt: "
+
+// Trạng thái mới của từng loại đơn khi hủy cả đợt
+const CANCEL_TARGET = {
+  cho_thanh_toan: 'da_huy',       // chưa trả tiền → hủy luôn, mở lại chỗ
+  da_xac_nhan: 'can_hoan_tien',   // đã trả tiền → chờ hoàn tiền thủ công
+  yeu_cau_huy_doi: 'can_hoan_tien',
+};
+
+/** Kiểm tra lý do hủy đợt. Trả lý do đã chuẩn hóa hoặc ném lỗi 400. */
+function validateCancelReason(body = {}) {
+  const reason = typeof (body && body.ly_do) === 'string' ? body.ly_do.trim().replace(/\s+/g, ' ') : '';
+  if (reason.length < CANCEL_REASON_MIN || reason.length > CANCEL_REASON_MAX) {
+    const msg = `Vui lòng nhập lý do hủy đợt (${CANCEL_REASON_MIN}–${CANCEL_REASON_MAX} ký tự)`;
+    throw appError(400, msg, { ly_do: msg });
+  }
+  return reason;
+}
+
+/** Đợt đã hủy hoặc đã/đang khởi hành thì không hủy được. */
+function assertCancellable(dep, today = todayVN()) {
+  if (dep.trang_thai === 'huy') throw appError(409, 'Đợt này đã được hủy trước đó');
+  if (dep.ngay_di <= today) throw appError(409, 'Đợt đã khởi hành (hoặc khởi hành hôm nay), không hủy được');
+}
+
+const fmtDate = (iso) => iso.split('-').reverse().join('/');
+
+/** Nội dung email báo hủy đợt cho 1 khách (chữ thường, không HTML). */
+function buildCancelEmail(order, dep, reason, newStatus) {
+  const lines = [
+    `Chào ${order.ho_ten},`,
+    '',
+    `Trekaholic rất tiếc phải thông báo: đợt khởi hành tour "${dep.ten_tour}" ngày ${fmtDate(dep.ngay_di)} đã bị hủy.`,
+    `Lý do: ${reason}`,
+    '',
+    `Mã đặt chỗ: ${order.ma_don}`,
+  ];
+  if (newStatus === 'can_hoan_tien') {
+    lines.push(
+      `Số tiền đã thanh toán: ${formatVND(order.tong_tien)}`,
+      'Đơn của bạn đã chuyển sang "Chờ hoàn tiền". Nhân viên Trekaholic sẽ liên hệ để hoàn tiền, hoặc tư vấn chuyển sang đợt khác nếu bạn muốn.'
+    );
+  } else {
+    lines.push('Đơn của bạn chưa thanh toán nên đã được hủy, bạn không bị trừ tiền.');
+  }
+  lines.push('', 'Thành thật xin lỗi vì sự bất tiện này.', 'Trekaholic');
+  return { subject: `[Trekaholic] Hủy đợt khởi hành – đơn ${order.ma_don}`, text: lines.join('\n') };
+}
+
+/**
+ * Hủy cả đợt khởi hành (chỉ Quản trị – route đã chặn).
+ * 1 transaction: khóa đợt → đổi trạng thái từng đơn qua changeOrderStatus → đợt sang 'huy'.
+ * Sau khi commit mới gửi email (lỗi gửi mail không làm hỏng việc hủy).
+ * @returns {{dot: object, so_don_huy: number, so_don_can_hoan_tien: number, so_email_da_gui: number, so_email_loi: number}}
+ */
+async function cancelDeparture(idParam, body, actorId) {
+  const id = parseId(idParam);
+  const reason = validateCancelReason(body);
+
+  const { dep, changed } = await inTransaction(async (conn) => {
+    if (!(await departureModel.lockById(id, conn))) throw appError(404, 'Không tìm thấy đợt khởi hành');
+    const current = await departureModel.findAdminById(id, conn);
+    assertCancellable(current);
+
+    const orders = await orderModel.findActiveByDeparture(id, conn);
+    const done = [];
+    for (const o of orders) {
+      const to = CANCEL_TARGET[o.trang_thai];
+      await bookingService.changeOrderStatus(o.id, to, actorId, { conn, note: 'Hủy cả đợt: ' + reason });
+      done.push({ ...o, sang_trang_thai: to });
+    }
+    await departureModel.setStatus(id, 'huy', conn);
+    return { dep: current, changed: done };
+  });
+
+  // Gửi email sau khi đã lưu xong (chưa cấu hình Gmail thì mail.service in ra terminal)
+  let sent = 0;
+  for (const o of changed) {
+    const mail = buildCancelEmail(o, dep, reason, o.sang_trang_thai);
+    if (await mailService.sendMail({ to: o.email, ...mail })) sent += 1;
+  }
+
+  return {
+    dot: await getDeparture(id),
+    so_don_huy: changed.filter((o) => o.sang_trang_thai === 'da_huy').length,
+    so_don_can_hoan_tien: changed.filter((o) => o.sang_trang_thai === 'can_hoan_tien').length,
+    so_email_da_gui: sent,
+    so_email_loi: changed.length - sent,
+  };
+}
+
+/* ================= Xuất danh sách người đi (F27) ================= */
+
+const HANG_VE_TEXT = { tron_goi: 'Trọn gói', tu_tuc: 'Tự túc' };
+
+/**
+ * File CSV người đi của 1 đợt – CHỈ đơn 'da_xac_nhan' (F27).
+ * @returns {{filename: string, content: string, so_nguoi: number}}
+ */
+async function exportTravelersCsv(idParam) {
+  const id = parseId(idParam);
+  const dep = await departureModel.findAdminById(id);
+  if (!dep) throw appError(404, 'Không tìm thấy đợt khởi hành');
+  const rows = await travelerModel.findConfirmedByDeparture(id);
+  const content = toCsv(
+    ['STT', 'Mã đơn', 'Họ tên', 'Năm sinh', 'SĐT', 'Liên hệ khẩn cấp', 'Hạng vé', 'Người đặt', 'SĐT người đặt'],
+    rows.map((r, i) => [
+      i + 1, r.ma_don, r.ho_ten, r.nam_sinh, r.so_dien_thoai, r.lien_he_khan_cap,
+      HANG_VE_TEXT[r.hang_ve] || r.hang_ve, r.nguoi_dat, r.sdt_nguoi_dat,
+    ])
+  );
+  // Tên file chỉ có chữ không dấu, số, gạch ngang (an toàn cho header Content-Disposition)
+  return { filename: `nguoi-di-dot-${id}-${dep.ngay_di}.csv`, content, so_nguoi: rows.length };
+}
+
 module.exports = {
   // hàm thuần (test)
   computeReturnDate, checkNgayDi, checkSeats, validateCreateInput, buildUpdate, assertEditable, parseListQuery,
+  validateCancelReason, assertCancellable, buildCancelEmail, CANCEL_TARGET,
   // nghiệp vụ
   listDepartures, getDeparture, createDeparture, updateDeparture, setDepartureStatus,
+  cancelDeparture, exportTravelersCsv,
 };

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Người dùng | Quản trị Trekaholic</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<!-- Trang quản trị: khung (thanh trên, thanh bên, kiểm tra quyền) do /js/quan-tri/layout.js chèn vào.
+     Không dùng hiệu ứng .reveal (CLAUDE.md). Mọi dữ liệu từ API hiển thị bằng textContent. -->
+<body class="admin" data-page="nguoi-dung">
+<header class="ad-top" id="ad-top"></header>
+<div class="ad-shell">
+<nav id="ad-side" tabindex="-1" aria-label="Menu quản trị"></nav>
+<main class="ad-main" id="ad-main" hidden>
+<div id="ad-alert" aria-live="polite"></div>
+<div class="ad-head"><h1>Người dùng</h1></div>
+<form class="ad-card mb-3" id="filter-form">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-5"><label class="form-label small mb-1" for="f-q">Họ tên, email hoặc SĐT</label>
+      <input class="form-control" id="f-q" name="q" maxlength="100"></div>
+    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="f-vai_tro">Vai trò</label>
+      <select class="form-select" id="f-vai_tro" name="vai_tro"><option value="">Tất cả</option><option value="khach">Khách hàng</option><option value="dieu_hanh">Điều hành & tư vấn</option><option value="quan_tri">Quản trị hệ thống</option></select></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1" for="f-trang_thai">Trạng thái</label>
+      <select class="form-select" id="f-trang_thai" name="trang_thai"><option value="">Tất cả</option><option value="hoat_dong">Hoạt động</option><option value="khoa">Đã khóa</option></select></div>
+    <div class="col-12 col-md-2 d-grid"><button class="btn btn-outline-primary" type="submit">Lọc</button></div>
+  </div>
+</form>
+<div class="ad-card p-0">
+  <div class="table-responsive">
+    <table class="table ad-table table-hover">
+      <thead><tr><th>Họ tên</th><th>Liên hệ</th><th>Vai trò</th><th>Trạng thái</th><th>Số đơn</th><th>Ngày tạo</th><th class="text-end">Thao tác</th></tr></thead>
+      <tbody id="user-rows"><tr><td colspan="7" class="ad-empty">Đang tải…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<p class="ad-muted mt-2">Khóa tài khoản: người đó bị đăng xuất ngay ở lần thao tác tiếp theo và không đăng nhập lại được. Đổi vai trò có hiệu lực ngay. Không tự khóa hoặc tự đổi vai trò của chính mình.</p>
+<div class="ad-pager" id="user-pager"></div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/quan-tri/layout.js"></script>
+<script src="/js/quan-tri/nguoi-dung.js"></script>
+</body>
+</html>

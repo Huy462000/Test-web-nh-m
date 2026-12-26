@@ -207,7 +207,7 @@ async function setStatus(id, trangThai, conn = pool) {
 }
 
 module.exports = {
-  findUpcomingWithSeats, lockById, findByIdWithTour, SEATS_LEFT_SQL,
+  findUpcomingWithSeats, lockById, findByIdWithTour, SEATS_LEFT_SQL, BOOKED_SQL,
   // quản trị
   findAdminList, countAdminList, findAdminById, countActiveOrders, countByTour, existsSameDay, insert, update, setStatus,
 };

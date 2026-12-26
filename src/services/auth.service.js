@@ -183,13 +183,26 @@ async function resetPassword(body = {}) {
   }
 }
 
+/* ---------------- Kiểm tra phiên ở mỗi request (F24) ---------------- */
+
+/**
+ * Đọc lại tài khoản đang lưu trong phiên từ CSDL.
+ * Trả null khi tài khoản không còn hoặc đã bị khóa (middleware sẽ hủy phiên → đăng xuất ngay).
+ * Trả thông tin phiên MỚI (họ tên, vai trò có thể vừa được quản trị đổi).
+ */
+async function getSessionUser(userId) {
+  const user = await userModel.findById(userId);
+  if (!user || user.trang_thai === 'khoa') return null;
+  return toSessionUser(user);
+}
+
 // Thoát ký tự HTML khi chèn tên người dùng vào nội dung email
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 module.exports = {
-  register, login, requestPasswordReset, resetPassword,
+  register, login, requestPasswordReset, resetPassword, getSessionUser,
   // xuất thêm để test
   validateRegister, hashToken, escapeHtml,
 };

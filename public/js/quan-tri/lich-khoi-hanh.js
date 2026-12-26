@@ -3,6 +3,8 @@
    - Danh sách: GET /api/admin/departures?tour_id=&khoang=&trang_thai=&page=
    - Thêm (chỉ Quản trị): POST /api/admin/departures; Sửa: PUT /api/admin/departures/:id
    - Đổi trạng thái (cả Điều hành): PATCH /api/admin/departures/:id/status
+   - Hủy cả đợt (chỉ Quản trị, bắt buộc lý do): POST /api/admin/departures/:id/cancel
+   - Tải danh sách khách (F27, đơn đã xác nhận): GET /api/admin/departures/:id/travelers.csv
    - Số chỗ đã đặt/còn lại, ngày về chính thức do server tính; ngày về ở form chỉ là xem trước.
    ========================================================= */
 (function () {
@@ -86,9 +88,56 @@
     }
   }
 
+  // Hủy cả đợt: hỏi lý do (bắt buộc), server đổi trạng thái đơn + gửi email cho khách
+  async function cancelDeparture(d, btn) {
+    const name = `${d.ten_tour} – ${formatDate(d.ngay_di)}`;
+    const lyDo = await Admin.prompt(
+      `Hủy cả đợt "${name}"? Đơn chờ thanh toán sẽ bị hủy; đơn đã thanh toán chuyển sang "Chờ hoàn tiền". ` +
+      'Khách được báo qua email (lý do bên dưới sẽ có trong email). Không hoàn tác được.',
+      { title: 'Hủy cả đợt khởi hành', label: 'Lý do hủy', okText: 'Hủy đợt', danger: true, min: 5, max: 200 }
+    );
+    if (lyDo === null) return;
+    btn.disabled = true;
+    try {
+      const r = await api(`/api/admin/departures/${d.id}/cancel`, { method: 'POST', body: { ly_do: lyDo } });
+      let msg = `Đã hủy đợt "${name}": ${r.so_don_huy} đơn chờ thanh toán đã hủy, ${r.so_don_can_hoan_tien} đơn chờ hoàn tiền, đã gửi ${r.so_email_da_gui} email.`;
+      if (r.so_email_loi) msg += ` ${r.so_email_loi} email gửi lỗi – hãy báo khách bằng điện thoại.`;
+      Admin.notify(msg, r.so_email_loi ? 'warning' : 'success');
+      load();
+    } catch (err) {
+      Admin.notify(err.message, 'danger');
+      btn.disabled = false;
+    }
+  }
+
+  // Tải file CSV bằng fetch để báo lỗi (403/404) ngay trên trang thay vì mở trang JSON
+  async function downloadTravelers(d, btn) {
+    btn.disabled = true;
+    try {
+      const res = await fetch(`/api/admin/departures/${d.id}/travelers.csv`, { credentials: 'same-origin' });
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        throw new Error((json && json.message) || 'Không tải được danh sách khách');
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = el('a');
+      a.href = url;
+      a.download = `nguoi-di-dot-${d.id}-${d.ngay_di}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      Admin.notify(err.message, 'danger');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   function renderRow(d) {
     const tr = el('tr');
-    const tourTd = el('td');
+    const tourTd = el('td', 'ad-clip');
     const link = el('a', 'fw-semibold', d.ten_tour);
     link.href = '/quan-tri/tour-sua?id=' + encodeURIComponent(d.tour_id);
     tourTd.appendChild(link);
@@ -97,21 +146,47 @@
     const stTd = el('td');
     stTd.appendChild(Admin.badge(d.trang_thai, LABELS.trang_thai_dot[d.trang_thai] || d.trang_thai));
 
+    // Cột thao tác: nút "Sửa" + menu "Thêm ▾" (xem đơn, tải CSV, đổi trạng thái, hủy đợt) cho gọn bảng
     const actTd = el('td', 'actions text-end');
     if (d.sua_duoc) {
       const edit = el('button', 'btn btn-sm btn-outline-primary me-1', 'Sửa');
       edit.type = 'button';
       edit.addEventListener('click', () => openModal(d));
       actTd.appendChild(edit);
-      STATUS_ACTIONS.filter((a) => a.to !== d.trang_thai).forEach((a) => {
-        const b = el('button', 'btn btn-sm me-1 ' + (a.to === 'mo_ban' ? 'btn-outline-success' : 'btn-outline-secondary'), a.text);
-        b.type = 'button';
-        b.addEventListener('click', () => changeStatus(d, a.to, b));
-        actTd.appendChild(b);
-      });
-    } else {
-      actTd.appendChild(el('span', 'ad-muted', d.trang_thai === 'huy' ? 'Đã hủy' : 'Đã khởi hành'));
     }
+    const drop = el('div', 'dropdown d-inline-block');
+    const toggle = el('button', 'btn btn-sm btn-outline-secondary dropdown-toggle', 'Thêm');
+    toggle.type = 'button';
+    toggle.setAttribute('data-bs-toggle', 'dropdown');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', `Thao tác khác cho đợt ${formatDate(d.ngay_di)}`);
+    // strategy fixed: menu không bị khung cuộn của bảng cắt mất
+    toggle.setAttribute('data-bs-popper-config', '{"strategy":"fixed"}');
+    const menu = el('ul', 'dropdown-menu dropdown-menu-end');
+    const item = (text, onClick, cls = '') => {
+      const li = el('li', cls.includes('only-admin') ? 'only-admin' : '');
+      const b = el('button', 'dropdown-item ' + cls.replace('only-admin', ''), text);
+      b.type = 'button';
+      b.addEventListener('click', () => onClick(toggle));
+      li.appendChild(b);
+      menu.appendChild(li);
+    };
+    const ordersLi = el('li');
+    const orders = el('a', 'dropdown-item', 'Xem đơn của đợt');
+    orders.href = '/quan-tri/don-hang?lich_khoi_hanh_id=' + encodeURIComponent(d.id);
+    ordersLi.appendChild(orders);
+    menu.appendChild(ordersLi);
+    item('Tải danh sách khách (CSV)', (btn) => downloadTravelers(d, btn));
+    if (d.sua_duoc) {
+      menu.appendChild(el('li')).appendChild(el('hr', 'dropdown-divider'));
+      STATUS_ACTIONS.filter((a) => a.to !== d.trang_thai)
+        .forEach((a) => item(a.text, (btn) => changeStatus(d, a.to, btn)));
+      item('Hủy cả đợt…', (btn) => cancelDeparture(d, btn), 'text-danger only-admin');
+    } else {
+      actTd.appendChild(el('span', 'ad-muted me-2', d.trang_thai === 'huy' ? 'Đã hủy' : 'Đã khởi hành'));
+    }
+    drop.append(toggle, menu);
+    actTd.appendChild(drop);
 
     tr.append(
       tourTd,

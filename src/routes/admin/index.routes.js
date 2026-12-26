@@ -6,11 +6,19 @@ const requireLogin = require('../../middlewares/requireLogin');
 const requireRole = require('../../middlewares/requireRole');
 const toursRoutes = require('./tours.routes');
 const departuresRoutes = require('./departures.routes');
+const ordersRoutes = require('./orders.routes');
+const consultationsRoutes = require('./consultations.routes');
+const usersRoutes = require('./users.routes');
+const reportsRoutes = require('./reports.routes');
 
 const router = express.Router();
 
 router.use(requireLogin, requireRole('quan_tri', 'dieu_hanh'));
 router.use(toursRoutes);      // /api/admin/tours/...
 router.use(departuresRoutes); // /api/admin/departures/...
+router.use(ordersRoutes);     // /api/admin/orders/...
+router.use(consultationsRoutes); // /api/admin/consultations/...
+router.use(usersRoutes);      // /api/admin/users/... (chỉ quan_tri)
+router.use(reportsRoutes);    // /api/admin/dashboard, /api/admin/reports/... (thống kê chỉ quan_tri)
 
 module.exports = router;

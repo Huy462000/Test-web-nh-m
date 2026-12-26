@@ -80,3 +80,54 @@ body.admin{font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:14px;back
 
 /* Nút/ô chỉ dành cho Quản trị: ẩn với Điều hành (chỉ để hiển thị – API vẫn tự chặn 403) */
 .role-dieu_hanh .only-admin{display:none!important}
+
+/* ----- Lần 2 (2026-12-26): đơn hàng, tư vấn, người dùng, thống kê ----- */
+/* Trạng thái đơn (BR-02) */
+.ad-status.is-cho_thanh_toan{background:#fff4d6;color:#8a5a00}
+.ad-status.is-da_xac_nhan{background:var(--ad-g2);color:var(--ad-g)}
+.ad-status.is-het_han,.ad-status.is-da_huy{background:#eef0ed;color:#6b716d}
+.ad-status.is-yeu_cau_huy_doi{background:#e8f0fe;color:#1a4fa0}
+.ad-status.is-can_hoan_tien{background:#fdecea;color:#b42318}
+.ad-status.is-da_hoan_tien{background:#f1e9fb;color:#5b2a8c}
+.ad-status.is-hoan_thanh{background:#0b5d3b;color:#fff}
+/* Tư vấn, tài khoản, thanh toán */
+.ad-status.is-moi{background:#fff1e7;color:#b44407}
+.ad-status.is-dang_xu_ly{background:#e8f0fe;color:#1a4fa0}
+.ad-status.is-da_xu_ly,.ad-status.is-hoat_dong,.ad-status.is-thanh_cong{background:var(--ad-g2);color:var(--ad-g)}
+.ad-status.is-khoa,.ad-status.is-that_bai{background:#fdecea;color:#b42318}
+.ad-tile .ad-count{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--ad-o);color:#fff}
+.ad-nav-title + li{margin-top:0}
+
+/* Thông tin dạng "nhãn: giá trị" ở trang chi tiết đơn */
+.ad-info{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0}
+.ad-info dt{font-weight:500;color:var(--ad-mu)}
+.ad-info dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.ad-money{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.ad-money.total{border-top:1px solid var(--ad-ln);margin-top:6px;padding-top:10px;font-weight:800;font-size:16px}
+.ad-timeline{list-style:none;padding:0;margin:0}
+.ad-timeline li{position:relative;padding:0 0 14px 20px;border-left:2px solid var(--ad-ln);margin-left:6px}
+.ad-timeline li::before{content:'';position:absolute;left:-7px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--ad-g)}
+.ad-timeline li:last-child{border-left-color:transparent}
+/* break-word (không dùng anywhere) để cột trong bảng không bị bóp còn 1 chữ/dòng trên điện thoại */
+.ad-note{white-space:pre-line;overflow-wrap:break-word}
+.ad-clip{min-width:140px;max-width:280px;overflow-wrap:break-word}
+
+/* Thống kê: thẻ số + thanh ngang CSS (không dùng thư viện biểu đồ) */
+.ad-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.ad-stat{background:#fff;border:1px solid var(--ad-ln);border-radius:14px;padding:14px 16px}
+.ad-stat .v{display:block;font-size:22px;font-weight:800;color:var(--ad-g);overflow-wrap:anywhere}
+.ad-bar{position:relative;height:10px;border-radius:99px;background:#eef0ed;min-width:80px;overflow:hidden}
+.ad-bar > span{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--ad-g)}
+.ad-bar.is-orange > span{background:var(--ad-o)}
+.ad-bar.is-full > span{background:#b42318}
+.ad-bar-cell{min-width:90px}
+@media (min-width:768px){.ad-bar-cell{width:40%;min-width:120px}}
+.ad-user .btn{white-space:nowrap}
+/* Điện thoại nhỏ: thanh trên gọn lại để nút Đăng xuất không tràn (sửa 2026-12-26 sau khi đo ở 375px) */
+@media (max-width:575.98px){
+  .ad-top{gap:8px;padding:0 10px}
+  .ad-brand small{display:none}
+  .ad-role{min-width:0;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+}
+/* Nhãn .visually-hidden (position:absolute) trong bảng cuộn ngang phải nằm trong khung cuộn, không làm trang rộng ra */
+.ad-main .table-responsive{position:relative}

@@ -24,6 +24,7 @@ Các quy tắc dưới đây được code trong `src/services/`. Mã BR-xx dùn
 | `cho_thanh_toan` | `da_xac_nhan` | Hệ thống (IPN) | Chữ ký hợp lệ, đúng số tiền, đơn còn hạn |
 | `cho_thanh_toan` | `het_han` | Hệ thống | Quá 15 phút chưa thanh toán |
 | `cho_thanh_toan` | `da_huy` | Khách | Khách tự hủy trước khi thanh toán |
+| `cho_thanh_toan` | `da_huy` | Quản trị | Hủy cả đợt khởi hành (thêm 2026-12-26) |
 | `cho_thanh_toan` / `het_han` | `can_hoan_tien` | Hệ thống (IPN) | Thanh toán thành công nhưng đơn đã hết hạn và không còn đủ chỗ |
 | `het_han` | `da_xac_nhan` | Hệ thống (IPN) | Thanh toán thành công khi đơn vừa hết hạn nhưng vẫn còn đủ chỗ |
 | `da_xac_nhan` | `yeu_cau_huy_doi` | Khách | Trước ngày khởi hành |

@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-26 (trang quản trị lần 1/2: tour + đợt khởi hành)
+Cập nhật lần cuối: 2026-12-26 (trang quản trị lần 2/2: đơn hàng, hủy cả đợt, tư vấn, người dùng, thống kê)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -23,8 +23,8 @@ Cập nhật lần cuối: 2026-12-26 (trang quản trị lần 1/2: tour + đ�
 | 6. Giỏ hàng, đặt tour, giữ chỗ | F09, F10, F39, F40 (+ F11 bắt buộc tick) | Xong (nút Thanh toán chờ Bước 7) |
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Đang làm (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán xong; còn F14 hủy/dời đơn đã thanh toán – sau Bước 7) |
-| 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Đang làm (lần 1/2 xong 2026-12-26: khung quản trị, F20 tour, F22 đợt + giá, F26 mở/đóng/hoãn; lần 2: đơn hàng, tư vấn, người dùng, thống kê, hủy đợt) |
-| 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26) |
+| 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Xong (còn lỗi) (lần 1/2 xong 2026-12-26: khung quản trị, F20, F22, F26; lần 2/2 xong 2026-12-26: F23 đơn hàng, hủy cả đợt, F27 CSV người đi, F31 tư vấn, F17 đổi vai trò. Còn F32 duyệt hủy/dời – chờ F14; F17 chưa có form tạo tài khoản nội bộ) |
+| 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 
@@ -47,11 +47,16 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L14 | Đổi mật khẩu chưa giới hạn số lần nhập sai mật khẩu hiện tại, và không đăng xuất các phiên khác đang đăng nhập (chưa có cách tìm phiên theo người dùng trong bảng `sessions`) | F08 | Mở (đề xuất sau) |
 | L15 | Đổi số điện thoại không cần xác minh (OTP) – chỉ kiểm tra đúng định dạng và không trùng người khác | F08 | Mở (ngoài phạm vi đồ án) |
 | L16 | Giới hạn gửi tư vấn theo IP lưu trong bộ nhớ server: khởi động lại server thì mất đếm; chạy sau proxy/ngrok mà chưa bật `app.set('trust proxy', …)` thì mọi khách chung 1 IP (có thể bị chặn nhầm) | F07 | Mở |
-| L17 | Chưa có trang quản trị xem yêu cầu tư vấn (F31) – yêu cầu đã lưu vào `tu_van` nhưng nhân viên chỉ xem được trong CSDL. `/quan-tri/` đang là trang tạm – đã thay trang tạm bằng khung quản trị thật (2026-12-26), mục Tư vấn còn "Đang xây dựng" | F07, F31 | Mở (Bước 9 lần 2) |
+| L17 | Chưa có trang quản trị xem yêu cầu tư vấn (F31) – yêu cầu đã lưu vào `tu_van` nhưng nhân viên chỉ xem được trong CSDL. `/quan-tri/` đang là trang tạm – đã thay trang tạm bằng khung quản trị thật (2026-12-26), mục Tư vấn còn "Đang xây dựng" | F07, F31 | Đã xử lý (2026-12-26: trang `/quan-tri/tu-van`) |
 | L18 | Máy của từng thành viên cần thêm cột `tu_van.ngay_du_kien`: chạy lại `npm run db:reset` (hoặc `ALTER TABLE tu_van ADD COLUMN ngay_du_kien DATE NULL AFTER so_nguoi_du_kien`); thiếu cột thì gửi tư vấn báo lỗi 500 | CSDL, F07 | Mở (mỗi người tự làm) |
 | L19 | Số liệu ở trang Giới thiệu (30 tour, 3 miền…) và bài viết tin tức là nội dung tĩnh viết tay; đổi dữ liệu tour thì phải sửa tay. Bài viết sẽ lấy từ CSDL khi làm F34 | F04 | Mở |
-| L20 | Chưa chụp ảnh màn hình trang quản trị ở 375/768/1280px (Claude không có trình duyệt) – thành viên tự chụp và kiểm tra | Bước 9 | Mở |
-| L21 | Chưa kiểm tra qua HTTP các trường hợp cần đăng nhập ở `/api/admin` (khach1 → 403, dieu_hanh tạo tour → 403, tải ảnh) do mật khẩu demo khác README (L13); đã kiểm tra bằng script gọi service | Bước 9 | Mở |
+| L20 | Chưa chụp ảnh màn hình trang quản trị ở 375/768/1280px (Claude không có trình duyệt) – thành viên tự chụp và kiểm tra. Cập nhật 2026-12-26: Claude đã chụp bằng Chrome headless 7 trang quản trị × 3 độ rộng × 2 vai trò, không còn cuộn ngang (đã sửa nút Đăng xuất tràn ở 375px). Chưa chụp tour.html, tour-sua.html; thành viên nên xem lại trên điện thoại thật | Bước 9 | Mở (một phần) |
+| L21 | Chưa kiểm tra qua HTTP các trường hợp cần đăng nhập ở `/api/admin` (khach1 → 403, dieu_hanh tạo tour → 403, tải ảnh) do mật khẩu demo khác README (L13); đã kiểm tra bằng script gọi service. Cập nhật 2026-12-26: `scripts/test-admin-db.js` đăng nhập qua HTTP được (khach2 → 403, dieu_hanh → 403 ở người dùng/thống kê/hủy đợt); còn tạo tour + tải ảnh qua HTTP chưa thử | Bước 9 | Mở (một phần) |
+| L22 | Máy của từng thành viên cần đổi bảng `tu_van` (thêm trạng thái `dang_xu_ly`, cột `ghi_chu_noi_bo`): chạy lại `npm run db:reset` hoặc câu `ALTER TABLE` ở `docs/DATABASE.md` mục 2.13; thiếu thì trang Tư vấn báo lỗi 500 | CSDL, F31 | Mở (mỗi người tự làm) |
+| L23 | Bước 7 (VNPay) cần lưu ý: đơn `cho_thanh_toan` bị "Hủy cả đợt" chuyển `da_huy`, nhưng khách có thể đang ở trang VNPay và trả tiền sau đó. BR-02 chưa có bước `da_huy → can_hoan_tien` → IPN phải xử lý trường hợp này (đề xuất thêm bước vào BR-02 khi làm Bước 7) | F12, hủy cả đợt | Mở |
+| L24 | F32 (duyệt yêu cầu hủy/dời) chưa làm vì khách chưa gửi được yêu cầu (F14); chi tiết đơn `yeu_cau_huy_doi` chỉ hiện ghi chú | F14, F32 | Mở |
+| L25 | F17: chưa có form tạo tài khoản nội bộ; nhân viên tự đăng ký rồi Quản trị đổi vai trò ở `/quan-tri/nguoi-dung`. Khóa tài khoản không lưu lý do | F17, F24 | Mở (đề xuất sau) |
+| L26 | Doanh thu theo tháng tính theo **ngày đặt** đơn (chưa có ngày thanh toán thật vì chưa làm VNPay); sau Bước 7 có thể đổi sang ngày thanh toán (`thanh_toan.ngay_tao`) | F25 | Mở |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
@@ -60,9 +65,9 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - ~~Bước 4~~: đã xong 2026-12-24 (API tour, `tours.html`, `tour-chi-tiet.html`, tour nổi bật trang chủ).
 - ~~Bước 6 – giỏ hàng/đặt tour~~: đã xong 2026-12-26 (đóng L06, L07).
 - ~~F08 + xem đơn (Bước 8)~~: đã xong 2026-12-26 (đóng L08). Còn F14 – yêu cầu hủy/dời đơn đã thanh toán (BR-10), làm sau Bước 7 tại `/don-hang-chi-tiet`.
-- Bước 9 lần 1/2 (tour, đợt khởi hành, khung quản trị): đã xong 2026-12-26. Lần 2: đơn hàng (F23, F27, F32), tư vấn (F31), người dùng (F17, F24), thống kê (F25), hủy cả đợt.
+- ~~Bước 9 lần 1/2 (tour, đợt khởi hành, khung quản trị)~~: đã xong 2026-12-26. ~~Lần 2: đơn hàng (F23, F27), tư vấn (F31), người dùng (F17, F24), thống kê (F25), hủy cả đợt~~: đã xong 2026-12-26 (đóng L17). Còn F32 – làm cùng F14.
 - ~~Trang tư vấn + trang tĩnh (F07, F04)~~: đã xong 2026-12-26. Bước 9 làm F31 (danh sách `tu_van`, mới nhất trước, đánh dấu `da_xu_ly`) và thay `public/quan-tri/index.html` tạm.
-- Bước 7 – VNPay + email: bật nút ở `/xac-nhan-don`; IPN đổi trạng thái bằng `booking.service.changeOrderStatus` (đã có đủ bảng bước chuyển BR-02); trang kết quả dùng lại `GET /api/account/orders/:maDon`.
+- Bước 7 – VNPay + email: xem L23 (đơn bị hủy cùng đợt nhưng khách vẫn trả tiền); bật nút ở `/xac-nhan-don`; IPN đổi trạng thái bằng `booking.service.changeOrderStatus` (đã có đủ bảng bước chuyển BR-02); trang kết quả dùng lại `GET /api/account/orders/:maDon`.
 - (cũ) Bước 6 – giỏ hàng/đặt tour: nối nút "Đặt tour" ở trang chi tiết vào giỏ (đóng L07); làm `changeOrderStatus` + `expireOrders` (đóng L06); dùng lại `departure.model.findUpcomingWithSeats` / `SEATS_LEFT_SQL` khi tính chỗ trống trong transaction.
 - ~~Bước 5 – F06 đăng nhập~~: đã xong 2026-12-24 (đóng L03). Còn F08 hồ sơ cá nhân (`/tai-khoan`, `GET/PUT /api/account/profile`).
 - API cần đăng nhập/phân quyền dùng `src/middlewares/requireLogin.js` và `requireRole('quan_tri', 'dieu_hanh')`.
@@ -90,6 +95,50 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 **Việc tiếp theo**
 - ...
 -->
+
+### 2026-12-26 – Trang quản trị lần 2/2: đơn hàng, hủy cả đợt, tư vấn, người dùng, thống kê (F23, F27, F31, F17, F24, F25)
+
+**Tính năng đã xong**
+- Phiên đăng nhập: middleware `refreshSessionUser` đọc lại `trang_thai` + `vai_tro` ở mỗi request `/api` có đăng nhập. Tài khoản bị khóa → bỏ phiên ngay, API trả 401 "Tài khoản của bạn đã bị khóa…" (khóa = đăng xuất ngay mọi phiên, không cần viết SQL vào bảng `sessions`); đổi vai trò có hiệu lực ngay.
+- API `/api/admin/...` mới (đều qua `requireLogin` + `requireRole('quan_tri','dieu_hanh')`):
+  - Đơn (cả hai vai trò): `GET /orders?trang_thai=&tour_id=&lich_khoi_hanh_id=&tu_ngay=&den_ngay=&q=&page=` (q = mã đơn hoặc email, ngày = ngày đặt), `GET /orders/:maDon` (người đặt, người đi, trang bị, giá, thanh toán, nhật ký kèm tên người thực hiện, `hanh_dong` – các nút được bấm), `PATCH /orders/:maDon/status {trang_thai, ly_do}`.
+  - Đợt: `POST /departures/:id/cancel {ly_do}` (chỉ `quan_tri`), `GET /departures/:id/travelers.csv` (F27, cả hai vai trò).
+  - Tư vấn (cả hai vai trò): `GET /consultations?trang_thai=&tu_ngay=&den_ngay=&q=&page=` (ngày = ngày dự kiến đi, mới nhất trước, kèm `so_moi`), `PATCH /consultations/:id {trang_thai, ghi_chu_noi_bo}`.
+  - Người dùng (chỉ `quan_tri`): `GET /users?q=&vai_tro=&trang_thai=&page=`, `PATCH /users/:id/status`, `PATCH /users/:id/role`.
+  - Thống kê: `GET /reports/summary?nam=` (chỉ `quan_tri`), `GET /dashboard` (số tư vấn mới, cả hai vai trò).
+- Đổi trạng thái đơn CHỈ qua `bookingService.changeOrderStatus` (ghi `nhat_ky_don`: người thực hiện + lý do bắt buộc 3–255 ký tự). Nhân viên chỉ làm được: `da_xac_nhan → hoan_thanh` (khi ngày về đã qua) và `can_hoan_tien → da_hoan_tien`.
+- Hủy cả đợt: lý do bắt buộc 5–200 ký tự; 1 transaction khóa đợt → đơn `cho_thanh_toan` → `da_huy`, `da_xac_nhan`/`yeu_cau_huy_doi` → `can_hoan_tien` (qua `changeOrderStatus`), đợt → `huy`; sau commit mới gửi email từng khách (chưa cấu hình Gmail thì in ra terminal). Đợt đã hủy / đã khởi hành → 409.
+- CSV người đi: chỉ đơn `da_xac_nhan`, có BOM (Excel đọc được tiếng Việt), chặn chèn công thức (ô bắt đầu `= + - @`).
+- Thống kê: doanh thu + số đơn + số khách 12 tháng (chỉ `da_xac_nhan`, `hoan_thanh`), số đơn theo 8 trạng thái, top 5 tour theo doanh thu, tỉ lệ lấp đầy các đợt sắp tới (chung + 10 đợt gần nhất), số tư vấn mới. Vẽ bằng bảng + thanh ngang CSS.
+- Giao diện `public/quan-tri/`: thay các mục "Đang xây dựng" bằng trang thật: Đơn hàng (lọc, phân trang), Chi tiết đơn (nút đổi trạng thái kèm ô lý do), Tư vấn (hộp thoại đổi trạng thái + ghi chú nội bộ), Người dùng (chọn vai trò, Khóa/Mở khóa; dòng của chính mình bị tắt), Thống kê. Trang Đợt khởi hành: nút "Sửa" + menu "Thêm ▾" (xem đơn của đợt, tải CSV, đổi trạng thái, Hủy cả đợt…). Điều hành không thấy mục Người dùng/Thống kê và nút Hủy đợt. Hỏi xác nhận trước khi hủy đợt, khóa/mở khóa, đổi vai trò, đánh dấu hoàn thành/đã hoàn tiền.
+- Kiểm thử:
+  - `npm test` 63/63 qua (thêm `tests/admin-order.service.test.js`, `tests/admin-user.service.test.js`, `tests/admin-report.service.test.js`).
+  - `node scripts/test-admin-db.js` trên CSDL thật, 48/48 đạt (tự dọn dữ liệu): qua HTTP dieu_hanh đổi vai trò / xem người dùng / thống kê / hủy đợt → 403; khóa khach2 → phiên đang mở nhận 401 ngay, đăng nhập lại → 403, mở khóa → đăng nhập được; admin tự khóa / tự hạ quyền → 403; hạ dieu_hanh xuống khach → phiên đang mở mất quyền ngay. Hủy đợt có 3 đơn → `da_huy` / `can_hoan_tien` / `het_han` giữ nguyên, nhật ký đúng người + lý do, 2 email in ra terminal; doanh thu 12 tháng khớp câu SQL đếm tay.
+  - Chụp màn hình bằng Chrome headless ở 375/768/1280px (admin + dieu_hanh): không còn cuộn ngang; thử bấm menu "Thêm" → "Hủy cả đợt…" → hộp thoại báo lỗi khi chưa nhập lý do.
+
+**File đã tạo/sửa**
+- Tạo: `src/middlewares/refreshSessionUser.js`; `src/routes/admin/orders.routes.js`, `consultations.routes.js`, `users.routes.js`, `reports.routes.js`; `src/controllers/admin/order.controller.js`, `consultation.controller.js`, `user.controller.js`, `report.controller.js`, `wrap.js`; `src/services/admin/order.service.js`, `consultation.service.js`, `user.service.js`, `report.service.js`, `helpers.js`; `src/models/payment.model.js`, `src/models/report.model.js`; `src/utils/csv.js`, `src/utils/money.js`; `public/quan-tri/don-hang.html`, `don-hang-chi-tiet.html`, `tu-van.html`, `nguoi-dung.html`, `thong-ke.html` + JS cùng tên trong `public/js/quan-tri/`; `tests/admin-order.service.test.js`, `tests/admin-user.service.test.js`, `tests/admin-report.service.test.js`; `scripts/test-admin-db.js`.
+- Sửa: `src/routes/index.routes.js`, `src/routes/admin/index.routes.js`, `src/routes/admin/departures.routes.js`, `src/controllers/admin/departure.controller.js`, `src/services/admin/departure.service.js`, `src/services/auth.service.js` (`getSessionUser`), `src/middlewares/requireLogin.js`, `src/middlewares/requireRole.js` (câu báo "đã bị khóa"), `src/models/order.model.js`, `user.model.js`, `consultation.model.js`, `traveler.model.js`, `orderLog.model.js`, `departure.model.js` (xuất `BOOKED_SQL`); `database/schema.sql` (bảng `tu_van`); `public/js/quan-tri/layout.js` (thanh bên theo vai trò, `Admin.prompt`, hàm dùng chung lọc/phân trang), `public/js/quan-tri/lich-khoi-hanh.js`, `public/js/quan-tri/tong-quan.js`, `public/quan-tri/index.html`, `public/css/admin.css`; `docs/DATABASE.md` (2.13), `docs/BUSINESS_RULES.md` (BR-02 thêm 1 dòng), `docs/ARCHITECTURE.md` (mục 3, 7, 9.2), `docs/PROGRESS.md`.
+
+**Quyết định quan trọng**
+- (Nhóm chốt 2026-12-26) Khóa tài khoản → đăng xuất ngay bằng cách kiểm tra lại tài khoản ở mỗi request (thêm 1 câu SELECT theo khóa chính/request), không xóa dòng trong bảng `sessions`.
+- (Nhóm chốt) `tu_van`: 3 trạng thái `moi` / `dang_xu_ly` / `da_xu_ly` ("Đã xong") + cột `ghi_chu_noi_bo VARCHAR(1000)`; `nguoi_xu_ly_id` = nhân viên cập nhật gần nhất.
+- (Nhóm chốt) Thống kê dùng bảng + thanh ngang CSS, không dùng Chart.js.
+- (Nhóm chốt) Phân quyền đúng REQUIREMENTS: Điều hành xem đơn, đánh dấu hoàn thành / đã hoàn tiền, tải CSV, tư vấn. Người dùng, Thống kê, Hủy cả đợt: chỉ Quản trị.
+- BR-02 thêm bước `cho_thanh_toan → da_huy` do Quản trị khi hủy cả đợt (trước chỉ ghi "Khách"); bảng `ALLOWED_TRANSITIONS` trong code đã có sẵn bước này nên không đổi code BR-02.
+- Không có nút xác nhận tay (`cho_thanh_toan → da_xac_nhan` là việc của IPN) và không hủy lẻ đơn đã thanh toán (BR-02 không có).
+- Không ai tự khóa / tự đổi vai trò của mình (403) → luôn còn ít nhất 1 Quản trị.
+- Router con trong `routes/admin/` gắn chung đường dẫn nên `requireRole('quan_tri')` đặt ở TỪNG route, không dùng `router.use` (sẽ chặn nhầm API của Điều hành).
+- CSV là ngoại lệ thứ ba của định dạng JSON (ghi vào ARCHITECTURE 9.2); trang tải bằng `fetch` để báo lỗi trên trang.
+- Đã chạy câu `ALTER TABLE tu_van …` trên CSDL của máy chạy thử (không xóa dữ liệu).
+
+**Lỗi còn tồn**
+- L22 (mỗi máy đổi bảng `tu_van`), L23 (đơn bị hủy cùng đợt nhưng khách vẫn trả qua VNPay – xử lý ở Bước 7), L24 (F32 chờ F14), L25 (chưa có form tạo tài khoản nội bộ, khóa không lưu lý do), L26 (doanh thu theo ngày đặt).
+- Mật khẩu demo trên máy chạy thử lần này đã khớp CSDL nên kiểm tra HTTP được (L13 vẫn để mở cho máy khác).
+
+**Việc tiếp theo**
+- Bước 7 – VNPay + email xác nhận (lưu ý L23).
+- F14 + F32: khách gửi yêu cầu hủy/dời, nhân viên duyệt ở trang chi tiết đơn quản trị.
 
 ### 2026-12-26 – Trang quản trị lần 1/2: khung quản trị, quản lý tour và đợt khởi hành (F20, F22, F26)
 

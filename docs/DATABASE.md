@@ -213,9 +213,17 @@ Không lưu thông tin sức khỏe, CCCD.
 | so_nguoi_du_kien | SMALLINT UNSIGNED | NULL | |
 | ngay_du_kien | DATE | NULL | ngày khách dự kiến đi, khách tự chọn ở form tư vấn (thêm 2026-12-26) |
 | noi_dung | TEXT | NOT NULL | |
-| trang_thai | ENUM('moi','da_xu_ly') | NOT NULL, DEFAULT 'moi' | |
-| nguoi_xu_ly_id | INT UNSIGNED | NULL, FK → nguoi_dung.id | |
+| trang_thai | ENUM('moi','dang_xu_ly','da_xu_ly') | NOT NULL, DEFAULT 'moi' | Mới / Đang xử lý / Đã xong (thêm `dang_xu_ly` 2026-12-26) |
+| ghi_chu_noi_bo | VARCHAR(1000) | NULL | ghi chú của nhân viên, khách không thấy (thêm 2026-12-26) |
+| nguoi_xu_ly_id | INT UNSIGNED | NULL, FK → nguoi_dung.id | nhân viên cập nhật gần nhất |
 | ngay_tao | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | |
+
+Máy đã có CSDL cũ (chưa chạy lại `npm run db:reset`) thì chạy (thêm 2026-12-26):
+```sql
+ALTER TABLE tu_van
+  MODIFY trang_thai ENUM('moi','dang_xu_ly','da_xu_ly') NOT NULL DEFAULT 'moi',
+  ADD COLUMN ghi_chu_noi_bo VARCHAR(1000) NULL AFTER trang_thai;
+```
 
 ### 2.14. `dat_lai_mat_khau` – token quên mật khẩu
 | Cột | Kiểu | Ràng buộc | Ghi chú |

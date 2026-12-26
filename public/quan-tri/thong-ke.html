@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thống kê | Quản trị Trekaholic</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<!-- Trang quản trị: khung (thanh trên, thanh bên, kiểm tra quyền) do /js/quan-tri/layout.js chèn vào.
+     Không dùng hiệu ứng .reveal (CLAUDE.md). Mọi dữ liệu từ API hiển thị bằng textContent. -->
+<body class="admin" data-page="thong-ke">
+<header class="ad-top" id="ad-top"></header>
+<div class="ad-shell">
+<nav id="ad-side" tabindex="-1" aria-label="Menu quản trị"></nav>
+<main class="ad-main" id="ad-main" hidden>
+<div id="ad-alert" aria-live="polite"></div>
+<div class="ad-head">
+  <h1>Thống kê</h1>
+  <div class="d-flex align-items-center gap-2"><label class="form-label small mb-0" for="f-nam">Năm</label>
+    <select class="form-select" id="f-nam" style="width:auto"></select></div>
+</div>
+<div id="st-body" hidden>
+  <div class="ad-stats" id="st-cards"></div>
+  <div class="row g-3">
+    <div class="col-12 col-xl-7">
+      <section class="ad-card p-0"><h2 class="p-3 pb-0">Doanh thu theo tháng</h2>
+        <p class="ad-muted px-3 mb-2">Chỉ tính đơn "Đã xác nhận" và "Hoàn thành", theo ngày đặt.</p>
+        <div class="table-responsive"><table class="table ad-table">
+          <thead><tr><th>Tháng</th><th>Số đơn</th><th>Số khách</th><th>Doanh thu</th><th class="ad-bar-cell"><span class="visually-hidden">Biểu đồ</span></th></tr></thead>
+          <tbody id="st-months"></tbody></table></div></section>
+    </div>
+    <div class="col-12 col-xl-5">
+      <section class="ad-card p-0 mb-3"><h2 class="p-3 pb-0">Số đơn theo trạng thái</h2>
+        <div class="table-responsive"><table class="table ad-table">
+          <thead><tr><th>Trạng thái</th><th>Số đơn</th><th class="ad-bar-cell"><span class="visually-hidden">Biểu đồ</span></th></tr></thead>
+          <tbody id="st-status"></tbody></table></div></section>
+      <section class="ad-card p-0"><h2 class="p-3 pb-0">Top 5 tour theo doanh thu</h2>
+        <div class="table-responsive"><table class="table ad-table">
+          <thead><tr><th>Tour</th><th>Khách</th><th>Doanh thu</th><th class="ad-bar-cell"><span class="visually-hidden">Biểu đồ</span></th></tr></thead>
+          <tbody id="st-top"></tbody></table></div></section>
+    </div>
+    <div class="col-12">
+      <section class="ad-card p-0"><h2 class="p-3 pb-0">Tỉ lệ lấp đầy các đợt sắp tới</h2>
+        <p class="ad-muted px-3 mb-2" id="st-fill-note"></p>
+        <div class="table-responsive"><table class="table ad-table">
+          <thead><tr><th>Đợt</th><th>Ngày đi</th><th>Trạng thái</th><th>Đã đặt / tổng</th><th>Tỉ lệ</th><th class="ad-bar-cell"><span class="visually-hidden">Biểu đồ</span></th></tr></thead>
+          <tbody id="st-fill"></tbody></table></div></section>
+    </div>
+  </div>
+</div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/quan-tri/layout.js"></script>
+<script src="/js/quan-tri/thong-ke.js"></script>
+</body>
+</html>

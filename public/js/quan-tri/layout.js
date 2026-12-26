@@ -10,15 +10,18 @@
 (function () {
   const ROLE_LABEL = { quan_tri: 'Quản trị hệ thống', dieu_hanh: 'Điều hành & tư vấn' };
 
-  // Mục thanh bên. ready = false → lần 2 mới làm, hiện nhãn "Đang xây dựng" và không bấm được.
+  // Mục thanh bên. adminOnly = chỉ hiện với Quản trị (REQUIREMENTS: F17, F24, F25).
+  // Ẩn mục chỉ để gọn giao diện – API vẫn tự chặn 403 với Điều hành.
   const NAV = [
-    { key: 'tong-quan', href: '/quan-tri/', text: 'Tổng quan', ready: true },
-    { key: 'tour', href: '/quan-tri/tour', text: 'Tour', ready: true },
-    { key: 'lich-khoi-hanh', href: '/quan-tri/lich-khoi-hanh', text: 'Đợt khởi hành', ready: true },
-    { key: 'don-hang', text: 'Đơn hàng', ready: false },
-    { key: 'tu-van', text: 'Tư vấn', ready: false },
-    { key: 'nguoi-dung', text: 'Người dùng', ready: false },
-    { key: 'thong-ke', text: 'Thống kê', ready: false },
+    { key: 'tong-quan', href: '/quan-tri/', text: 'Tổng quan' },
+    { title: 'Vận hành' },
+    { key: 'tour', href: '/quan-tri/tour', text: 'Tour' },
+    { key: 'lich-khoi-hanh', href: '/quan-tri/lich-khoi-hanh', text: 'Đợt khởi hành' },
+    { key: 'don-hang', href: '/quan-tri/don-hang', text: 'Đơn hàng' },
+    { key: 'tu-van', href: '/quan-tri/tu-van', text: 'Tư vấn' },
+    { title: 'Quản trị', adminOnly: true },
+    { key: 'nguoi-dung', href: '/quan-tri/nguoi-dung', text: 'Người dùng', adminOnly: true },
+    { key: 'thong-ke', href: '/quan-tri/thong-ke', text: 'Thống kê', adminOnly: true },
   ];
 
   // Khung HTML cố định do nhóm viết (không chứa dữ liệu từ API) → được dùng innerHTML
@@ -61,7 +64,28 @@
     });
   }
 
-  function buildSideBar() {
+  // Hộp thoại xác nhận có ô nhập lý do (hủy đợt, đánh dấu hoàn thành…)
+  const PROMPT_HTML = `
+    <div class="modal fade" id="ad-prompt" tabindex="-1" aria-labelledby="ad-prompt-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="ad-prompt-form" novalidate>
+          <div class="modal-header"><h2 class="modal-title fs-5" id="ad-prompt-title">Xác nhận</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+          <div class="modal-body">
+            <p id="ad-prompt-text"></p>
+            <label class="form-label" for="ad-prompt-input" id="ad-prompt-label">Lý do *</label>
+            <textarea class="form-control" id="ad-prompt-input" rows="3"></textarea>
+            <div class="invalid-feedback" id="ad-prompt-error"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Không</button>
+            <button type="submit" class="btn btn-primary" id="ad-prompt-ok">Đồng ý</button>
+          </div>
+        </form>
+      </div>
+    </div>`;
+
+  function buildSideBar(user) {
     const side = document.getElementById('ad-side');
     const current = document.body.dataset.page;
     side.classList.add('ad-side', 'offcanvas-lg', 'offcanvas-start');
@@ -78,20 +102,16 @@
     side.appendChild(head);
 
     const list = el('ul', 'ad-nav');
-    NAV.forEach((item, i) => {
-      if (i === 3) list.appendChild(el('li', 'ad-nav-title', 'Lần 2 – sắp có'));
-      const li = el('li');
-      if (item.ready) {
-        const a = el('a', item.key === current ? 'active' : '', item.text);
-        a.href = item.href;
-        if (item.key === current) a.setAttribute('aria-current', 'page');
-        li.appendChild(a);
-      } else {
-        const span = el('span', 'soon', item.text);
-        span.setAttribute('aria-disabled', 'true');
-        span.appendChild(el('span', 'badge', 'Đang xây dựng'));
-        li.appendChild(span);
+    NAV.filter((item) => !item.adminOnly || user.vai_tro === 'quan_tri').forEach((item) => {
+      if (item.title) {
+        list.appendChild(el('li', 'ad-nav-title', item.title));
+        return;
       }
+      const li = el('li');
+      const a = el('a', item.key === current ? 'active' : '', item.text);
+      a.href = item.href;
+      if (item.key === current) a.setAttribute('aria-current', 'page');
+      li.appendChild(a);
       list.appendChild(li);
     });
     const body = el('div', 'offcanvas-body p-0 d-block');
@@ -119,6 +139,109 @@
     user: null,
     isAdmin: () => Admin.user && Admin.user.vai_tro === 'quan_tri',
 
+    // Nhãn tiếng Việt riêng của trang quản trị (nhãn chung nằm trong LABELS ở api.js)
+    LABELS: {
+      vai_tro: { khach: 'Khách hàng', dieu_hanh: 'Điều hành & tư vấn', quan_tri: 'Quản trị hệ thống' },
+      trang_thai_tk: { hoat_dong: 'Hoạt động', khoa: 'Đã khóa' },
+      trang_thai_tu_van: { moi: 'Mới', dang_xu_ly: 'Đang xử lý', da_xu_ly: 'Đã xong' },
+      ket_qua_tt: { thanh_cong: 'Thành công', that_bai: 'Thất bại' },
+    },
+
+    /**
+     * Hỏi xác nhận kèm ô nhập lý do. Trả Promise<string|null> (null = bấm Không / đóng).
+     * opts: { title, label, okText, danger, min, max }
+     * Ví dụ: const lyDo = await Admin.prompt('Hủy đợt này?', { okText: 'Hủy đợt', danger: true, min: 5, max: 200 });
+     */
+    prompt(message, opts = {}) {
+      let box = document.getElementById('ad-prompt');
+      if (!box) {
+        document.body.insertAdjacentHTML('beforeend', PROMPT_HTML);
+        box = document.getElementById('ad-prompt');
+      }
+      const min = opts.min || 0;
+      const max = opts.max || 255;
+      const form = document.getElementById('ad-prompt-form');
+      const input = document.getElementById('ad-prompt-input');
+      const error = document.getElementById('ad-prompt-error');
+      const ok = document.getElementById('ad-prompt-ok');
+      document.getElementById('ad-prompt-title').textContent = opts.title || 'Xác nhận';
+      document.getElementById('ad-prompt-text').textContent = message;
+      document.getElementById('ad-prompt-label').textContent = (opts.label || 'Lý do') + (min ? ' *' : '');
+      input.value = '';
+      input.maxLength = max;
+      input.classList.remove('is-invalid');
+      ok.textContent = opts.okText || 'Đồng ý';
+      ok.className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
+      const modal = bootstrap.Modal.getOrCreateInstance(box);
+      return new Promise((resolve) => {
+        let answer = null;
+        const onSubmit = (e) => {
+          e.preventDefault();
+          const text = input.value.trim();
+          if (text.length < min || text.length > max) {
+            error.textContent = `Vui lòng nhập từ ${min} đến ${max} ký tự`;
+            input.classList.add('is-invalid');
+            input.focus();
+            return;
+          }
+          answer = text;
+          modal.hide();
+        };
+        form.addEventListener('submit', onSubmit);
+        box.addEventListener('shown.bs.modal', () => input.focus(), { once: true });
+        box.addEventListener('hidden.bs.modal', () => {
+          form.removeEventListener('submit', onSubmit);
+          resolve(answer);
+        }, { once: true });
+        modal.show();
+      });
+    },
+
+    /** Ô bảng có nhiều dòng chữ: Admin.cell('Tên', 'dòng phụ'). */
+    cell(main, sub, cls = '') {
+      const td = el('td', cls);
+      td.appendChild(el('div', '', main));
+      if (sub) td.appendChild(el('div', 'ad-muted', sub));
+      return td;
+    },
+
+    /** Dòng thông báo chiếm cả bảng ("Đang tải…", "Không có dữ liệu"). */
+    messageRow(tbody, text, colSpan) {
+      tbody.textContent = '';
+      const tr = el('tr');
+      const td = el('td', 'ad-empty', text);
+      td.colSpan = colSpan;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    },
+
+    /** Đọc bộ lọc từ địa chỉ trang vào form; trả URLSearchParams. */
+    readFilters(form, fields) {
+      const p = new URLSearchParams(location.search);
+      fields.forEach((f) => { if (form.elements[f]) form.elements[f].value = p.get(f) || ''; });
+      return p;
+    },
+
+    /** Form lọc: bấm Lọc → ghi bộ lọc lên địa chỉ trang rồi gọi load(). Nút Back cũng tải lại. */
+    bindFilters(form, fields, load) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const p = new URLSearchParams();
+        fields.forEach((f) => { const v = form.elements[f].value.trim(); if (v) p.set(f, v); });
+        history.pushState(null, '', '?' + p.toString());
+        load();
+      });
+      window.addEventListener('popstate', load);
+    },
+
+    /** Phân trang gắn với địa chỉ trang. */
+    pager(container, data, params, load) {
+      Admin.renderPager(container, data.page, data.total_pages, (page) => {
+        params.set('page', page);
+        history.pushState(null, '', '?' + params.toString());
+        load();
+      });
+    },
 
     /**
      * Hỏi xác nhận bằng hộp thoại Bootstrap. Trả về Promise<boolean>.
@@ -211,7 +334,7 @@
       showDenied(user);
       return new Promise(() => {}); // dừng: trang không tải dữ liệu
     }
-    buildSideBar();
+    buildSideBar(user);
     document.body.classList.add('role-' + user.vai_tro);
     document.getElementById('ad-main').hidden = false;
     return user;

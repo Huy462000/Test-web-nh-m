@@ -149,7 +149,104 @@ async function findIdByMaDonForUser(maDon, userId, conn = pool) {
   return rows[0] ? rows[0].id : null;
 }
 
+/* ================= Dành cho trang quản trị (F23, hủy cả đợt) ================= */
+
+// Thoát ký tự đặc biệt của LIKE (% và _) để khách gõ "a_b" không thành ký tự đại diện
+const escapeLike = (text) => text.replace(/[\\%_]/g, (c) => '\\' + c);
+
+/**
+ * Điều kiện lọc đơn ở trang quản trị. f đã được service kiểm tra:
+ * { trangThai, tourId, lichKhoiHanhId, tuNgay, denNgay ('YYYY-MM-DD', theo ngày đặt), q (mã đơn hoặc email) }
+ */
+function buildAdminWhere(f) {
+  const where = [];
+  const params = [];
+  if (f.trangThai) { where.push('d.trang_thai = ?'); params.push(f.trangThai); }
+  if (f.tourId) { where.push('lk.tour_id = ?'); params.push(f.tourId); }
+  if (f.lichKhoiHanhId) { where.push('d.lich_khoi_hanh_id = ?'); params.push(f.lichKhoiHanhId); }
+  if (f.tuNgay) { where.push('d.ngay_tao >= ?'); params.push(f.tuNgay); }
+  if (f.denNgay) { where.push('d.ngay_tao < DATE_ADD(?, INTERVAL 1 DAY)'); params.push(f.denNgay); }
+  if (f.q) {
+    where.push('(d.ma_don = ? OR nd.email LIKE ?)');
+    params.push(f.q.toUpperCase(), '%' + escapeLike(f.q.toLowerCase()) + '%');
+  }
+  return { sql: where.length ? 'WHERE ' + where.join(' AND ') : '', params };
+}
+
+const ADMIN_FROM = `
+  FROM don_dat d
+  JOIN nguoi_dung nd ON nd.id = d.nguoi_dung_id
+  JOIN lich_khoi_hanh lk ON lk.id = d.lich_khoi_hanh_id
+  JOIN tour t ON t.id = lk.tour_id`;
+
+/** Một trang danh sách đơn cho quản trị, mới nhất trước. */
+async function findAdminList(f) {
+  const { sql, params } = buildAdminWhere(f);
+  // LIMIT/OFFSET dùng pool.query (vẫn có dấu ?) vì mysql2 hay lỗi LIMIT trong prepared statement
+  const [rows] = await pool.query(
+    `SELECT d.ma_don, d.trang_thai, d.so_nguoi, d.hang_ve, d.tong_tien,
+            DATE_FORMAT(d.ngay_tao, '%Y-%m-%d %H:%i:%s') AS ngay_tao,
+            nd.ho_ten AS nguoi_dat, nd.email,
+            lk.id AS lich_khoi_hanh_id,
+            DATE_FORMAT(lk.ngay_di, '%Y-%m-%d') AS ngay_di,
+            t.id AS tour_id, t.ten_tour
+     ${ADMIN_FROM}
+     ${sql}
+     ORDER BY d.ngay_tao DESC, d.id DESC
+     LIMIT ? OFFSET ?`,
+    [...params, f.limit, f.offset]
+  );
+  return rows.map((r) => ({ ...r, tong_tien: Number(r.tong_tien), so_nguoi: Number(r.so_nguoi) }));
+}
+
+async function countAdminList(f) {
+  const { sql, params } = buildAdminWhere(f);
+  const [rows] = await pool.execute(`SELECT COUNT(*) AS tong ${ADMIN_FROM} ${sql}`, params);
+  return Number(rows[0].tong);
+}
+
+/** Chi tiết 1 đơn theo mã cho quản trị (kèm người đặt, đợt, tour). Không có mật khẩu. */
+async function findAdminByMaDon(maDon, conn = pool) {
+  const [rows] = await conn.execute(
+    `SELECT d.id, d.ma_don, d.trang_thai, d.hang_ve, d.so_nguoi, d.don_gia_ve,
+            d.tien_ve, d.tien_thue, d.giam_gia, d.tong_tien, d.ghi_chu,
+            DATE_FORMAT(d.het_han_luc, '%Y-%m-%d %H:%i:%s') AS het_han_luc,
+            DATE_FORMAT(d.dong_y_mien_tru_luc, '%Y-%m-%d %H:%i:%s') AS dong_y_mien_tru_luc,
+            DATE_FORMAT(d.ngay_tao, '%Y-%m-%d %H:%i:%s') AS ngay_tao,
+            DATE_FORMAT(d.ngay_cap_nhat, '%Y-%m-%d %H:%i:%s') AS ngay_cap_nhat,
+            nd.id AS nguoi_dung_id, nd.ho_ten AS nguoi_dat, nd.email, nd.so_dien_thoai,
+            lk.id AS lich_khoi_hanh_id, lk.trang_thai AS trang_thai_dot,
+            DATE_FORMAT(lk.ngay_di, '%Y-%m-%d') AS ngay_di,
+            DATE_FORMAT(lk.ngay_ve, '%Y-%m-%d') AS ngay_ve,
+            t.id AS tour_id, t.ten_tour, t.cap_do, t.thoi_luong
+     ${ADMIN_FROM}
+     WHERE d.ma_don = ?`,
+    [maDon]
+  );
+  if (!rows[0]) return null;
+  const r = rows[0];
+  ['so_nguoi', 'don_gia_ve', 'tien_ve', 'tien_thue', 'giam_gia', 'tong_tien'].forEach((k) => { r[k] = Number(r[k]); });
+  return r;
+}
+
+/**
+ * Các đơn còn hiệu lực của 1 đợt, kèm email người đặt (dùng khi hủy cả đợt).
+ * Gọi SAU departureModel.lockById trong transaction: không ai tạo thêm đơn mới cho đợt trong lúc này;
+ * changeOrderStatus còn khóa lại từng đơn trước khi đổi.
+ */
+async function findActiveByDeparture(lichKhoiHanhId, conn = pool) {
+  const [rows] = await conn.execute(
+    `SELECT d.id, d.ma_don, d.trang_thai, d.so_nguoi, d.tong_tien, nd.ho_ten, nd.email
+     FROM don_dat d JOIN nguoi_dung nd ON nd.id = d.nguoi_dung_id
+     WHERE d.lich_khoi_hanh_id = ? AND d.trang_thai IN ('cho_thanh_toan','da_xac_nhan','yeu_cau_huy_doi')
+     ORDER BY d.id`,
+    [lichKhoiHanhId]
+  );
+  return rows.map((r) => ({ ...r, tong_tien: Number(r.tong_tien) }));
+}
+
 module.exports = {
+  findAdminList, countAdminList, findAdminByMaDon, findActiveByDeparture,
   countByUser, listByUser, listCompletedByUser, findIdByMaDonForUser,
   existsMaDon, countCompletedByUser, create, findOverdueIds, lockById, updateStatus, findByMaDonForUser,
 };

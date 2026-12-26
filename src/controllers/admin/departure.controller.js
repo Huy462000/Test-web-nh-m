@@ -34,4 +34,19 @@ const update = wrap(async (req, res) => {
 // PATCH /api/admin/departures/:id/status  { trang_thai: 'mo_ban' | 'dong' | 'hoan' }
 const setStatus = wrap(async (req, res) => sendOk(res, await departureService.setDepartureStatus(req.params.id, req.body)));
 
-module.exports = { list, getOne, create, update, setStatus };
+// POST /api/admin/departures/:id/cancel  { ly_do }  – chỉ quan_tri (route đã chặn)
+const cancel = wrap(async (req, res) => sendOk(
+  res, await departureService.cancelDeparture(req.params.id, req.body, req.session.user.id)
+));
+
+// GET /api/admin/departures/:id/travelers.csv – danh sách người đi (đơn đã xác nhận) – F27
+// Ngoại lệ định dạng JSON (ARCHITECTURE mục 9.2): thành công trả file CSV; lỗi vẫn trả JSON.
+const exportTravelers = wrap(async (req, res) => {
+  const file = await departureService.exportTravelersCsv(req.params.id);
+  res.set('Content-Type', 'text/csv; charset=utf-8');
+  res.set('Content-Disposition', `attachment; filename="${file.filename}"`);
+  res.set('Cache-Control', 'no-store'); // có số điện thoại khách: không lưu bộ nhớ đệm
+  return res.send(file.content);
+});
+
+module.exports = { list, getOne, create, update, setStatus, cancel, exportTravelers };

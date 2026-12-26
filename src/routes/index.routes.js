@@ -3,6 +3,7 @@
 // Khi thêm chức năng mới (tours, auth, cart…), require file routes tương ứng và router.use() ở đây.
 const express = require('express');
 const checkOrigin = require('../middlewares/checkOrigin');
+const refreshSessionUser = require('../middlewares/refreshSessionUser');
 const { apiNotFound } = require('../middlewares/errorHandler');
 const healthRoutes = require('./health.routes');
 const toursRoutes = require('./tours.routes');
@@ -17,6 +18,9 @@ const router = express.Router();
 
 // Mọi API ghi dữ liệu phải qua kiểm tra JSON + Origin (chống CSRF)
 router.use(checkOrigin);
+
+// Đọc lại tài khoản trong phiên: bị khóa → đăng xuất ngay; đổi vai trò → có hiệu lực ngay (F24)
+router.use(refreshSessionUser);
 
 router.use(healthRoutes);
 router.use(toursRoutes);   // /api/tours, /api/tours/:slug, /api/filters

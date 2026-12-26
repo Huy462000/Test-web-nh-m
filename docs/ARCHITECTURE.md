@@ -75,6 +75,8 @@ Ecommerce-Trekking-N2/
 │   │   ├── consultation.routes.js GET /api/consultations/tours (tour cho ô chọn), POST /api/consultations (thay cho pages.routes.js – cập nhật 2026-12-26)
 │   │   └── admin/                /api/admin/... : dashboard, tours, departures, orders, requests, consultations, users, gear
 │   │                             (đã có 2026-12-26: index.routes.js – requireLogin + requireRole('quan_tri','dieu_hanh'); tours.routes.js; departures.routes.js)
+│   │                             (lần 2 – 2026-12-26: orders.routes.js, consultations.routes.js, users.routes.js + reports.routes.js – chỉ quan_tri,
+│   │                              gắn requireRole cho TỪNG route vì các router con gắn chung đường dẫn; departures thêm /:id/cancel, /:id/travelers.csv)
 │   ├── middlewares/
 │   │   ├── checkOrigin.js        API ghi dữ liệu: chỉ nhận JSON + Origin đúng (thay CSRF token, xem mục 6)
 │   │   ├── requireLogin.js       chưa đăng nhập → 401 JSON
@@ -82,12 +84,14 @@ Ecommerce-Trekking-N2/
 │   │   ├── expireOrders.js       chuyển đơn quá hạn sang 'het_han' (xem BR-01)
 │   │   ├── upload.js             multer: jpg/png/webp, tối đa 2 MB, tên ngẫu nhiên, kiểm tra byte đầu file, lưu public/uploads/tours/ (đã làm 2026-12-26)
 │   │   ├── limitConsultation.js  chống spam form tư vấn: tối đa 3 lần/10 phút theo session và IP → 429 (thêm 2026-12-26)
+│   │   ├── refreshSessionUser.js mỗi request /api có đăng nhập: đọc lại trang_thai + vai_tro; bị khóa → bỏ phiên (đăng xuất ngay) (thêm 2026-12-26)
 │   │   └── errorHandler.js       404/500: JSON cho /api, file 404.html/500.html cho trang
 │   ├── controllers/
 │   │   ├── health.controller.js, tour.controller.js, auth.controller.js, cart.controller.js,
 │   │   ├── booking.controller.js, payment.controller.js, account.controller.js, page.controller.js
 │   │   ├── consultation.controller.js   tư vấn F07 + ô bẫy honeypot (thay cho page.controller.js – cập nhật 2026-12-26)
-│   │   └── admin/                một controller cho mỗi mục quản trị (đã có: tour.controller.js, departure.controller.js)
+│   │   └── admin/                một controller cho mỗi mục quản trị (đã có: tour.controller.js, departure.controller.js;
+│   │                              lần 2: order, consultation, user, report.controller.js + wrap.js bọc lỗi 4xx → JSON)
 │   ├── services/
 │   │   ├── tour.service.js       tìm kiếm, lọc, phân trang, chi tiết tour + số chỗ trống
 │   │   ├── auth.service.js       đăng ký, đăng nhập, khóa khi sai nhiều lần, đặt lại mật khẩu
@@ -96,15 +100,19 @@ Ecommerce-Trekking-N2/
 │   │   ├── account.service.js    hồ sơ, đổi mật khẩu, danh sách đơn, lịch sử tour (F08, F13, BR-06) (thêm 2026-12-26)
 │   │   ├── payment.service.js    tạo URL VNPay, kiểm tra chữ ký, xử lý IPN
 │   │   ├── mail.service.js       gửi email bằng Nodemailer
-│   │   └── admin/                nghiệp vụ trang quản trị (đã có: tour.service.js – F20, BR-05; departure.service.js – F22, F26)
+│   │   └── admin/                nghiệp vụ trang quản trị (đã có: tour.service.js – F20, BR-05; departure.service.js – F22, F26 + hủy cả đợt, CSV F27;
+│   │                              lần 2: order.service.js – F23, consultation.service.js – F31, user.service.js – F17/F24, report.service.js – F25,
+│   │                              helpers.js – hàm dùng chung: appError, phân trang, lọc ngày, transaction)
 │   ├── models/
 │   │   ├── user.model.js, tour.model.js, itinerary.model.js, tourImage.model.js,
 │   │   ├── departure.model.js, gear.model.js, order.model.js, traveler.model.js,
 │   │   ├── orderGear.model.js, payment.model.js, changeRequest.model.js,
-│   │   └── orderLog.model.js, consultation.model.js, passwordReset.model.js, review.model.js
+│   │   ├── orderLog.model.js, consultation.model.js, passwordReset.model.js, review.model.js
+│   │   └── report.model.js       SQL thống kê F25 (chỉ đọc) (thêm 2026-12-26)
 │   └── utils/
 │       ├── response.js           sendOk(res, data, status), sendError(res, status, message)
-│       ├── money.js              formatVND(3290000) → "3.290.000đ" (dùng cho email)
+│       ├── money.js              formatVND(3290000) → "3.290.000đ" (dùng cho email) (đã làm 2026-12-26)
+│       ├── csv.js                toCsv(): file CSV có BOM, chặn chèn công thức Excel (= + - @) (thêm 2026-12-26)
 │       ├── bookingCode.js        sinh mã TRK-XXXXXXXX
 │       ├── slug.js               tạo slug không dấu
 │       ├── level.js              levelOf(km, độ cao) theo BR-05 (dùng chung seed + quản trị) (thêm 2026-12-26)
@@ -119,6 +127,7 @@ Ecommerce-Trekking-N2/
 │   ├── quan-tri/                 các trang quản trị (index.html, tour.html, lich-khoi-hanh.html, don-dat.html…)
 │   │                             (đã có 2026-12-26: index.html, tour.html, tour-sua.html, lich-khoi-hanh.html; CSS riêng css/admin.css,
 │   │                              JS trong js/quan-tri/: layout.js (khung + kiểm tra vai trò), tong-quan.js, tour.js, tour-sua.js, lich-khoi-hanh.js)
+│   │                             (lần 2 – 2026-12-26: don-hang.html, don-hang-chi-tiet.html, tu-van.html, nguoi-dung.html, thong-ke.html + JS cùng tên)
 │   ├── css/
 │   │   ├── style.css             biến màu, font, nút, hero, footer, hiệu ứng .reveal
 │   │   ├── header.css            header + menu điện thoại
@@ -197,6 +206,7 @@ Trang xac-nhan-don.html (trước đây ghi thanh-toan.html): khách bấm "Than
 ```
 - `VNP_RETURN_URL` trong `.env` = `http://localhost:3000/api/payment/vnpay-return`.
 - IPN và return là hai API duy nhất không theo định dạng `{success, ...}`: IPN trả JSON theo yêu cầu của VNPay, return trả chuyển hướng.
+  _(Cập nhật 2026-12-26: thêm ngoại lệ thứ ba ngoài VNPay – `GET /api/admin/departures/:id/travelers.csv` thành công trả file CSV; lỗi vẫn trả JSON. Xem mục 9.2.)_
 - Khi chạy trên máy cá nhân, dùng ngrok để có địa chỉ công khai cho IPN. Khi `NODE_ENV=development` có thêm API giả lập thanh toán thành công/thất bại để demo khi không có mạng.
 
 ## 8. Thứ tự xây dựng
@@ -248,6 +258,8 @@ Trang xac-nhan-don.html (trước đây ghi thanh-toan.html): khách bấm "Than
 | Lỗi hệ thống | 500 | `{"success": false, "message": "Hệ thống đang gặp sự cố"}` |
 
 Controller dùng `sendOk(res, data, status)` và `sendError(res, status, message)` trong `src/utils/response.js`, không tự viết `res.json` khác định dạng. Có thể thêm `errors` (object theo tên trường) khi cần báo lỗi từng ô của form.
+
+Ngoại lệ (thêm 2026-12-26): `GET /api/admin/departures/:id/travelers.csv` (danh sách người đi – F27) trả file `text/csv` khi thành công; khi lỗi (401/403/404) vẫn trả JSON như bảng trên. Trang quản trị tải file bằng `fetch` để hiện được lỗi.
 
 ### 9.3. Gọi API từ trình duyệt (`public/js/api.js`)
 - `api(path, { method, body })`: gọi `fetch` với `credentials: 'same-origin'`; có `body` thì gửi `JSON.stringify(body)` và header `Content-Type: application/json`. Nhận về JSON: `success: true` → trả `data`; `success: false` → ném lỗi có `status` và `message` để trang hiển thị.

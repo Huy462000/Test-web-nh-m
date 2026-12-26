@@ -112,7 +112,70 @@ async function updateProfile(id, { hoTen, soDienThoai, lienHeKhanCap }, conn = p
   );
 }
 
+/* ---------- Trang quản trị: người dùng (F17, F24) ---------- */
+
+const escapeLike = (text) => text.replace(/[\\%_]/g, (c) => '\\' + c);
+
+/** f: { q (họ tên / email / SĐT), vaiTro, trangThai } */
+function buildAdminWhere(f) {
+  const where = [];
+  const params = [];
+  if (f.vaiTro) { where.push('nd.vai_tro = ?'); params.push(f.vaiTro); }
+  if (f.trangThai) { where.push('nd.trang_thai = ?'); params.push(f.trangThai); }
+  if (f.q) {
+    const like = '%' + escapeLike(f.q) + '%';
+    where.push('(nd.ho_ten LIKE ? OR nd.email LIKE ? OR nd.so_dien_thoai LIKE ?)');
+    params.push(like, like, like);
+  }
+  return { sql: where.length ? 'WHERE ' + where.join(' AND ') : '', params };
+}
+
+/** Danh sách tài khoản (không có mật khẩu), mới tạo trước, kèm số đơn đã đặt. */
+async function findAdminList(f) {
+  const { sql, params } = buildAdminWhere(f);
+  const [rows] = await pool.query(
+    `SELECT nd.id, nd.ho_ten, nd.email, nd.so_dien_thoai, nd.vai_tro, nd.trang_thai,
+            DATE_FORMAT(nd.ngay_tao, '%Y-%m-%d %H:%i:%s') AS ngay_tao,
+            (SELECT COUNT(*) FROM don_dat d WHERE d.nguoi_dung_id = nd.id) AS so_don
+     FROM nguoi_dung nd
+     ${sql}
+     ORDER BY nd.ngay_tao DESC, nd.id DESC
+     LIMIT ? OFFSET ?`,
+    [...params, f.limit, f.offset]
+  );
+  return rows.map((r) => ({ ...r, so_don: Number(r.so_don) }));
+}
+
+async function countAdminList(f) {
+  const { sql, params } = buildAdminWhere(f);
+  const [rows] = await pool.execute(`SELECT COUNT(*) AS tong FROM nguoi_dung nd ${sql}`, params);
+  return Number(rows[0].tong);
+}
+
+/** Khóa dòng tài khoản trong transaction (đổi trạng thái / vai trò). */
+async function lockById(id, conn) {
+  const [rows] = await conn.execute(
+    'SELECT id, ho_ten, vai_tro, trang_thai FROM nguoi_dung WHERE id = ? FOR UPDATE',
+    [id]
+  );
+  return rows[0] || null;
+}
+
+/** Khóa / mở khóa tài khoản. Mở khóa thì xóa luôn bộ đếm sai mật khẩu. */
+async function setStatus(id, trangThai, conn = pool) {
+  if (trangThai === 'hoat_dong') {
+    await conn.execute("UPDATE nguoi_dung SET trang_thai = 'hoat_dong', so_lan_sai = 0, khoa_den = NULL WHERE id = ?", [id]);
+  } else {
+    await conn.execute('UPDATE nguoi_dung SET trang_thai = ? WHERE id = ?', [trangThai, id]);
+  }
+}
+
+async function setRole(id, vaiTro, conn = pool) {
+  await conn.execute('UPDATE nguoi_dung SET vai_tro = ? WHERE id = ?', [vaiTro, id]);
+}
+
 module.exports = {
+  findAdminList, countAdminList, lockById, setStatus, setRole,
   findByEmailOrPhone, findByEmail, findById, existsEmailOrPhone, create,
   increaseFailedLogin, lockUntil, resetFailedLogin, updatePassword,
   findProfileById, findPasswordById, isPhoneTakenByOther, updateProfile,
