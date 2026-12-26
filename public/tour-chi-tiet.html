@@ -120,11 +120,17 @@
        </select></label>
        <label>Số khách<div class="qty"><button id="qty-minus" type="button" aria-label="Bớt 1 khách">−</button><b id="qty-value" aria-live="polite">1 khách</b><button id="qty-plus" type="button" aria-label="Thêm 1 khách">+</button></div></label>
        <div class="prog"><i id="seat-bar"></i></div><div class="seat-note" id="seat-note"></div>
+       <div class="gear-box" id="gear-box" hidden>
+        <div class="gear-title">Thuê trang bị <span>(tùy chọn, giá cho cả chuyến)</span></div>
+        <div id="gear-list"></div>
+       </div>
        <div class="sum-row"><span id="calc-text"></span><span id="calc-sub"></span></div>
+       <div class="sum-row" id="calc-gear-row" hidden><span>Thuê trang bị</span><span id="calc-gear"></span></div>
        <div class="tot"><span>Tạm tính</span><b id="calc-total"></b></div>
       </div>
+      <div id="book-alert" aria-live="polite"></div>
       <button class="btn" type="button" id="book-button" disabled>Đặt tour</button>
-      <p class="soon">Đặt tour trực tuyến sẽ mở ở bước Giỏ hàng. Tổng tiền chính thức được tính lại khi đặt.</p>
+      <p class="soon">Tạm tính để xem trước. Tổng tiền chính thức (kể cả ưu đãi khách cũ) do hệ thống tính ở giỏ hàng.</p>
       <a class="btn line" href="/tu-van">Gửi yêu cầu tư vấn</a>
       <div class="trust"><span>✓ Giữ chỗ 15 phút khi đặt</span><span>✓ Thanh toán trực tuyến qua VNPay</span><span>✓ Gửi yêu cầu hủy/dời trước ngày khởi hành</span></div>
      </aside>

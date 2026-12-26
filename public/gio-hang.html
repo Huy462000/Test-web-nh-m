@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giỏ hàng | Trekaholic</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/booking.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<!-- Trang giỏ hàng (form chọn số người, trang bị) → không dùng hiệu ứng .reveal -->
+<main class="bk-page">
+ <div class="container bk-container">
+  <ol class="bk-steps" aria-label="Các bước đặt tour">
+   <li class="is-current" aria-current="step"><span>1</span>Giỏ hàng</li>
+   <li><span>2</span>Thông tin người đi</li>
+   <li><span>3</span>Xác nhận &amp; thanh toán</li>
+  </ol>
+  <h1>Giỏ hàng</h1>
+  <div id="cart-alert" aria-live="polite"></div>
+
+  <p class="bk-muted" id="cart-loading">Đang tải giỏ hàng…</p>
+
+  <div class="bk-empty" id="cart-empty" hidden>
+   <p>Giỏ hàng đang trống.</p>
+   <a class="bk-btn" href="/tours">Khám phá tour</a>
+  </div>
+
+  <div class="row g-4" id="cart-content" hidden>
+   <div class="col-12 col-lg-8">
+    <article class="bk-card">
+     <div class="bk-tour">
+      <img id="cart-img" class="bk-thumb" src="/images/tours/trekking.svg" alt="" width="120" height="90">
+      <div class="bk-tour-info">
+       <h2><a id="cart-tour-link" href="/tours"></a></h2>
+       <p id="cart-tour-meta"></p>
+       <p id="cart-dates"></p>
+       <p class="bk-seat" id="cart-seats"></p>
+      </div>
+      <button class="bk-link-danger" type="button" id="cart-remove">Xóa</button>
+     </div>
+
+     <div class="bk-fields">
+      <label>Hạng vé
+       <select id="cart-class">
+        <option value="tron_goi">Trọn gói (có xe đưa đón)</option>
+        <option value="tu_tuc">Tự túc di chuyển</option>
+       </select>
+      </label>
+      <div class="bk-field">
+       <span class="bk-label" id="guests-label">Số người đi</span>
+       <div class="bk-qty" role="group" aria-labelledby="guests-label">
+        <button type="button" id="guests-minus" aria-label="Bớt 1 người">−</button>
+        <b id="guests-value" aria-live="polite">1</b>
+        <button type="button" id="guests-plus" aria-label="Thêm 1 người">+</button>
+       </div>
+      </div>
+     </div>
+
+     <h3 class="bk-sub">Thuê trang bị <span>(giá cho cả chuyến, tối đa bằng số người đi)</span></h3>
+     <div id="cart-gear"></div>
+    </article>
+    <a class="bk-continue" href="/tours">← Tiếp tục khám phá tour</a>
+   </div>
+
+   <div class="col-12 col-lg-4">
+    <aside class="bk-card bk-summary" aria-label="Tóm tắt giá">
+     <h2>Tóm tắt</h2>
+     <div class="bk-row"><span id="sum-ticket-text">Tiền vé</span><span id="sum-ticket"></span></div>
+     <div class="bk-row"><span>Thuê trang bị</span><span id="sum-gear"></span></div>
+     <div class="bk-row bk-discount" id="sum-discount-row" hidden><span id="sum-discount-text">Ưu đãi khách cũ</span><span id="sum-discount"></span></div>
+     <div class="bk-total"><span>Tổng tiền</span><b id="sum-total"></b></div>
+     <a class="bk-btn bk-btn-block" id="cart-next" href="/dat-tour">Tiếp tục đặt tour</a>
+     <p class="bk-note" id="login-hint" hidden>Bạn cần đăng nhập để đặt tour. Giỏ hàng vẫn được giữ sau khi đăng nhập.</p>
+     <p class="bk-note">Giỏ hàng chưa giữ chỗ. Chỗ chỉ được giữ 15 phút khi bạn bấm “Xác nhận đặt tour” ở bước sau.</p>
+    </aside>
+   </div>
+  </div>
+ </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/gio-hang.js"></script>
+</body>
+</html>

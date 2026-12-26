@@ -8,11 +8,13 @@ const { pool } = require('./db');
 
 const MySQLStore = MySQLStoreFactory(session);
 
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+// Phiên sống 7 ngày (cập nhật 2026-12-26): đóng trình duyệt không mất đăng nhập và giỏ hàng.
+// Cookie có maxAge thì thư viện lưu phiên dùng luôn thời điểm hết hạn của cookie cho dòng trong bảng sessions.
+const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Dùng chung pool mysql2 của ứng dụng (không mở thêm pool riêng)
 const store = new MySQLStore({
-  expiration: ONE_DAY_MS,            // phiên không hoạt động quá 1 ngày thì hết hạn
+  expiration: SESSION_MAX_AGE_MS,    // dự phòng khi phiên không có hạn cookie: 7 ngày
   clearExpired: true,                // tự xóa phiên hết hạn trong bảng
   checkExpirationInterval: 15 * 60 * 1000, // 15 phút kiểm tra 1 lần
   createDatabaseTable: true,         // máy chưa chạy lại db:schema thì thư viện tự tạo bảng sessions
@@ -33,6 +35,9 @@ const sessionMiddleware = session({
     httpOnly: true,       // JavaScript ở trình duyệt không đọc được cookie
     sameSite: 'lax',      // trang web khác gửi POST sang sẽ không kèm cookie (chống CSRF)
     secure: !env.isDev,   // chỉ gửi qua HTTPS khi chạy thật
+    // Hết hạn sau 7 ngày kể từ lần phiên được ghi gần nhất (đăng nhập, sửa giỏ…); đóng trình duyệt vẫn giữ.
+    // Không bật rolling để mỗi lần gọi API không phải gửi lại cookie và ghi CSDL.
+    maxAge: SESSION_MAX_AGE_MS,
   },
 });
 

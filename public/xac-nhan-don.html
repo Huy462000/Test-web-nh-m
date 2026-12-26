@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xác nhận đơn | Trekaholic</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/booking.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<!-- Trang trong luồng thanh toán → không dùng hiệu ứng .reveal -->
+<main class="bk-page">
+ <div class="container bk-container">
+  <ol class="bk-steps" aria-label="Các bước đặt tour">
+   <li class="is-done"><span>1</span>Giỏ hàng</li>
+   <li class="is-done"><span>2</span>Thông tin người đi</li>
+   <li class="is-current" aria-current="step"><span>3</span>Xác nhận &amp; thanh toán</li>
+  </ol>
+  <p class="bk-muted" id="page-loading">Đang tải đơn…</p>
+  <div id="page-error" hidden>
+   <div class="bk-empty"><p id="page-error-text"></p><a class="bk-btn" href="/tours">Xem các tour</a></div>
+  </div>
+
+  <div id="order-content" hidden>
+   <div class="bk-order-head">
+    <div>
+     <span class="bk-eyebrow">Mã đặt chỗ</span>
+     <h1 id="order-code"></h1>
+     <span class="bk-status" id="order-status"></span>
+    </div>
+    <div class="bk-timer" id="timer-box" hidden>
+     <span>Chỗ được giữ thêm</span>
+     <b id="timer" aria-live="off">--:--</b>
+    </div>
+   </div>
+   <div id="order-alert" aria-live="polite"></div>
+
+   <div class="row g-4">
+    <div class="col-12 col-lg-8">
+     <section class="bk-card">
+      <h2 class="bk-sub">Tour</h2>
+      <p class="bk-big"><a id="order-tour-link" href="/tours"></a></p>
+      <dl class="bk-dl">
+       <dt>Khởi hành</dt><dd id="order-dates"></dd>
+       <dt>Hạng vé</dt><dd id="order-class"></dd>
+       <dt>Số người</dt><dd id="order-guests"></dd>
+       <dt>Đặt lúc</dt><dd id="order-created"></dd>
+      </dl>
+     </section>
+     <section class="bk-card">
+      <h2 class="bk-sub">Người đi</h2>
+      <ol class="bk-people" id="order-people"></ol>
+     </section>
+    </div>
+
+    <div class="col-12 col-lg-4">
+     <aside class="bk-card bk-summary" aria-label="Chi tiết giá">
+      <h2>Chi tiết giá</h2>
+      <div class="bk-row"><span id="sum-ticket-text">Tiền vé</span><span id="sum-ticket"></span></div>
+      <div id="sum-gear-list"></div>
+      <div class="bk-row bk-discount" id="sum-discount-row" hidden><span>Ưu đãi khách cũ</span><span id="sum-discount"></span></div>
+      <div class="bk-total"><span>Tổng thanh toán</span><b id="sum-total"></b></div>
+      <button class="bk-btn bk-btn-block" type="button" id="pay-button" disabled>Thanh toán qua VNPay</button>
+      <p class="bk-note" id="pay-note">Thanh toán trực tuyến qua VNPay sẽ mở ở bước tiếp theo của dự án.</p>
+     </aside>
+    </div>
+   </div>
+  </div>
+ </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/xac-nhan-don.js"></script>
+</body>
+</html>

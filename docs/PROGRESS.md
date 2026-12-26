@@ -11,16 +11,16 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-24 (F05, F06 + lưu phiên vào MySQL)
+Cập nhật lần cuối: 2026-12-26 (cookie phiên 7 ngày)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
 | 1. Khung dự án (`package.json`, `src/app.js`, `config/`, `.env.example`, `GET /api/health`) | – | Xong |
 | 2. CSDL (`database/schema.sql`, `scripts/seed.js` – trước đây ghi `database/trekaholic.sql`, `database/seed.sql`) | – | Xong |
 | 3. Giao diện chung (`public/js/layout.js`, `api.js`, `css/style.css`, `404.html`, `500.html`) | – | Xong |
-| 4. Trang khách: trang chủ, danh sách + lọc, chi tiết | F01, F02, F03 | Xong (còn `expireOrders` – làm ở Bước 6) |
+| 4. Trang khách: trang chủ, danh sách + lọc, chi tiết | F01, F02, F03 | Xong (`expireOrders` đã làm ở Bước 6) |
 | 5. Đăng ký, đăng nhập, quên mật khẩu, hồ sơ | F05, F06, F08 | Đang làm (F05, F06 xong; còn F08 hồ sơ) |
-| 6. Giỏ hàng, đặt tour, giữ chỗ | F09, F10, F39, F40 | Chưa làm |
+| 6. Giỏ hàng, đặt tour, giữ chỗ | F09, F10, F39, F40 (+ F11 bắt buộc tick) | Xong (nút Thanh toán chờ Bước 7) |
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Chưa làm |
 | 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Chưa làm |
@@ -36,19 +36,23 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L02 | `public/images/logo.jpg` nặng ~870 KB, nên nén lại (< 50 KB) – nhóm đã nén còn 3,6 KB (60×60 px) | Giao diện chung | Đã xử lý |
 | L03 | Header gọi `/api/auth/me` nhưng API này chưa có (F06) → trình duyệt báo 404 trong Console; menu vẫn hiện bản khách. Đã làm API ở F06: chưa đăng nhập trả **401 có chủ ý** (ARCHITECTURE 9.4, nhóm chọn giữ 401), Console vẫn có 1 dòng 401 – không phải lỗi | Giao diện chung, F06 | Đã xử lý |
 | L04 | Mỗi thành viên phải tự thêm dòng `DEMO_PASSWORD=...` vào `.env` của mình (đã có trong `.env.example`); thiếu thì `npm run db:seed` dừng và báo lỗi | CSDL | Mở (mỗi người tự làm) |
-| L06 | Chưa có middleware `expireOrders` (BR-01): đơn `cho_thanh_toan` quá hạn chưa được chuyển sang `het_han`. Số chỗ trống vẫn đúng vì câu BR-01 đã bỏ qua đơn hết hạn. Làm cùng `changeOrderStatus` ở Bước 6 | F02, F40 | Mở (làm ở Bước 6) |
-| L07 | Nút "Đặt tour" ở trang chi tiết đang tắt (chưa có giỏ hàng); tổng tiền ở khung đặt tour chỉ là tạm tính | F09, F39 | Mở (làm ở Bước 6) |
+| L06 | Chưa có middleware `expireOrders` (BR-01): đơn `cho_thanh_toan` quá hạn chưa được chuyển sang `het_han`. Số chỗ trống vẫn đúng vì câu BR-01 đã bỏ qua đơn hết hạn. Làm cùng `changeOrderStatus` ở Bước 6 – đã làm 2026-12-26 (`src/middlewares/expireOrders.js`) | F02, F40 | Đã xử lý |
+| L07 | Nút "Đặt tour" ở trang chi tiết đang tắt (chưa có giỏ hàng); tổng tiền ở khung đặt tour chỉ là tạm tính – đã bật nút 2026-12-26 (vào giỏ hàng; tổng chính thức do server tính) | F09, F39 | Đã xử lý |
 | L08 | Menu đã đăng nhập có link `/tai-khoan`, `/don-hang`, `/lich-su-tour` nhưng các trang này chưa có → 404 | F08, F13 | Mở (làm ở F08, Bước 8) |
 | L09 | Chưa giới hạn số lần gửi "Quên mật khẩu" theo IP/email (cần thư viện hoặc bảng mới – đề xuất sau) | F06 | Mở |
 | L10 | `npm audit` còn 2 cảnh báo mức moderate của `minimatch` trong `nodemon` (chỉ dùng khi phát triển, có từ trước). Sửa bằng `npm audit fix --force` sẽ hạ cấp nodemon → chưa làm | Khung dự án | Mở |
 | L11 | Máy của từng thành viên: bảng `sessions` được thư viện tự tạo khi chạy server; nên chạy lại `npm run db:reset` khi tiện để bảng tạo đúng theo `database/schema.sql` | CSDL | Mở (mỗi người tự làm) |
+| L12 | Nút "Thanh toán qua VNPay" ở `/xac-nhan-don` đang tắt; khách chưa tự hủy được đơn chờ thanh toán (chỉ chờ hết 15 phút) | F12, F13 | Mở (làm ở Bước 7, Bước 8) |
+| L13 | Trên máy chạy thử, mật khẩu demo trong `.env` khác `Trekaholic@2026` ghi ở README → không đăng nhập được khach1 bằng curl; Bước 6 kiểm tra khach1/khach2 bằng `scripts/test-booking-db.js` (gọi thẳng service) | CSDL | Mở (mỗi người kiểm tra `.env` của mình) |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
 
 - ~~Bước 2 – CSDL~~: đã xong 2026-12-24 (giá theo đợt đã ghi vào `docs/DATABASE.md` + BR-03).
 - ~~Bước 4~~: đã xong 2026-12-24 (API tour, `tours.html`, `tour-chi-tiet.html`, tour nổi bật trang chủ).
-- Bước 6 – giỏ hàng/đặt tour: nối nút "Đặt tour" ở trang chi tiết vào giỏ (đóng L07); làm `changeOrderStatus` + `expireOrders` (đóng L06); dùng lại `departure.model.findUpcomingWithSeats` / `SEATS_LEFT_SQL` khi tính chỗ trống trong transaction.
+- ~~Bước 6 – giỏ hàng/đặt tour~~: đã xong 2026-12-26 (đóng L06, L07).
+- Bước 7 – VNPay + email: bật nút ở `/xac-nhan-don`; IPN đổi trạng thái bằng `booking.service.changeOrderStatus` (đã có đủ bảng bước chuyển BR-02); trang kết quả dùng lại `GET /api/account/orders/:maDon`.
+- (cũ) Bước 6 – giỏ hàng/đặt tour: nối nút "Đặt tour" ở trang chi tiết vào giỏ (đóng L07); làm `changeOrderStatus` + `expireOrders` (đóng L06); dùng lại `departure.model.findUpcomingWithSeats` / `SEATS_LEFT_SQL` khi tính chỗ trống trong transaction.
 - ~~Bước 5 – F06 đăng nhập~~: đã xong 2026-12-24 (đóng L03). Còn F08 hồ sơ cá nhân (`/tai-khoan`, `GET/PUT /api/account/profile`).
 - API cần đăng nhập/phân quyền dùng `src/middlewares/requireLogin.js` và `requireRole('quan_tri', 'dieu_hanh')`.
 - Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
@@ -76,11 +80,84 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - ...
 -->
 
+### 2026-12-26 – Cookie phiên sống 7 ngày (maxAge)
+
+**Tính năng đã xong**
+- Cookie `trekaholic.sid` có `maxAge` 7 ngày → **đóng trình duyệt không mất đăng nhập và giỏ hàng**.
+- Đã thử bằng curl: `Set-Cookie` có `Expires` = lúc ghi phiên + 7 ngày; cột `sessions.expires` trong CSDL trùng hạn của cookie (lệch 1 giây do thời điểm ghi); giỏ hàng đọc lại được bằng cookie đã lưu; đăng xuất vẫn xóa cookie (`Expires=1970`) và dòng trong bảng.
+
+**File đã tạo/sửa**
+- Sửa: `src/config/session.js` (`SESSION_MAX_AGE_MS`, `cookie.maxAge`, `expiration` của store 1 ngày → 7 ngày), `docs/ARCHITECTURE.md` (mục 6), `docs/DATABASE.md` (mục 2.16), `docs/PROGRESS.md`.
+
+**Quyết định quan trọng**
+- 7 ngày tính từ **lần phiên được ghi gần nhất** (đăng nhập, sửa giỏ, đặt tour…), không phải từ lần gọi API gần nhất: **không bật `rolling`** để mỗi lần gọi API không phải gửi lại cookie và ghi CSDL.
+- Thư viện `express-mysql-session` dùng hạn của cookie cho cột `expires`, nên cookie và CSDL luôn khớp; `expiration` của store đặt 7 ngày chỉ để dự phòng.
+- Đăng nhập vẫn tạo phiên mới (`regenerate`) và giữ giỏ hàng như trước.
+
+**Lỗi còn tồn**
+- Đăng nhập trên máy dùng chung mà quên đăng xuất thì người sau dùng được tài khoản tới 7 ngày (chưa có ô "Ghi nhớ đăng nhập" – đề xuất sau nếu nhóm cần).
+- Tài khoản bị quản trị khóa giữa chừng vẫn dùng được tới khi phiên hết hạn – nay có thể tới 7 ngày (xử lý ở F24: kiểm tra `trang_thai` khi gọi API).
+
+**Việc tiếp theo**
+- Bước 7 – VNPay Sandbox + email xác nhận (F12, F41).
+
+
+### 2026-12-26 – Giỏ hàng, đặt tour, giữ chỗ 15 phút (F09, F10, F39, F40; F11 bắt buộc)
+
+**Tính năng đã xong**
+- API (mọi API ghi dữ liệu vẫn qua `checkOrigin`):
+  - `GET /api/gear` – trang bị đang cho thuê.
+  - `GET /api/cart` – giỏ + tiền do server tính (`tien_ve`, `tien_thue`, `giam_gia`, `tong_tien`), `canh_bao` khi đợt đóng/hết chỗ; giỏ trống → `data: null`. `GET /api/cart/count` → `{so_luong}` (chỉ đọc session).
+  - `PUT /api/cart` `{lich_khoi_hanh_id, hang_ve, so_nguoi, trang_bi:[{trang_bi_id, so_luong}]}` – thay cả giỏ (BR-08, 1 tour), báo `da_thay_tour`. Sai dữ liệu → 400; đợt không nhận đặt / không đủ chỗ → 409. `DELETE /api/cart`.
+  - `POST /api/bookings` (`requireLogin`) `{nguoi_di, dong_y_mien_tru}` – đợt, số người, trang bị lấy từ **giỏ trong session**; body gửi kèm giá/đợt khác bị bỏ qua (đã thử). Trả 201 `{ma_don}`.
+  - `GET /api/account/orders/:maDon` (`requireLogin`) – chỉ chủ đơn xem được (đơn người khác / mã bịa → 404); kèm `giay_con_lai` do CSDL tính.
+- Tạo đơn (BR-01): transaction → `SELECT … FOR UPDATE` dòng `lich_khoi_hanh` → đếm lại chỗ trống bằng `SEATS_LEFT_SQL` sau khi có khóa → tính tiền lại từ CSDL (giá theo đợt, BR-03; khách có đơn `hoan_thanh` giảm 5% tiền vé làm tròn xuống nghìn, BR-04) → mã `TRK-XXXXXXXX` kiểm tra trùng (BR-07) → lưu `don_dat` (`het_han_luc = NOW() + HOLD_MINUTES`), `nguoi_di` (chỉ 4 cột), `don_trang_bi`, `nhat_ky_don` → commit → xóa giỏ.
+- `booking.service.changeOrderStatus()` – hàm duy nhất đổi trạng thái: bảng bước chuyển chép đúng BR-02, khóa đơn, ghi `nhat_ky_don`; bước chuyển sai → 409.
+- Middleware `expireOrders` (đóng L06): chuyển đơn `cho_thanh_toan` quá hạn sang `het_han` qua `changeOrderStatus`; gắn ở `/api/tours`, `/api/tours/:slug`, `/api/cart` (GET/PUT), `/api/bookings`, `/api/account/orders/:maDon`. Không dùng cronjob.
+- Giao diện:
+  - Trang chi tiết (đóng L07): chọn trang bị thuê (− / +, tối đa bằng số khách), tạm tính có tiền thuê, nút "Đặt tour" → `PUT /api/cart` → `/gio-hang`; giỏ đang có đợt khác thì hỏi trước khi thay.
+  - Header: số trên icon giỏ lấy từ `/api/cart/count`, có `window.setCartCount(n)`.
+  - `/gio-hang`: thẻ tour, đổi hạng vé / số người / trang bị (lưu ngay lên server), Xóa, tóm tắt giá từ API (dòng ưu đãi khách cũ khi có), nhắc đăng nhập khi chưa đăng nhập.
+  - `/dat-tour`: bắt buộc đăng nhập (chưa đăng nhập → `/dang-nhap?next=/dat-tour` → quay lại đúng trang, giỏ còn nguyên); mỗi người đi 1 khối (họ tên, năm sinh, SĐT, liên hệ khẩn cấp; người 1 điền sẵn tên tài khoản); điều khoản miễn trừ + tick đủ sức khỏe theo cấp độ (chưa tick thì nút tắt); lỗi từng ô từ server.
+  - `/xac-nhan-don?ma_don=...`: mã đơn, trạng thái, tour, người đi, chi tiết giá, đồng hồ đếm ngược; hết giờ → hỏi lại server, hiện "Đơn đã hết hạn" + nút đặt lại; nút "Thanh toán qua VNPay" tạm tắt.
+- Kiểm thử:
+  - `npm test`: 23/23 pass (thêm `tests/booking.service.test.js` – 9 test: tính tiền, làm tròn ưu đãi, kiểm tra giỏ, người đi, bảng trạng thái, đợt đặt được).
+  - `node scripts/test-booking-db.js` (cần MySQL + seed, tự xóa đơn thử): 20/20 đạt, chạy 4 lần đều đạt – khach1 và khach2 cùng lúc tranh chỗ cuối đợt Bà Đen 09/01 → đúng 1 đơn thành công, đơn kia 409; đơn quá hạn → `het_han` + 1 dòng nhật ký, chỗ trả lại; khach1 giảm 141.000đ (5% của 2.838.000đ), khach2 và khách chưa đăng nhập 0đ; khách khác không xem được đơn.
+  - curl: chưa đăng nhập `POST /api/bookings` → 401; không Origin → 403; giỏ sai (hạng vé lạ, số người chữ, trang bị trùng, quá chỗ) → 400/409.
+  - Chrome headless bấm thật: chi tiết → Đặt tour → giỏ (badge 1) → Tiếp tục → đăng nhập → quay lại `/dat-tour`; thêm tour khác → hộp thoại hỏi thay giỏ.
+  - Screenshot 375/768/1280px: trang chi tiết, giỏ hàng, đặt tour (cả trạng thái lỗi), xác nhận đơn (đang giữ chỗ và đã hết hạn) – không có thanh cuộn ngang.
+  - Tài khoản thử và các đơn thử đã xóa sau khi test; bộ đếm đăng nhập sai của khach1 đã đặt lại 0.
+
+**File đã tạo/sửa**
+- Tạo: `src/models/gear.model.js`, `src/models/order.model.js`, `src/models/traveler.model.js`, `src/models/orderGear.model.js`, `src/models/orderLog.model.js`, `src/services/booking.service.js`, `src/services/cart.service.js`, `src/controllers/cart.controller.js`, `src/controllers/booking.controller.js`, `src/controllers/account.controller.js`, `src/routes/cart.routes.js`, `src/routes/booking.routes.js`, `src/routes/account.routes.js`, `src/middlewares/expireOrders.js`, `public/gio-hang.html`, `public/dat-tour.html`, `public/xac-nhan-don.html`, `public/css/booking.css`, `public/js/gio-hang.js`, `public/js/dat-tour.js`, `public/js/xac-nhan-don.js`, `tests/booking.service.test.js`, `scripts/test-booking-db.js`.
+- Sửa: `src/models/departure.model.js` (`lockById`, `findByIdWithTour`), `src/services/tour.service.js` (xuất `todayVN`), `src/routes/index.routes.js`, `src/routes/tours.routes.js` (gắn `expireOrders`), `public/tour-chi-tiet.html`, `public/css/tour-chi-tiet.css`, `public/js/tour-chi-tiet.js`, `public/js/layout.js`, `docs/ARCHITECTURE.md` (cây thư mục, mục 7), `docs/PROGRESS.md`.
+
+**Quyết định quan trọng**
+- Trang xác nhận tên `xac-nhan-don.html` (theo yêu cầu) thay cho `thanh-toan.html` trong ARCHITECTURE; Bước 7 gắn nút VNPay vào chính trang này.
+- 3 trang đặt tour dùng chung `booking.css` (giống `auth.css`) thay vì mỗi trang 1 file CSS – giao diện giống nhau. Không gắn `.reveal` (là form/luồng thanh toán).
+- Chỗ trống đếm **sau** khi khóa dòng đợt: đơn thứ hai phải chờ khóa, nên lần đọc đầu tiên trong transaction của nó đã thấy đơn vừa commit (đã kiểm chứng bằng script tranh chỗ). Không dùng `SKIP LOCKED`/`NOWAIT` (MariaDB 10.4).
+- `het_han_luc`, `dong_y_mien_tru_luc` và `giay_con_lai` dùng `NOW()` của CSDL để khớp câu BR-01, không lệch giờ giữa Node, MySQL và máy khách.
+- F11 bắt buộc: không tick đồng ý → 400 (cột `dong_y_mien_tru_luc` NOT NULL). Điều khoản miễn trừ tự viết, hiện ngay trên `/dat-tour` vì trang `/chinh-sach` chưa có.
+- Số lượng mỗi trang bị: 1 … số người đi; số người tối đa 50 rồi so với chỗ trống.
+- Đổi số người/trang bị ở giỏ được lưu ngay lên server (không có nút "Cập nhật"); giỏ chưa giữ chỗ (BR-08).
+- Nhật ký tạo đơn ghi `nguoi_thuc_hien_id` = khách đặt; hết hạn ghi NULL (hệ thống).
+- `changeOrderStatus` hiện chỉ kiểm tra bước chuyển có trong BR-02; kiểm tra *ai* được làm bước nào (khách / nhân viên / quản trị) để ở controller/service của Bước 7–9 khi có API tương ứng.
+
+**Lỗi còn tồn**
+- L12, L13 (xem mục 2).
+- `expireOrders` chạy ở mỗi lần gọi các API trên (1 câu SELECT theo index); dữ liệu lớn hơn có thể cần giới hạn tần suất.
+- Giỏ lưu trong session nên chỉ còn khi cookie phiên còn (đóng trình duyệt là mất giỏ – cookie chưa đặt `maxAge`). _(Đã xử lý 2026-12-26: cookie sống 7 ngày.)_
+- Đồng hồ đếm ngược dừng khi máy tính ngủ; mở lại trang sẽ lấy lại giây còn lại từ server.
+
+**Việc tiếp theo**
+- Bước 7 – VNPay Sandbox + email xác nhận (F12, F41).
+- F08 – hồ sơ cá nhân; Bước 8 – danh sách đơn, tự hủy đơn chờ thanh toán (`POST /api/bookings/:maDon/cancel`), lịch sử, hủy/dời.
+
 ### 2026-12-24 – Lưu phiên đăng nhập vào MySQL (express-mysql-session)
 
 **Tính năng đã xong**
 - Phiên đăng nhập lưu trong bảng `sessions` của MySQL thay cho bộ nhớ → **khởi động lại server không bị đăng xuất** (đã thử: đăng nhập, tắt và bật lại server, `/api/auth/me` vẫn 200; đăng xuất thì dòng trong bảng bị xóa; cookie giả → 401).
-- Phiên không hoạt động quá 1 ngày thì hết hạn; thư viện tự xóa phiên hết hạn mỗi 15 phút.
+- Phiên không hoạt động quá 1 ngày thì hết hạn; thư viện tự xóa phiên hết hạn mỗi 15 phút. _(Cập nhật 2026-12-26: 7 ngày, xem mục "Cookie phiên sống 7 ngày".)_
 - Session chỉ gắn cho `/api`: tải file tĩnh (css, js, ảnh) không đọc CSDL, không tạo cookie.
 - `npm test`: 14/14 pass.
 
@@ -94,7 +171,7 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - Tên bảng/cột `sessions`, `session_id`, `expires`, `data` giữ theo mặc định của thư viện (ngoại lệ quy ước tiếng Việt – DATABASE.md mục 5 đã gọi bảng là `sessions`). Code nhóm không viết SQL vào bảng này.
 - Bảng được tạo trong `database/schema.sql`, đồng thời bật `createDatabaseTable` để máy chưa chạy lại schema vẫn chạy được (thư viện tự tạo bảng, không xóa dữ liệu khác).
 - `db:seed` xóa bảng `sessions` vì id người dùng được đánh lại, phiên cũ có thể trỏ nhầm người.
-- Chưa đặt `maxAge` cho cookie: cookie vẫn mất khi đóng trình duyệt, chỉ khởi động lại server mới giữ phiên.
+- Chưa đặt `maxAge` cho cookie: cookie vẫn mất khi đóng trình duyệt, chỉ khởi động lại server mới giữ phiên. _(Đã xử lý 2026-12-26: `maxAge` 7 ngày.)_
 
 **Lỗi còn tồn**
 - L10, L11 (xem mục 2).

@@ -1,0 +1,88 @@
+// SQL cho bảng don_dat (đơn đặt tour).
+// Mọi hàm nhận thêm conn (tùy chọn) để dùng chung transaction; không truyền thì dùng pool.
+const { pool } = require('../config/db');
+
+/** Mã đơn đã có chưa (BR-07: kiểm tra trùng trước khi lưu). */
+async function existsMaDon(maDon, conn = pool) {
+  const [rows] = await conn.execute('SELECT 1 FROM don_dat WHERE ma_don = ? LIMIT 1', [maDon]);
+  return rows.length > 0;
+}
+
+/** Số đơn 'hoan_thanh' của một người (dùng cho ưu đãi khách cũ – BR-04). */
+async function countCompletedByUser(userId, conn = pool) {
+  const [rows] = await conn.execute(
+    "SELECT COUNT(*) AS n FROM don_dat WHERE nguoi_dung_id = ? AND trang_thai = 'hoan_thanh'",
+    [userId]
+  );
+  return Number(rows[0].n);
+}
+
+/**
+ * Tạo đơn mới trạng thái 'cho_thanh_toan'.
+ * Hạn giữ chỗ và lúc đồng ý miễn trừ lấy theo giờ của CSDL (NOW()) để khớp với câu tính chỗ trống BR-01.
+ * @returns {Promise<number>} id đơn vừa tạo
+ */
+async function create(o, conn = pool) {
+  const [r] = await conn.execute(
+    `INSERT INTO don_dat (ma_don, nguoi_dung_id, lich_khoi_hanh_id, hang_ve, so_nguoi, don_gia_ve,
+       tien_ve, tien_thue, giam_gia, tong_tien, trang_thai, het_han_luc, dong_y_mien_tru_luc)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'cho_thanh_toan', NOW() + INTERVAL ? MINUTE, NOW())`,
+    [
+      o.maDon, o.nguoiDungId, o.lichKhoiHanhId, o.hangVe, o.soNguoi, o.donGiaVe,
+      o.tienVe, o.tienThue, o.giamGia, o.tongTien, o.holdMinutes,
+    ]
+  );
+  return r.insertId;
+}
+
+/** Id các đơn 'cho_thanh_toan' đã quá hạn giữ chỗ (dùng index trang_thai, het_han_luc). */
+async function findOverdueIds(limit = 100) {
+  // LIMIT dùng pool.query (vẫn có dấu ?) vì mysql2 hay lỗi LIMIT trong prepared statement
+  const [rows] = await pool.query(
+    "SELECT id FROM don_dat WHERE trang_thai = 'cho_thanh_toan' AND het_han_luc <= NOW() ORDER BY id LIMIT ?",
+    [limit]
+  );
+  return rows.map((r) => r.id);
+}
+
+/** Khóa 1 đơn để đổi trạng thái (bắt buộc truyền conn của transaction). */
+async function lockById(id, conn) {
+  const [rows] = await conn.execute(
+    'SELECT id, trang_thai, (het_han_luc <= NOW()) AS da_qua_han FROM don_dat WHERE id = ? FOR UPDATE',
+    [id]
+  );
+  return rows[0] || null;
+}
+
+/** Đổi trạng thái đơn. Chỉ booking.service.changeOrderStatus được gọi hàm này (BR-02). */
+async function updateStatus(id, status, conn = pool) {
+  await conn.execute('UPDATE don_dat SET trang_thai = ? WHERE id = ?', [status, id]);
+}
+
+/**
+ * Chi tiết 1 đơn theo mã, CHỈ khi đơn thuộc về userId (khách chỉ xem được đơn của mình).
+ * giay_con_lai: số giây còn giữ chỗ, tính bằng giờ CSDL (âm khi đã quá hạn).
+ */
+async function findByMaDonForUser(maDon, userId, conn = pool) {
+  const [rows] = await conn.execute(
+    `SELECT d.id, d.ma_don, d.hang_ve, d.so_nguoi, d.don_gia_ve, d.tien_ve, d.tien_thue, d.giam_gia, d.tong_tien,
+            d.trang_thai,
+            DATE_FORMAT(d.het_han_luc, '%Y-%m-%d %H:%i:%s') AS het_han_luc,
+            DATE_FORMAT(d.ngay_tao, '%Y-%m-%d %H:%i:%s') AS ngay_tao,
+            TIMESTAMPDIFF(SECOND, NOW(), d.het_han_luc) AS giay_con_lai,
+            lk.id AS lich_khoi_hanh_id,
+            DATE_FORMAT(lk.ngay_di, '%Y-%m-%d') AS ngay_di,
+            DATE_FORMAT(lk.ngay_ve, '%Y-%m-%d') AS ngay_ve,
+            t.slug, t.ten_tour, t.tinh, t.cap_do, t.thoi_luong, t.anh_dai_dien
+     FROM don_dat d
+     JOIN lich_khoi_hanh lk ON lk.id = d.lich_khoi_hanh_id
+     JOIN tour t ON t.id = lk.tour_id
+     WHERE d.ma_don = ? AND d.nguoi_dung_id = ?`,
+    [maDon, userId]
+  );
+  return rows[0] || null;
+}
+
+module.exports = {
+  existsMaDon, countCompletedByUser, create, findOverdueIds, lockById, updateStatus, findByMaDonForUser,
+};

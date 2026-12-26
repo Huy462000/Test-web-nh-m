@@ -289,4 +289,5 @@ module.exports = {
   parseListFilters,
   isBookable,
   splitLines,
+  todayVN,
 };

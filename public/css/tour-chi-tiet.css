@@ -100,6 +100,19 @@ html{scroll-padding-top:140px}
 .tour-detail .book .btn:disabled{opacity:.55;cursor:not-allowed}
 .tour-detail .btn.line{background:#fff;color:var(--ink);border:1px solid var(--ln);font-weight:600}
 .tour-detail .soon{font-size:11px;color:var(--mu);text-align:center;margin-bottom:8px}
+
+/* Thuê trang bị trong khung đặt tour (Bước 6) */
+.tour-detail .gear-box{border-top:1px dashed var(--ln);padding-top:10px;margin:4px 0 10px}
+.tour-detail .gear-title{font-size:12px;font-weight:700;margin-bottom:6px}
+.tour-detail .gear-title span{font-weight:400;color:var(--mu)}
+.tour-detail .gear-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:12px}
+.tour-detail .gear-row .gear-name{min-width:0}
+.tour-detail .gear-row .gear-name small{display:block;color:var(--mu);font-size:11px}
+.tour-detail .mini-qty{display:flex;align-items:center;border:1px solid var(--ln);border-radius:8px;overflow:hidden;flex:none}
+.tour-detail .mini-qty button{border:0;background:var(--bg);width:40px;height:40px;font-size:15px}
+.tour-detail .mini-qty button:disabled{opacity:.4}
+.tour-detail .mini-qty b{width:28px;text-align:center;font-size:13px}
+.tour-detail #book-alert .alert{font-size:12px;padding:8px 10px;margin-bottom:8px}
 .tour-detail .trust{font-size:11px;color:var(--mu);border-top:1px solid var(--ln);margin-top:10px;padding-top:10px;display:grid;gap:4px}
 
 /* Khối CTA cuối trang */

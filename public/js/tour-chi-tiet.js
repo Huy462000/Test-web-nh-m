@@ -12,6 +12,8 @@
   let tour = null;
   let bookable = [];   // các đợt đặt được
   let guests = 1;
+  let gearList = [];   // trang bị cho thuê (GET /api/gear)
+  const gearQty = {};  // { trang_bi_id: số lượng } khách chọn
 
   // ---------- Tiện ích nhỏ ----------
   // Chỉ nhận đường dẫn ảnh nội bộ đơn giản (vd. /images/tours/a.svg) để gắn vào CSS background an toàn
@@ -203,7 +205,38 @@
     $('book-class').addEventListener('change', updateSummary);
     $('qty-minus').addEventListener('click', () => { guests -= 1; updateSummary(); });
     $('qty-plus').addEventListener('click', () => { guests += 1; updateSummary(); });
+    renderGear();
+    $('book-button').disabled = false;
+    $('book-button').addEventListener('click', addToCart);
     onDepartureChange();
+  }
+
+  // Danh sách trang bị thuê: mỗi món 1 dòng có nút − / + (0 … số khách)
+  function renderGear() {
+    if (!gearList.length) return;
+    const list = $('gear-list');
+    list.textContent = '';
+    gearList.forEach((g) => {
+      gearQty[g.id] = 0;
+      const row = el('div', 'gear-row');
+      const name = el('div', 'gear-name', g.ten);
+      name.appendChild(el('small', null, formatVND(g.gia_thue)));
+      const box = el('div', 'mini-qty');
+      const minus = el('button', null, '−');
+      const plus = el('button', null, '+');
+      const value = el('b', null, '0');
+      minus.type = plus.type = 'button';
+      minus.setAttribute('aria-label', 'Bớt 1 ' + g.ten);
+      plus.setAttribute('aria-label', 'Thêm 1 ' + g.ten);
+      value.dataset.gearValue = String(g.id);
+      minus.dataset.gearMinus = plus.dataset.gearPlus = String(g.id);
+      minus.addEventListener('click', () => { gearQty[g.id] -= 1; updateSummary(); });
+      plus.addEventListener('click', () => { gearQty[g.id] += 1; updateSummary(); });
+      box.append(minus, value, plus);
+      row.append(name, box);
+      list.appendChild(row);
+    });
+    $('gear-box').hidden = false;
   }
 
   const selectedDeparture = () => bookable.find((d) => String(d.id) === $('book-departure').value) || bookable[0];
@@ -230,9 +263,56 @@
     $('seat-bar').style.width = Math.round((booked / dep.so_cho) * 100) + '%';
     $('seat-note').textContent = `Đã đặt ${booked}/${dep.so_cho} chỗ`;
 
+    // Trang bị: số lượng mỗi món trong khoảng 0 … số khách (giống kiểm tra ở server)
+    let gearTotal = 0;
+    gearList.forEach((g) => {
+      gearQty[g.id] = Math.min(Math.max(0, gearQty[g.id] || 0), guests);
+      gearTotal += g.gia_thue * gearQty[g.id];
+      const value = document.querySelector(`[data-gear-value="${g.id}"]`);
+      if (value) value.textContent = String(gearQty[g.id]);
+      const minus = document.querySelector(`[data-gear-minus="${g.id}"]`);
+      const plus = document.querySelector(`[data-gear-plus="${g.id}"]`);
+      if (minus) minus.disabled = gearQty[g.id] <= 0;
+      if (plus) plus.disabled = gearQty[g.id] >= guests;
+    });
+    $('calc-gear-row').hidden = gearTotal === 0;
+    $('calc-gear').textContent = formatVND(gearTotal);
+
     $('calc-text').textContent = formatVND(price) + ' × ' + guests + ' khách';
     $('calc-sub').textContent = formatVND(price * guests);
-    $('calc-total').textContent = formatVND(price * guests);
+    $('calc-total').textContent = formatVND(price * guests + gearTotal);
+  }
+
+  // Bấm "Đặt tour": lưu lựa chọn vào giỏ (PUT /api/cart) rồi sang trang giỏ hàng.
+  // Giỏ chỉ có 1 tour (BR-08): giỏ đang có đợt khác thì hỏi khách trước khi thay.
+  async function addToCart() {
+    const button = $('book-button');
+    const alertBox = $('book-alert');
+    alertBox.textContent = '';
+    const dep = selectedDeparture();
+    button.disabled = true;
+    try {
+      const current = await api('/api/cart');
+      if (current && current.lich_khoi_hanh_id !== dep.id) {
+        const ok = window.confirm(`Giỏ hàng đang có tour "${current.tour.ten_tour}" (khởi hành ${formatDate(current.dot.ngay_di)}). `
+          + 'Mỗi lần chỉ đặt được 1 tour – thay bằng lựa chọn này?');
+        if (!ok) { button.disabled = false; return; }
+      }
+      await api('/api/cart', {
+        method: 'PUT',
+        body: {
+          lich_khoi_hanh_id: dep.id,
+          hang_ve: $('book-class').value,
+          so_nguoi: guests,
+          trang_bi: gearList.filter((g) => gearQty[g.id] > 0).map((g) => ({ trang_bi_id: g.id, so_luong: gearQty[g.id] })),
+        },
+      });
+      if (window.setCartCount) window.setCartCount(1);
+      location.href = '/gio-hang';
+    } catch (error) {
+      showAlert(alertBox, error.message);
+      button.disabled = false;
+    }
   }
 
   // ---------- 4. Tab đang xem (giữ hành vi của bản nháp) ----------
@@ -258,7 +338,11 @@
       return;
     }
     try {
-      tour = await api('/api/tours/' + encodeURIComponent(slug));
+      // Danh sách trang bị lỗi thì vẫn hiện tour (chỉ không có phần thuê trang bị)
+      [tour, gearList] = await Promise.all([
+        api('/api/tours/' + encodeURIComponent(slug)),
+        api('/api/gear').catch(() => []),
+      ]);
     } catch (error) {
       if (error.status === 404) showError('Không tìm thấy tour', 'Tour có thể đã ngừng mở bán hoặc đường dẫn không đúng.');
       else showError('Không tải được tour', error.message);

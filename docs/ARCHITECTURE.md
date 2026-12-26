@@ -67,7 +67,7 @@ Ecommerce-Trekking-N2/
 │   │   ├── health.routes.js      GET /api/health, GET /api/health/db (chỉ development)
 │   │   ├── tours.routes.js       GET /api/tours, GET /api/tours/:slug, GET /api/filters
 │   │   ├── auth.routes.js        POST /api/auth/register, /login, /logout, /forgot-password, /reset-password; GET /api/auth/me
-│   │   ├── cart.routes.js        GET/PUT/DELETE /api/cart
+│   │   ├── cart.routes.js        GET/PUT/DELETE /api/cart, GET /api/cart/count (số trên icon giỏ), GET /api/gear (trang bị cho thuê) (thêm 2026-12-26)
 │   │   ├── booking.routes.js     POST /api/bookings (tạo đơn, giữ chỗ), POST /api/bookings/:maDon/cancel
 │   │   ├── payment.routes.js     POST /api/payment/:maDon (tạo URL VNPay), GET /api/payment/vnpay-return, GET /api/payment/vnpay-ipn
 │   │   ├── account.routes.js     GET/PUT /api/account/profile, GET /api/account/orders, /orders/:maDon, /history, POST /orders/:maDon/change-request
@@ -106,7 +106,7 @@ Ecommerce-Trekking-N2/
 ├── public/                       giao diện – Express phục vụ nguyên file (extensions: ['html'])
 │   ├── index.html, tours.html, 404.html, 500.html
 │   ├── tour-chi-tiet.html, dang-nhap.html, dang-ky.html, quen-mat-khau.html, dat-lai-mat-khau.html,
-│   ├── gio-hang.html, dat-tour.html, thanh-toan.html, ket-qua-thanh-toan.html,
+│   ├── gio-hang.html, dat-tour.html, xac-nhan-don.html (thay cho thanh-toan.html – cập nhật 2026-12-26), ket-qua-thanh-toan.html,
 │   ├── tai-khoan.html, don-hang.html, chi-tiet-don.html, lich-su-tour.html,
 │   ├── tu-van.html, chinh-sach.html, cau-hoi-thuong-gap.html, gioi-thieu.html
 │   ├── quan-tri/                 các trang quản trị (index.html, tour.html, lich-khoi-hanh.html, don-dat.html…)
@@ -115,6 +115,7 @@ Ecommerce-Trekking-N2/
 │   │   ├── header.css            header + menu điện thoại
 │   │   ├── home.css              trang chủ: slider, thẻ tour, thẻ cấp độ (chép từ draft home-commerce.css)
 │   │   ├── auth.css              dùng chung cho 4 trang đăng nhập/đăng ký/quên/đặt lại mật khẩu (thêm 2026-12-24)
+│   │   ├── booking.css           dùng chung cho 3 trang đặt tour: gio-hang, dat-tour, xac-nhan-don (thêm 2026-12-26)
 │   │   └── <trang>.css           CSS riêng của từng trang khác (nếu cần), ví dụ tours.css
 │   ├── js/
 │   │   ├── api.js                hàm api() bọc fetch, requireLogin(), formatVND()
@@ -155,7 +156,7 @@ Ecommerce-Trekking-N2/
 
 ## 6. Bảo mật
 - Mật khẩu: `bcrypt` (cost 10). Đăng nhập thành công thì tạo lại session (`req.session.regenerate`).
-- Session: `express-session`, lưu trong bảng `sessions` của MySQL bằng `express-mysql-session` (cập nhật 2026-12-24 – khởi động lại server không bị đăng xuất; phiên không hoạt động quá 1 ngày thì hết hạn; chỉ gắn cho `/api`, file tĩnh không đọc phiên), cookie `httpOnly`, `sameSite: 'lax'`, `secure` khi chạy HTTPS; `SESSION_SECRET` lấy từ `.env`. Trình duyệt gửi cookie tự động khi gọi `fetch` cùng địa chỉ (`credentials: 'same-origin'`).
+- Session: `express-session`, lưu trong bảng `sessions` của MySQL bằng `express-mysql-session` (cập nhật 2026-12-24 – khởi động lại server không bị đăng xuất; phiên hết hạn sau 7 ngày kể từ lần ghi gần nhất – cookie có `maxAge` 7 ngày nên đóng trình duyệt vẫn giữ đăng nhập và giỏ hàng (cập nhật 2026-12-26, trước đây 1 ngày và cookie mất khi đóng trình duyệt); chỉ gắn cho `/api`, file tĩnh không đọc phiên), cookie `httpOnly`, `sameSite: 'lax'`, `secure` khi chạy HTTPS; `SESSION_SECRET` lấy từ `.env`. Trình duyệt gửi cookie tự động khi gọi `fetch` cùng địa chỉ (`credentials: 'same-origin'`).
 - **Chống CSRF – cách A (không dùng CSRF token):**
   - *Lý do:* giao diện và API cùng một địa chỉ, chỉ đăng nhập bằng cookie session. Ba lớp dưới đây đủ chặn trang web lạ gửi yêu cầu thay người dùng, mà không cần sinh/gửi token ở mọi form → code đơn giản hơn cho nhóm.
     1. `sameSite: 'lax'`: trình duyệt **không gửi cookie** khi trang web khác gửi POST/PUT/DELETE hoặc gọi `fetch` sang Trekaholic.
@@ -175,7 +176,7 @@ Ecommerce-Trekking-N2/
 
 ## 7. Thanh toán VNPay (tóm tắt luồng)
 ```text
-Trang thanh-toan.html: khách bấm "Thanh toán" → fetch POST /api/payment/:maDon
+Trang xac-nhan-don.html (trước đây ghi thanh-toan.html): khách bấm "Thanh toán" → fetch POST /api/payment/:maDon
 → payment.service tạo URL VNPay (vnp_TxnRef = ma_don, số tiền × 100, chữ ký HMAC SHA512) → API trả { data: { url } }
 → JS chuyển khách sang URL VNPay Sandbox → khách thanh toán bằng thẻ test
 → VNPay gọi GET /api/payment/vnpay-ipn (server-to-server): kiểm tra chữ ký, số tiền, trạng thái → cập nhật đơn (BR-02) → trả JSON RspCode (định dạng của VNPay)

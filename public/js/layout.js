@@ -134,6 +134,17 @@
     api('/api/auth/me').then(fillAccountMenus).catch(() => {});
   }
 
+  // ---------- 3b. Số tour trong giỏ trên icon giỏ hàng (BR-08: giỏ có 0 hoặc 1 tour) ----------
+  // Trang khác gọi window.setCartCount(n) sau khi thêm/xóa giỏ để cập nhật ngay.
+  window.setCartCount = function (n) {
+    header.querySelectorAll('[data-cart-count]').forEach((badge) => {
+      badge.textContent = String(Number(n) || 0);
+    });
+  };
+  if (typeof api === 'function') {
+    api('/api/cart/count').then((d) => window.setCartCount(d.so_luong)).catch(() => {});
+  }
+
   // ---------- 4. Mở/đóng menu điện thoại, menu tài khoản, ô tìm kiếm ----------
   const hamburger = header.querySelector('.site-hamburger');
   const drawer = header.querySelector('.site-drawer');

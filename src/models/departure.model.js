@@ -40,4 +40,46 @@ async function findUpcomingWithSeats(tourIds, conn = pool) {
   return rows.map((r) => ({ ...r, so_cho_trong: Math.max(0, Number(r.so_cho_trong)) }));
 }
 
-module.exports = { findUpcomingWithSeats, SEATS_LEFT_SQL };
+/**
+ * Khóa dòng đợt khởi hành tới khi transaction kết thúc (BR-01 bước 2).
+ * Người đặt thứ hai cùng đợt phải CHỜ ở câu này cho tới khi người thứ nhất commit/rollback.
+ * Bắt buộc truyền conn của transaction.
+ */
+async function lockById(id, conn) {
+  const [rows] = await conn.execute('SELECT id FROM lich_khoi_hanh WHERE id = ? FOR UPDATE', [id]);
+  return rows.length > 0;
+}
+
+/**
+ * 1 đợt khởi hành kèm thông tin tour và số chỗ trống (BR-01).
+ * Gọi SAU lockById trong transaction thì số chỗ trống đọc được là mới nhất.
+ * @returns {Promise<object|null>}
+ */
+async function findByIdWithTour(id, conn = pool) {
+  const [rows] = await conn.execute(
+    `SELECT lk.id, lk.tour_id,
+            DATE_FORMAT(lk.ngay_di, '%Y-%m-%d') AS ngay_di,
+            DATE_FORMAT(lk.ngay_ve, '%Y-%m-%d') AS ngay_ve,
+            lk.so_cho, lk.gia_tron_goi, lk.gia_tu_tuc, lk.trang_thai,
+            t.slug, t.ten_tour, t.tinh, t.cap_do, t.thoi_luong, t.anh_dai_dien,
+            t.trang_thai AS tour_trang_thai,
+            ${SEATS_LEFT_SQL} AS so_cho_trong
+     FROM lich_khoi_hanh lk
+     JOIN tour t ON t.id = lk.tour_id
+     LEFT JOIN don_dat d ON d.lich_khoi_hanh_id = lk.id
+     WHERE lk.id = ?
+     GROUP BY lk.id`,
+    [id]
+  );
+  if (!rows[0]) return null;
+  const r = rows[0];
+  return {
+    ...r,
+    so_cho: Number(r.so_cho),
+    gia_tron_goi: Number(r.gia_tron_goi),
+    gia_tu_tuc: Number(r.gia_tu_tuc),
+    so_cho_trong: Math.max(0, Number(r.so_cho_trong)),
+  };
+}
+
+module.exports = { findUpcomingWithSeats, lockById, findByIdWithTour, SEATS_LEFT_SQL };

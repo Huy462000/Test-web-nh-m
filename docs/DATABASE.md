@@ -242,7 +242,7 @@ Bảng do thư viện `express-mysql-session` đọc/ghi; code của nhóm **kh�
 | Cột | Kiểu | Ràng buộc | Ghi chú |
 |---|---|---|---|
 | session_id | VARCHAR(128) COLLATE utf8mb4_bin | PK | mã phiên, nằm trong cookie `trekaholic.sid` |
-| expires | INT UNSIGNED | NOT NULL | thời điểm hết hạn (Unix time, giây); phiên không hoạt động quá 1 ngày thì hết hạn |
+| expires | INT UNSIGNED | NOT NULL | thời điểm hết hạn (Unix time, giây) = hạn của cookie: 7 ngày kể từ lần phiên được ghi gần nhất (cập nhật 2026-12-26, trước đây 1 ngày) |
 | data | MEDIUMTEXT COLLATE utf8mb4_bin | NULL | nội dung `req.session` dạng JSON: `user` `{id, ho_ten, vai_tro}`, `cart` (BR-08) |
 
 - Thư viện tự xóa phiên hết hạn mỗi 15 phút; đăng xuất thì xóa dòng của phiên đó.
