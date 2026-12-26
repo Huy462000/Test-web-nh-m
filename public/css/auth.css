@@ -56,3 +56,6 @@
 
 /* Thuộc tính hidden phải thắng display:flex của .auth-row / .auth-link */
 .auth-page [hidden]{display:none!important}
+
+/* Nút dạng link (Đăng xuất ở trang đổi mật khẩu tạm – thêm 2026-12-26) */
+button.auth-link{background:none;border:0;padding:0;font-size:inherit;font-family:inherit;cursor:pointer}

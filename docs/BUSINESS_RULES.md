@@ -78,6 +78,7 @@ Dạng `TRK-XXXXXXXX`: 8 ký tự gồm chữ in hoa và số, sinh ngẫu nhiê
 - Tài khoản có `trang_thai = 'khoa'` không đăng nhập được.
 - Link đặt lại mật khẩu hết hạn sau 30 phút và chỉ dùng được 1 lần.
 - Sau khi đăng nhập, chỉ chuyển về đường dẫn nội bộ (bắt đầu bằng `/`), không chuyển ra trang ngoài.
+- Tài khoản nhân viên do Quản trị tạo (F17) nhận mật khẩu tạm 12 ký tự do hệ thống sinh, chỉ hiện 1 lần; lần đăng nhập đầu phải đổi mật khẩu trước khi dùng các chức năng cần đăng nhập. Khóa tài khoản phải ghi lý do (giữ lần khóa gần nhất). _(thêm 2026-12-26)_
 
 ## BR-10. Yêu cầu hủy/dời
 - Chỉ đơn `da_xac_nhan` và trước ngày khởi hành mới gửi được yêu cầu.

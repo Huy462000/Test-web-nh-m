@@ -4,6 +4,7 @@
 const express = require('express');
 const checkOrigin = require('../middlewares/checkOrigin');
 const refreshSessionUser = require('../middlewares/refreshSessionUser');
+const requirePasswordChange = require('../middlewares/requirePasswordChange');
 const { apiNotFound } = require('../middlewares/errorHandler');
 const healthRoutes = require('./health.routes');
 const toursRoutes = require('./tours.routes');
@@ -21,6 +22,9 @@ router.use(checkOrigin);
 
 // Đọc lại tài khoản trong phiên: bị khóa → đăng xuất ngay; đổi vai trò → có hiệu lực ngay (F24)
 router.use(refreshSessionUser);
+
+// Đang dùng mật khẩu tạm do quản trị cấp → phải đổi mật khẩu trước (F17)
+router.use(requirePasswordChange);
 
 router.use(healthRoutes);
 router.use(toursRoutes);   // /api/tours, /api/tours/:slug, /api/filters

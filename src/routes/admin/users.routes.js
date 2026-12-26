@@ -9,6 +9,7 @@ const router = express.Router();
 const onlyAdmin = requireRole('quan_tri');
 
 router.get('/users', onlyAdmin, userController.list);
+router.post('/users', onlyAdmin, userController.create);
 router.patch('/users/:id/status', onlyAdmin, userController.setStatus);
 router.patch('/users/:id/role', onlyAdmin, userController.setRole);
 

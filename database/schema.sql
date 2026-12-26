@@ -51,10 +51,15 @@ CREATE TABLE nguoi_dung (
   trang_thai       ENUM('hoat_dong','khoa') NOT NULL DEFAULT 'hoat_dong',
   so_lan_sai       TINYINT UNSIGNED NOT NULL DEFAULT 0,   -- BR-09
   khoa_den         DATETIME NULL,
+  phai_doi_mat_khau TINYINT(1) NOT NULL DEFAULT 0,        -- 1 = đang dùng mật khẩu tạm do quản trị cấp (F17)
+  ly_do_khoa       VARCHAR(255) NULL,                     -- lý do lần khóa gần nhất (F24), giữ lại khi mở khóa
+  khoa_luc         DATETIME NULL,                         -- thời điểm lần khóa gần nhất
+  nguoi_khoa_id    INT UNSIGNED NULL,                     -- quản trị viên khóa lần gần nhất
   ngay_tao         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_nguoi_dung_email (email),
-  UNIQUE KEY uq_nguoi_dung_sdt (so_dien_thoai)
+  UNIQUE KEY uq_nguoi_dung_sdt (so_dien_thoai),
+  CONSTRAINT fk_nguoi_dung_nguoi_khoa FOREIGN KEY (nguoi_khoa_id) REFERENCES nguoi_dung (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------

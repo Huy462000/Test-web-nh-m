@@ -37,8 +37,14 @@ function hashToken(token) {
   return crypto.createHash('sha256').update(String(token)).digest('hex');
 }
 
-// Thông tin người dùng lưu trong session và trả cho /api/auth/me
-const toSessionUser = (u) => ({ id: u.id, ho_ten: u.ho_ten, vai_tro: u.vai_tro });
+// Thông tin người dùng lưu trong session và trả cho /api/auth/me.
+// phai_doi_mat_khau = true: đang dùng mật khẩu tạm do quản trị cấp (F17) → trang chuyển sang /doi-mat-khau.
+const toSessionUser = (u) => ({
+  id: u.id,
+  ho_ten: u.ho_ten,
+  vai_tro: u.vai_tro,
+  phai_doi_mat_khau: Number(u.phai_doi_mat_khau) === 1,
+});
 
 /* ---------------- Đăng ký (F05) ---------------- */
 
@@ -80,7 +86,7 @@ async function register(body) {
     if (err.code === 'ER_DUP_ENTRY') throw appError(409, 'Email hoặc số điện thoại đã được sử dụng');
     throw err;
   }
-  return { id, ho_ten: data.hoTen, vai_tro: 'khach' };
+  return { id, ho_ten: data.hoTen, vai_tro: 'khach', phai_doi_mat_khau: false };
 }
 
 /* ---------------- Đăng nhập (F06, BR-09) ---------------- */
@@ -204,5 +210,5 @@ function escapeHtml(text) {
 module.exports = {
   register, login, requestPasswordReset, resetPassword, getSessionUser,
   // xuất thêm để test
-  validateRegister, hashToken, escapeHtml,
+  validateRegister, hashToken, escapeHtml, toSessionUser,
 };

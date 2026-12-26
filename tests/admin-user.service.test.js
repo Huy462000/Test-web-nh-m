@@ -43,3 +43,60 @@ test('Tư vấn: lọc theo ngày dự kiến', () => {
   assert.equal(f.tuNgay, '2027-01-01');
   assert.throws(() => consultationService.parseListQuery({ trang_thai: 'cho' }), { status: 400 });
 });
+
+/* ---------- F17: tài khoản nhân viên + mật khẩu tạm; F24: lý do khóa (thêm 2026-12-26) ---------- */
+const { isStrongPassword } = require('../src/utils/validators');
+const requirePasswordChange = require('../src/middlewares/requirePasswordChange');
+
+test('Mật khẩu tạm: 12 ký tự, có chữ và số, không có ký tự dễ nhầm, mỗi lần một khác', () => {
+  const seen = new Set();
+  for (let i = 0; i < 200; i += 1) {
+    const pw = userService.generateTempPassword();
+    assert.equal(pw.length, 12);
+    assert.ok(isStrongPassword(pw), pw);
+    assert.doesNotMatch(pw, /[0O1lIo]/);
+    seen.add(pw);
+  }
+  assert.equal(seen.size, 200);
+});
+
+test('Tạo tài khoản nhân viên: chỉ dieu_hanh / quan_tri; dữ liệu sai → 400 (trước khi đọc CSDL)', async () => {
+  const ok = { ho_ten: 'Nhân Viên Mới', email: 'NV@Trekaholic.Local', so_dien_thoai: '090 000 1234', vai_tro: 'dieu_hanh' };
+  const { data, errors } = userService.validateStaff(ok);
+  assert.deepEqual(errors, {});
+  assert.equal(data.email, 'nv@trekaholic.local');
+  assert.equal(data.soDienThoai, '0900001234');
+  assert.ok(userService.validateStaff({ ...ok, vai_tro: 'khach' }).errors.vai_tro);
+  await assert.rejects(userService.createStaffUser({ ...ok, vai_tro: 'khach' }), { status: 400 });
+  await assert.rejects(userService.createStaffUser({ ...ok, email: 'sai' }), { status: 400 });
+  await assert.rejects(userService.createStaffUser(null), { status: 400 });
+});
+
+test('Khóa tài khoản bắt buộc lý do 5–255 ký tự; mở khóa không cần lý do', async () => {
+  await assert.rejects(userService.setUserStatus('6', { trang_thai: 'khoa' }, 5), { status: 400, message: /lý do/ });
+  await assert.rejects(userService.setUserStatus('6', { trang_thai: 'khoa', ly_do: '  abc ' }, 5), { status: 400 });
+  await assert.rejects(userService.setUserStatus('6', { trang_thai: 'khoa', ly_do: 'x'.repeat(256) }, 5), { status: 400 });
+  assert.equal(userService.parseLockReason('  Spam   đặt đơn  '), 'Spam đặt đơn');
+});
+
+test('requirePasswordChange: còn mật khẩu tạm thì chỉ đổi mật khẩu / me / logout / API công khai', () => {
+  const run = (method, path, flag = true) => {
+    const req = { method, path, session: { user: { id: 1, phai_doi_mat_khau: flag } } };
+    let status = null;
+    let passed = false;
+    const res = { status(code) { status = code; return this; }, json() { return this; } };
+    requirePasswordChange(req, res, () => { passed = true; });
+    return passed ? 'next' : status;
+  };
+  assert.equal(run('PUT', '/account/password'), 'next');
+  assert.equal(run('GET', '/auth/me'), 'next');
+  assert.equal(run('POST', '/auth/logout'), 'next');
+  assert.equal(run('GET', '/tours'), 'next');
+  assert.equal(run('GET', '/admin/orders'), 403);
+  assert.equal(run('GET', '/admin'), 403);
+  assert.equal(run('GET', '/account/orders'), 403);
+  assert.equal(run('POST', '/bookings'), 403);
+  assert.equal(run('POST', '/payment/TRK-ABCDEFGH'), 403);
+  assert.equal(run('GET', '/payment/vnpay-ipn'), 'next');
+  assert.equal(run('GET', '/admin/orders', false), 'next');
+});

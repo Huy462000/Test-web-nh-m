@@ -131,3 +131,10 @@ body.admin{font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:14px;back
 }
 /* Nhãn .visually-hidden (position:absolute) trong bảng cuộn ngang phải nằm trong khung cuộn, không làm trang rộng ra */
 .ad-main .table-responsive{position:relative}
+
+/* Người dùng (F17, F24 – thêm 2026-12-26): nhãn mật khẩu tạm, lý do khóa, ô mật khẩu tạm */
+.ad-status.is-mk_tam{background:#fff4d6;color:#8a5a00;font-weight:600}
+.ad-st-cell{min-width:150px;max-width:260px}
+.ad-lock-reason{margin-top:4px;font-size:12px;color:var(--ad-mu);overflow-wrap:break-word}
+.ad-lock-reason.is-locked{color:#b42318}
+.ad-temp-pw{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:16px;letter-spacing:.06em}

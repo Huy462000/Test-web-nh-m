@@ -70,5 +70,8 @@ function isStrongPasswordClient(value) {
 
 /** Đã đăng nhập rồi thì không cần ở trang đăng nhập/đăng ký: chuyển đi luôn. */
 function redirectIfLoggedIn() {
-  api('/api/auth/me').then(() => location.replace(getSafeNext())).catch(() => {});
+  api('/api/auth/me').then((user) => {
+    if (redirectIfMustChangePassword(user, getSafeNext())) return; // còn mật khẩu tạm (F17)
+    location.replace(getSafeNext());
+  }).catch(() => {});
 }

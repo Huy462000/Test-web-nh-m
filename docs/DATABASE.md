@@ -43,7 +43,24 @@ erDiagram
 | trang_thai | ENUM('hoat_dong','khoa') | NOT NULL, DEFAULT 'hoat_dong' | |
 | so_lan_sai | TINYINT UNSIGNED | NOT NULL, DEFAULT 0 | BR-09 |
 | khoa_den | DATETIME | NULL | khóa đăng nhập tới thời điểm này |
+| phai_doi_mat_khau | TINYINT(1) | NOT NULL, DEFAULT 0 | 1 = đang dùng mật khẩu tạm do quản trị cấp, phải đổi trước khi dùng tiếp (F17, thêm 2026-12-26) |
+| ly_do_khoa | VARCHAR(255) | NULL | lý do lần khóa gần nhất (F24); mở khóa vẫn giữ lại để xem lịch sử (thêm 2026-12-26) |
+| khoa_luc | DATETIME | NULL | thời điểm lần khóa gần nhất (thêm 2026-12-26) |
+| nguoi_khoa_id | INT UNSIGNED | NULL, FK → nguoi_dung.id, ON DELETE SET NULL | quản trị viên khóa lần gần nhất (thêm 2026-12-26) |
 | ngay_tao | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | |
+
+- Chỉ lưu **lần khóa gần nhất** (quyết định 2026-12-26), không có bảng lịch sử khóa.
+- Mật khẩu tạm chỉ lưu dạng bcrypt như mật khẩu thường; đổi mật khẩu (trang đổi mật khẩu hoặc "Quên mật khẩu") thì `phai_doi_mat_khau` về 0.
+
+Máy đã có CSDL cũ (chưa chạy lại `npm run db:reset`) thì chạy (thêm 2026-12-26):
+```sql
+ALTER TABLE nguoi_dung
+  ADD COLUMN phai_doi_mat_khau TINYINT(1) NOT NULL DEFAULT 0 AFTER khoa_den,
+  ADD COLUMN ly_do_khoa VARCHAR(255) NULL AFTER phai_doi_mat_khau,
+  ADD COLUMN khoa_luc DATETIME NULL AFTER ly_do_khoa,
+  ADD COLUMN nguoi_khoa_id INT UNSIGNED NULL AFTER khoa_luc,
+  ADD CONSTRAINT fk_nguoi_dung_nguoi_khoa FOREIGN KEY (nguoi_khoa_id) REFERENCES nguoi_dung (id) ON DELETE SET NULL;
+```
 
 ### 2.2. `tour` – thông tin cung đường
 | Cột | Kiểu | Ràng buộc | Ghi chú |

@@ -70,6 +70,19 @@ async function requireLogin() {
   }
 }
 
+/**
+ * Tài khoản đang dùng mật khẩu tạm do quản trị cấp (F17) → chuyển sang /doi-mat-khau,
+ * kèm ?next= là trang đang đứng để đổi xong quay lại. Trả true nếu đã chuyển trang.
+ * Chỉ để tiện người dùng; server vẫn tự chặn API (middleware requirePasswordChange).
+ */
+function redirectIfMustChangePassword(user, next) {
+  if (!user || !user.phai_doi_mat_khau) return false;
+  if (/^\/doi-mat-khau(\.html)?$/.test(location.pathname)) return false;
+  const target = next || location.pathname + location.search;
+  location.replace('/doi-mat-khau?next=' + encodeURIComponent(target));
+  return true;
+}
+
 /** Định dạng tiền: 3290000 → "3.290.000đ" (chỉ để hiển thị). */
 function formatVND(amount) {
   return Number(amount || 0).toLocaleString('vi-VN') + 'đ';

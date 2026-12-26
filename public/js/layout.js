@@ -100,7 +100,7 @@
       // Link Đăng nhập/Đăng ký kèm ?next= để đăng nhập xong quay lại đúng trang đang xem
       // (không gắn khi đang ở chính các trang tài khoản)
       const here = location.pathname + location.search;
-      const onAuthPage = /^\/(dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau)(\.html)?$/.test(location.pathname);
+      const onAuthPage = /^\/(dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau|doi-mat-khau)(\.html)?$/.test(location.pathname);
       const nextQuery = onAuthPage || here === '/' ? '' : '?next=' + encodeURIComponent(here);
       const items = user
         ? [['/tai-khoan', 'Hồ sơ cá nhân'], ['/don-hang', 'Đơn hàng của tôi'], ['/lich-su-tour', 'Lịch sử tour']]
@@ -133,7 +133,11 @@
   // Hỏi server xem đã đăng nhập chưa (GET /api/auth/me).
   // Chưa đăng nhập server trả 401 (đúng thiết kế – ARCHITECTURE.md 9.4) → giữ menu khách.
   if (typeof api === 'function') {
-    api('/api/auth/me').then(fillAccountMenus).catch(() => {});
+    api('/api/auth/me').then((user) => {
+      // Còn mật khẩu tạm (F17) → sang trang đổi mật khẩu trước
+      if (redirectIfMustChangePassword(user)) return;
+      fillAccountMenus(user);
+    }).catch(() => {});
   }
 
   // ---------- 3b. Số tour trong giỏ trên icon giỏ hàng (BR-08: giỏ có 0 hoặc 1 tour) ----------

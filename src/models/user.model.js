@@ -3,7 +3,7 @@
 const { pool } = require('../config/db');
 
 // Các cột cần cho đăng nhập (có mat_khau – KHÔNG bao giờ trả cột này ra API)
-const LOGIN_COLUMNS = 'id, ho_ten, email, so_dien_thoai, mat_khau, vai_tro, trang_thai, so_lan_sai, khoa_den, (khoa_den IS NOT NULL AND khoa_den > NOW()) AS dang_bi_khoa';
+const LOGIN_COLUMNS = 'id, ho_ten, email, so_dien_thoai, mat_khau, vai_tro, trang_thai, so_lan_sai, khoa_den, phai_doi_mat_khau, (khoa_den IS NOT NULL AND khoa_den > NOW()) AS dang_bi_khoa';
 
 /** Tìm tài khoản theo email HOẶC số điện thoại (dùng khi đăng nhập). */
 async function findByEmailOrPhone(value, conn = pool) {
@@ -26,7 +26,7 @@ async function findByEmail(email, conn = pool) {
 /** Thông tin công khai của 1 tài khoản (không có mật khẩu). */
 async function findById(id, conn = pool) {
   const [rows] = await conn.execute(
-    'SELECT id, ho_ten, email, so_dien_thoai, vai_tro, trang_thai FROM nguoi_dung WHERE id = ?',
+    'SELECT id, ho_ten, email, so_dien_thoai, vai_tro, trang_thai, phai_doi_mat_khau FROM nguoi_dung WHERE id = ?',
     [id]
   );
   return rows[0] || null;
@@ -53,6 +53,18 @@ async function create({ hoTen, email, soDienThoai, matKhauHash }, conn = pool) {
   return result.insertId;
 }
 
+/**
+ * Quản trị tạo tài khoản nhân viên (F17): vai trò dieu_hanh / quan_tri, mật khẩu tạm (chuỗi bcrypt),
+ * phai_doi_mat_khau = 1 → lần đăng nhập đầu phải đổi mật khẩu. Trả id mới.
+ */
+async function createStaff({ hoTen, email, soDienThoai, matKhauHash, vaiTro }, conn = pool) {
+  const [result] = await conn.execute(
+    'INSERT INTO nguoi_dung (ho_ten, email, so_dien_thoai, mat_khau, vai_tro, phai_doi_mat_khau) VALUES (?, ?, ?, ?, ?, 1)',
+    [hoTen, email, soDienThoai, matKhauHash, vaiTro]
+  );
+  return result.insertId;
+}
+
 /** Tăng số lần sai mật khẩu thêm 1, trả số lần sai mới. */
 async function increaseFailedLogin(id, conn = pool) {
   await conn.execute('UPDATE nguoi_dung SET so_lan_sai = so_lan_sai + 1 WHERE id = ?', [id]);
@@ -73,9 +85,9 @@ async function resetFailedLogin(id, conn = pool) {
   await conn.execute('UPDATE nguoi_dung SET so_lan_sai = 0, khoa_den = NULL WHERE id = ?', [id]);
 }
 
-/** Đổi mật khẩu (chuỗi bcrypt). */
+/** Đổi mật khẩu (chuỗi bcrypt). Đặt mật khẩu mới thì hết "mật khẩu tạm" (F17). */
 async function updatePassword(id, matKhauHash, conn = pool) {
-  await conn.execute('UPDATE nguoi_dung SET mat_khau = ? WHERE id = ?', [matKhauHash, id]);
+  await conn.execute('UPDATE nguoi_dung SET mat_khau = ?, phai_doi_mat_khau = 0 WHERE id = ?', [matKhauHash, id]);
 }
 
 /* ---------- Hồ sơ cá nhân (F08) ---------- */
@@ -135,15 +147,21 @@ async function findAdminList(f) {
   const { sql, params } = buildAdminWhere(f);
   const [rows] = await pool.query(
     `SELECT nd.id, nd.ho_ten, nd.email, nd.so_dien_thoai, nd.vai_tro, nd.trang_thai,
+            nd.phai_doi_mat_khau, nd.ly_do_khoa,
+            DATE_FORMAT(nd.khoa_luc, '%Y-%m-%d %H:%i:%s') AS khoa_luc,
+            nk.ho_ten AS nguoi_khoa,
             DATE_FORMAT(nd.ngay_tao, '%Y-%m-%d %H:%i:%s') AS ngay_tao,
             (SELECT COUNT(*) FROM don_dat d WHERE d.nguoi_dung_id = nd.id) AS so_don
      FROM nguoi_dung nd
+     LEFT JOIN nguoi_dung nk ON nk.id = nd.nguoi_khoa_id
      ${sql}
      ORDER BY nd.ngay_tao DESC, nd.id DESC
      LIMIT ? OFFSET ?`,
     [...params, f.limit, f.offset]
   );
-  return rows.map((r) => ({ ...r, so_don: Number(r.so_don) }));
+  return rows.map((r) => ({
+    ...r, so_don: Number(r.so_don), phai_doi_mat_khau: Number(r.phai_doi_mat_khau) === 1,
+  }));
 }
 
 async function countAdminList(f) {
@@ -161,13 +179,20 @@ async function lockById(id, conn) {
   return rows[0] || null;
 }
 
-/** Khóa / mở khóa tài khoản. Mở khóa thì xóa luôn bộ đếm sai mật khẩu. */
-async function setStatus(id, trangThai, conn = pool) {
-  if (trangThai === 'hoat_dong') {
-    await conn.execute("UPDATE nguoi_dung SET trang_thai = 'hoat_dong', so_lan_sai = 0, khoa_den = NULL WHERE id = ?", [id]);
-  } else {
-    await conn.execute('UPDATE nguoi_dung SET trang_thai = ? WHERE id = ?', [trangThai, id]);
-  }
+/** Khóa tài khoản, lưu lý do + thời điểm + người khóa (chỉ giữ lần khóa gần nhất). */
+async function lockAccount(id, { lyDo, nguoiKhoaId }, conn = pool) {
+  await conn.execute(
+    "UPDATE nguoi_dung SET trang_thai = 'khoa', ly_do_khoa = ?, khoa_luc = NOW(), nguoi_khoa_id = ? WHERE id = ?",
+    [lyDo, nguoiKhoaId, id]
+  );
+}
+
+/** Mở khóa: xóa bộ đếm sai mật khẩu; GIỮ lý do lần khóa gần nhất để xem lại. */
+async function unlockAccount(id, conn = pool) {
+  await conn.execute(
+    "UPDATE nguoi_dung SET trang_thai = 'hoat_dong', so_lan_sai = 0, khoa_den = NULL WHERE id = ?",
+    [id]
+  );
 }
 
 async function setRole(id, vaiTro, conn = pool) {
@@ -175,7 +200,7 @@ async function setRole(id, vaiTro, conn = pool) {
 }
 
 module.exports = {
-  findAdminList, countAdminList, lockById, setStatus, setRole,
+  findAdminList, countAdminList, lockById, lockAccount, unlockAccount, setRole, createStaff,
   findByEmailOrPhone, findByEmail, findById, existsEmailOrPhone, create,
   increaseFailedLogin, lockUntil, resetFailedLogin, updatePassword,
   findProfileById, findPasswordById, isPhoneTakenByOther, updateProfile,

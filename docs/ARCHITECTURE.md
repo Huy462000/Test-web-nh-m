@@ -77,6 +77,7 @@ Ecommerce-Trekking-N2/
 │   │                             (đã có 2026-12-26: index.routes.js – requireLogin + requireRole('quan_tri','dieu_hanh'); tours.routes.js; departures.routes.js)
 │   │                             (lần 2 – 2026-12-26: orders.routes.js, consultations.routes.js, users.routes.js + reports.routes.js – chỉ quan_tri,
 │   │                              gắn requireRole cho TỪNG route vì các router con gắn chung đường dẫn; departures thêm /:id/cancel, /:id/travelers.csv)
+│   │                             (F17 – 2026-12-26: users.routes.js thêm POST /users – tạo tài khoản nhân viên, trả mật khẩu tạm 1 lần, Cache-Control: no-store)
 │   ├── middlewares/
 │   │   ├── checkOrigin.js        API ghi dữ liệu: chỉ nhận JSON + Origin đúng (thay CSRF token, xem mục 6)
 │   │   ├── requireLogin.js       chưa đăng nhập → 401 JSON
@@ -85,6 +86,7 @@ Ecommerce-Trekking-N2/
 │   │   ├── upload.js             multer: jpg/png/webp, tối đa 2 MB, tên ngẫu nhiên, kiểm tra byte đầu file, lưu public/uploads/tours/ (đã làm 2026-12-26)
 │   │   ├── limitConsultation.js  chống spam form tư vấn: tối đa 3 lần/10 phút theo session và IP → 429 (thêm 2026-12-26)
 │   │   ├── refreshSessionUser.js mỗi request /api có đăng nhập: đọc lại trang_thai + vai_tro; bị khóa → bỏ phiên (đăng xuất ngay) (thêm 2026-12-26)
+│   │   ├── requirePasswordChange.js còn mật khẩu tạm (phai_doi_mat_khau) → chặn /api/admin, /api/account, /api/bookings, /api/payment (403), trừ PUT /api/account/password (F17, thêm 2026-12-26)
 │   │   └── errorHandler.js       404/500: JSON cho /api, file 404.html/500.html cho trang
 │   ├── controllers/
 │   │   ├── health.controller.js, tour.controller.js, auth.controller.js, cart.controller.js,
@@ -121,6 +123,7 @@ Ecommerce-Trekking-N2/
 ├── public/                       giao diện – Express phục vụ nguyên file (extensions: ['html'])
 │   ├── index.html, tours.html, 404.html, 500.html
 │   ├── tour-chi-tiet.html, dang-nhap.html, dang-ky.html, quen-mat-khau.html, dat-lai-mat-khau.html,
+│   ├── doi-mat-khau.html         đổi mật khẩu tạm ở lần đăng nhập đầu của nhân viên (F17, thêm 2026-12-26; dùng auth.css)
 │   ├── gio-hang.html, dat-tour.html, xac-nhan-don.html (thay cho thanh-toan.html – cập nhật 2026-12-26), ket-qua-thanh-toan.html,
 │   ├── tai-khoan.html, don-hang.html, don-hang-chi-tiet.html (thay cho chi-tiet-don.html – cập nhật 2026-12-26), lich-su-tour.html,
 │   ├── tu-van.html, chinh-sach.html, cau-hoi-thuong-gap.html, gioi-thieu.html, tin-tuc.html (thêm 2026-12-26: bài viết mẫu dạng tĩnh)

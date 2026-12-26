@@ -328,6 +328,8 @@
   // Kiểm tra đăng nhập rồi dựng khung. Các trang chờ Admin.ready trước khi gọi API.
   Admin.ready = (async () => {
     const user = await requireLogin(); // chưa đăng nhập → tự chuyển sang /dang-nhap?next=...
+    // Còn mật khẩu tạm (F17) → đổi mật khẩu trước, xong quay lại trang này
+    if (redirectIfMustChangePassword(user)) return new Promise(() => {});
     Admin.user = user;
     buildTopBar(user);
     if (user.vai_tro !== 'quan_tri' && user.vai_tro !== 'dieu_hanh') {

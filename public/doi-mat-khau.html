@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đổi mật khẩu | Trekaholic</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<!-- Trang form: không dùng hiệu ứng .reveal (CLAUDE.md) -->
+<!-- Tài khoản nhân viên mới dùng mật khẩu tạm do quản trị cấp phải đổi mật khẩu ở đây trước (F17) -->
+<main class="auth-page">
+ <div class="container">
+  <div class="row justify-content-center"><div class="col-12 col-md-9 col-lg-6">
+   <div class="auth-heading">
+    <span class="auth-eyebrow">Trekaholic · Bảo mật tài khoản</span>
+    <h1>Đổi mật khẩu tạm</h1>
+    <p id="pw-intro">Bạn đang dùng mật khẩu tạm do quản trị viên cấp. Vui lòng đặt mật khẩu riêng trước khi tiếp tục.</p>
+   </div>
+
+   <section class="auth-panel">
+    <div class="auth-feedback" id="pw-feedback" aria-live="polite"></div>
+
+    <form id="pw-form" class="auth-form" novalidate hidden>
+     <label>Mật khẩu tạm
+      <span class="pw-wrap">
+       <input name="mat_khau_cu" type="password" autocomplete="current-password" maxlength="72" required>
+       <button class="pw-toggle" type="button" data-pw-toggle aria-label="Hiện mật khẩu">Hiện</button>
+      </span>
+      <span class="field-error" data-error-for="mat_khau_cu"></span>
+     </label>
+     <label>Mật khẩu mới
+      <span class="pw-wrap">
+       <input name="mat_khau_moi" type="password" autocomplete="new-password" maxlength="72" required>
+       <button class="pw-toggle" type="button" data-pw-toggle aria-label="Hiện mật khẩu">Hiện</button>
+      </span>
+      <small class="field-hint">Ít nhất 8 ký tự, có cả chữ và số, khác mật khẩu tạm.</small>
+      <span class="field-error" data-error-for="mat_khau_moi"></span>
+     </label>
+     <label>Nhập lại mật khẩu mới
+      <span class="pw-wrap">
+       <input name="nhap_lai" type="password" autocomplete="new-password" maxlength="72" required>
+       <button class="pw-toggle" type="button" data-pw-toggle aria-label="Hiện mật khẩu">Hiện</button>
+      </span>
+      <span class="field-error" data-error-for="nhap_lai"></span>
+     </label>
+     <button class="auth-submit" type="submit">Lưu mật khẩu mới</button>
+    </form>
+
+    <div class="auth-row">
+     <button class="auth-link" type="button" id="pw-logout">Đăng xuất</button>
+    </div>
+   </section>
+  </div></div>
+ </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/auth-common.js"></script>
+<script src="/js/doi-mat-khau.js"></script>
+</body>
+</html>

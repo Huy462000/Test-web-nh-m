@@ -29,8 +29,10 @@
 
     setBusy(submit, true, 'Đang đăng nhập…');
     try {
-      await api('/api/auth/login', { method: 'POST', body: { tai_khoan: taiKhoan, mat_khau: matKhau } });
+      const user = await api('/api/auth/login', { method: 'POST', body: { tai_khoan: taiKhoan, mat_khau: matKhau } });
       showAlert(feedback, 'Đăng nhập thành công. Đang chuyển trang…', 'success');
+      // Tài khoản nhân viên mới dùng mật khẩu tạm (F17) → đổi mật khẩu trước rồi mới tới trang cần đến
+      if (redirectIfMustChangePassword(user, getSafeNext())) return;
       location.href = getSafeNext();
     } catch (error) {
       // Sai mật khẩu, bị khóa 15 phút… – hiện đúng câu tiếng Việt server trả về

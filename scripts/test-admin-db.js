@@ -13,6 +13,10 @@
 //   4. CSV người đi chỉ gồm đơn da_xac_nhan.
 //   5. Doanh thu theo tháng khớp câu SQL đếm tay.
 //   6. Tư vấn: đổi trạng thái + ghi chú, ghi người xử lý.
+//   7. F17 (qua HTTP): admin tạo tài khoản nhân viên → nhận mật khẩu tạm 1 lần; đăng nhập bằng mật khẩu tạm →
+//      /api/auth/me có phai_doi_mat_khau, API quản trị bị chặn 403 cho tới khi đổi mật khẩu; dieu_hanh không tạo được;
+//      trùng email → 409; vai trò khach → 400. Khóa bắt buộc lý do, lưu người khóa; mở khóa vẫn giữ lý do.
+//      Tài khoản thử có email nv-thu-nghiem-...@trekaholic.local, bị xóa khi chạy xong.
 // scripts/ là công cụ chạy tay nên được viết SQL trực tiếp.
 const crypto = require('crypto');
 const env = require('../src/config/env');
@@ -129,7 +133,13 @@ async function httpTests(admin, dieuHanh, k2, csvDepId) {
     r = await asK2('GET', '/api/auth/me');
     check(r.status === 200, 'khach2 đang đăng nhập (/api/auth/me → 200)');
     r = await asAdmin('PATCH', `/api/admin/users/${k2.id}/status`, { trang_thai: 'khoa' });
-    check(r.status === 200, `admin khóa khach2 → ${r.status}`);
+    check(r.status === 400, `admin khóa khach2 KHÔNG có lý do → ${r.status} "${r.data.message}"`);
+    r = await asAdmin('PATCH', `/api/admin/users/${k2.id}/status`, { trang_thai: 'khoa', ly_do: 'Thử khóa: đặt đơn ảo nhiều lần' });
+    check(r.status === 200, `admin khóa khach2 kèm lý do → ${r.status}`);
+    const findK2 = async () => (await asAdmin('GET', '/api/admin/users?q=khach2%40trekaholic.local')).data.data.items[0];
+    let row = await findK2();
+    check(row && row.trang_thai === 'khoa' && row.ly_do_khoa === 'Thử khóa: đặt đơn ảo nhiều lần'
+      && row.nguoi_khoa === admin.ho_ten && !!row.khoa_luc, `Danh sách hiện lý do + người khóa (${row && row.nguoi_khoa}) + thời điểm`);
     r = await asK2('GET', '/api/auth/me');
     check(r.status === 401 && /bị khóa/.test(r.data.message), `Phiên đang mở của khach2 bị đăng xuất ngay → ${r.status} "${r.data.message}"`);
     r = await asK2('GET', '/api/auth/me');
@@ -138,6 +148,8 @@ async function httpTests(admin, dieuHanh, k2, csvDepId) {
     check(r.status === 403, `khach2 đăng nhập lại khi bị khóa → ${r.status} "${r.data.message}"`);
     r = await asAdmin('PATCH', `/api/admin/users/${k2.id}/status`, { trang_thai: 'hoat_dong' });
     check(r.status === 200, `admin mở khóa khach2 → ${r.status}`);
+    row = await findK2();
+    check(row.trang_thai === 'hoat_dong' && row.ly_do_khoa === 'Thử khóa: đặt đơn ảo nhiều lần', 'Mở khóa vẫn giữ lý do lần khóa gần nhất');
     r = await login(asK2, 'khach2@trekaholic.local');
     check(r.status === 200, `khach2 đăng nhập lại sau khi mở khóa → ${r.status}`);
 
@@ -156,6 +168,55 @@ async function httpTests(admin, dieuHanh, k2, csvDepId) {
 
     r = await asAdmin('GET', '/api/admin/reports/summary');
     check(r.status === 200 && r.data.data.doanh_thu_theo_thang.length === 12, `admin xem thống kê → ${r.status}`);
+
+    /* ---------- 7. F17: tạo tài khoản nhân viên + mật khẩu tạm ---------- */
+    const tag = crypto.randomBytes(3).toString('hex');
+    const staff = {
+      ho_ten: 'Nhân Viên Thử Nghiệm',
+      email: `nv-thu-nghiem-${tag}@trekaholic.local`,
+      so_dien_thoai: '09' + String(crypto.randomInt(10 ** 8)).padStart(8, '0'),
+      vai_tro: 'dieu_hanh',
+    };
+    r = await asDh('POST', '/api/admin/users', staff);
+    check(r.status === 403, `dieu_hanh tạo tài khoản nhân viên → ${r.status}`);
+    r = await asAdmin('POST', '/api/admin/users', { ...staff, vai_tro: 'khach' });
+    check(r.status === 400 && r.data.errors && r.data.errors.vai_tro, `Tạo tài khoản vai trò khach → ${r.status}`);
+    r = await asAdmin('POST', '/api/admin/users', { ...staff, email: 'khach1@trekaholic.local' });
+    check(r.status === 409 && r.data.errors && r.data.errors.email, `Tạo tài khoản trùng email → ${r.status} "${r.data.message}"`);
+    r = await asAdmin('POST', '/api/admin/users', staff);
+    const tempPw = r.data.data && r.data.data.mat_khau_tam;
+    check(r.status === 201 && typeof tempPw === 'string' && tempPw.length === 12, `admin tạo tài khoản Điều hành → ${r.status}, nhận mật khẩu tạm 12 ký tự`);
+    const [[dbStaff]] = await pool.execute('SELECT mat_khau, phai_doi_mat_khau, vai_tro FROM nguoi_dung WHERE email = ?', [staff.email]);
+    check(dbStaff && dbStaff.mat_khau.startsWith('$2') && dbStaff.mat_khau !== tempPw && dbStaff.phai_doi_mat_khau === 1,
+      'CSDL lưu mật khẩu tạm dạng bcrypt, phai_doi_mat_khau = 1');
+    r = await asAdmin('GET', '/api/admin/users?q=' + encodeURIComponent(staff.email));
+    check(r.data.data.items[0].phai_doi_mat_khau === true && !('mat_khau' in r.data.data.items[0]) && !('mat_khau_tam' in r.data.data.items[0]),
+      'Danh sách có cờ "chưa đổi mật khẩu tạm", không có mật khẩu');
+
+    const asStaff = httpClient(base);
+    r = await asStaff('POST', '/api/auth/login', { tai_khoan: staff.email, mat_khau: tempPw });
+    check(r.status === 200 && r.data.data.phai_doi_mat_khau === true, `Nhân viên đăng nhập bằng mật khẩu tạm → ${r.status}, phai_doi_mat_khau = true`);
+    r = await asStaff('GET', '/api/auth/me');
+    check(r.status === 200 && r.data.data.phai_doi_mat_khau === true, '/api/auth/me báo phải đổi mật khẩu');
+    r = await asStaff('GET', '/api/admin/orders');
+    check(r.status === 403 && /đổi mật khẩu tạm/.test(r.data.message), `Chưa đổi mật khẩu → API quản trị bị chặn ${r.status} "${r.data.message}"`);
+    r = await asStaff('GET', '/api/account/profile');
+    check(r.status === 403, `Chưa đổi mật khẩu → API tài khoản bị chặn ${r.status}`);
+    r = await asStaff('GET', '/api/tours');
+    check(r.status === 200, `API công khai vẫn dùng được → ${r.status}`);
+    r = await asStaff('PUT', '/api/account/password', { mat_khau_cu: 'sai-mat-khau-1', mat_khau_moi: 'MatKhauMoi123' });
+    check(r.status === 400, `Đổi mật khẩu với mật khẩu tạm sai → ${r.status}`);
+    r = await asStaff('PUT', '/api/account/password', { mat_khau_cu: tempPw, mat_khau_moi: 'MatKhauMoi123' });
+    check(r.status === 200, `Đổi mật khẩu tạm → ${r.status}`);
+    r = await asStaff('GET', '/api/auth/me');
+    check(r.status === 200 && r.data.data.phai_doi_mat_khau === false, 'Sau khi đổi: phai_doi_mat_khau = false');
+    r = await asStaff('GET', '/api/admin/orders');
+    check(r.status === 200, `Sau khi đổi: vào được API quản trị → ${r.status}`);
+    r = await asStaff('GET', '/api/admin/users');
+    check(r.status === 403, `Nhân viên Điều hành mới vẫn không xem được người dùng → ${r.status}`);
+    const asStaff2 = httpClient(base);
+    r = await asStaff2('POST', '/api/auth/login', { tai_khoan: staff.email, mat_khau: tempPw });
+    check(r.status === 401, `Mật khẩu tạm cũ không dùng được nữa → ${r.status}`);
   } finally {
     server.close();
   }
@@ -171,6 +232,7 @@ async function main() {
   const createdOrders = [];
   const [[tour]] = await pool.query("SELECT id, ten_tour FROM tour WHERE trang_thai = 'hien' ORDER BY id LIMIT 1");
   const [[consult]] = await pool.query('SELECT id, trang_thai, ghi_chu_noi_bo, nguoi_xu_ly_id FROM tu_van ORDER BY id LIMIT 1');
+  const [[k2Lock]] = await pool.execute('SELECT ly_do_khoa, khoa_luc, nguoi_khoa_id FROM nguoi_dung WHERE id = ?', [k2.id]);
 
   try {
     /* ---------- Chuẩn bị: 1 đợt thử ở xa (không trùng ngày đợt mẫu) ---------- */
@@ -296,7 +358,11 @@ async function main() {
         [consult.trang_thai, consult.ghi_chu_noi_bo, consult.nguoi_xu_ly_id, consult.id]);
     }
     await pool.execute("UPDATE nguoi_dung SET trang_thai = 'hoat_dong', so_lan_sai = 0, khoa_den = NULL WHERE id = ?", [k2.id]);
+    await pool.execute('UPDATE nguoi_dung SET ly_do_khoa = ?, khoa_luc = ?, nguoi_khoa_id = ? WHERE id = ?',
+      [k2Lock.ly_do_khoa, k2Lock.khoa_luc, k2Lock.nguoi_khoa_id, k2.id]);
     await pool.execute("UPDATE nguoi_dung SET vai_tro = 'dieu_hanh' WHERE id = ?", [dieuHanh.id]);
+    // Tài khoản nhân viên thử (kể cả lần chạy trước bị cắt ngang)
+    await pool.execute("DELETE FROM nguoi_dung WHERE email LIKE 'nv-thu-nghiem-%@trekaholic.local'");
     console.log('\nĐã dọn dữ liệu thử.');
   }
 }

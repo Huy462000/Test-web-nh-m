@@ -37,6 +37,8 @@ async function updateProfile(req, res) {
 async function changePassword(req, res) {
   try {
     await accountService.changePassword(currentUserId(req), req.body);
+    // Hết mật khẩu tạm (F17): bỏ cờ trong phiên ngay để trang chuyển tiếp được luôn
+    req.session.user.phai_doi_mat_khau = false;
     return sendOk(res, { message: 'Đã đổi mật khẩu.' });
   } catch (err) {
     return handleError(res, err);

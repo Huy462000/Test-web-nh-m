@@ -20,7 +20,8 @@
 <nav id="ad-side" tabindex="-1" aria-label="Menu quản trị"></nav>
 <main class="ad-main" id="ad-main" hidden>
 <div id="ad-alert" aria-live="polite"></div>
-<div class="ad-head"><h1>Người dùng</h1></div>
+<div class="ad-head"><h1>Người dùng</h1>
+  <button class="btn btn-primary" type="button" id="btn-new-staff">+ Tạo tài khoản nhân viên</button></div>
 <form class="ad-card mb-3" id="filter-form">
   <div class="row g-2 align-items-end">
     <div class="col-12 col-md-5"><label class="form-label small mb-1" for="f-q">Họ tên, email hoặc SĐT</label>
@@ -40,8 +41,55 @@
     </table>
   </div>
 </div>
-<p class="ad-muted mt-2">Khóa tài khoản: người đó bị đăng xuất ngay ở lần thao tác tiếp theo và không đăng nhập lại được. Đổi vai trò có hiệu lực ngay. Không tự khóa hoặc tự đổi vai trò của chính mình.</p>
+<p class="ad-muted mt-2">Khóa tài khoản (bắt buộc nhập lý do): người đó bị đăng xuất ngay ở lần thao tác tiếp theo và không đăng nhập lại được; lý do lần khóa gần nhất được giữ lại cả khi mở khóa. Đổi vai trò có hiệu lực ngay. Không tự khóa hoặc tự đổi vai trò của chính mình. Tài khoản nhân viên mới dùng mật khẩu tạm và phải đổi mật khẩu ở lần đăng nhập đầu.</p>
 <div class="ad-pager" id="user-pager"></div>
+
+<!-- Hộp thoại tạo tài khoản nhân viên (F17) -->
+<div class="modal fade" id="staff-modal" tabindex="-1" aria-labelledby="staff-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" id="staff-form" novalidate>
+      <div class="modal-header"><h2 class="modal-title fs-5" id="staff-modal-title">Tạo tài khoản nhân viên</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body">
+        <div id="staff-form-alert"></div>
+        <div class="mb-3"><label class="form-label" for="s-ho_ten">Họ tên *</label>
+          <input class="form-control" id="s-ho_ten" maxlength="100" autocomplete="off" required></div>
+        <div class="mb-3"><label class="form-label" for="s-email">Email *</label>
+          <input class="form-control" id="s-email" type="email" maxlength="150" autocomplete="off" required></div>
+        <div class="mb-3"><label class="form-label" for="s-so_dien_thoai">Số điện thoại *</label>
+          <input class="form-control" id="s-so_dien_thoai" type="tel" inputmode="numeric" maxlength="15" autocomplete="off" required></div>
+        <div class="mb-2"><label class="form-label" for="s-vai_tro">Vai trò *</label>
+          <select class="form-select" id="s-vai_tro"><option value="dieu_hanh">Điều hành &amp; tư vấn</option><option value="quan_tri">Quản trị hệ thống</option></select></div>
+        <p class="ad-muted mb-0">Hệ thống tự sinh mật khẩu tạm và chỉ hiện <strong>một lần</strong> sau khi tạo. Nhân viên phải đổi mật khẩu ở lần đăng nhập đầu.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-primary" id="staff-save">Tạo tài khoản</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Hộp thoại hiện mật khẩu tạm – chỉ hiện 1 lần, đóng lại là không xem được nữa -->
+<div class="modal fade" id="temp-modal" tabindex="-1" aria-labelledby="temp-modal-title" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title fs-5" id="temp-modal-title">Đã tạo tài khoản</h2></div>
+      <div class="modal-body">
+        <dl class="ad-info mb-3" id="temp-info"></dl>
+        <label class="form-label" for="temp-password">Mật khẩu tạm</label>
+        <div class="input-group mb-2">
+          <input class="form-control ad-temp-pw" id="temp-password" readonly>
+          <button class="btn btn-outline-primary" type="button" id="temp-copy">Sao chép</button>
+        </div>
+        <div class="alert alert-warning small mb-0" role="note">Mật khẩu này <strong>chỉ hiện một lần</strong>. Hãy gửi trực tiếp cho nhân viên qua kênh an toàn. Nếu làm mất, nhân viên dùng "Quên mật khẩu" ở trang đăng nhập.</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Tôi đã lưu mật khẩu</button>
+      </div>
+    </div>
+  </div>
+</div>
 </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>

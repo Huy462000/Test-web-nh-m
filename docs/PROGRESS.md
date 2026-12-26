@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-26 (trang quản trị lần 2/2: đơn hàng, hủy cả đợt, tư vấn, người dùng, thống kê)
+Cập nhật lần cuối: 2026-12-26 (F17: tạo tài khoản nhân viên với mật khẩu tạm, bắt buộc đổi ở lần đăng nhập đầu; khóa tài khoản có lý do)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -23,7 +23,7 @@ Cập nhật lần cuối: 2026-12-26 (trang quản trị lần 2/2: đơn hàng
 | 6. Giỏ hàng, đặt tour, giữ chỗ | F09, F10, F39, F40 (+ F11 bắt buộc tick) | Xong (nút Thanh toán chờ Bước 7) |
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Đang làm (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán xong; còn F14 hủy/dời đơn đã thanh toán – sau Bước 7) |
-| 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Xong (còn lỗi) (lần 1/2 xong 2026-12-26: khung quản trị, F20, F22, F26; lần 2/2 xong 2026-12-26: F23 đơn hàng, hủy cả đợt, F27 CSV người đi, F31 tư vấn, F17 đổi vai trò. Còn F32 duyệt hủy/dời – chờ F14; F17 chưa có form tạo tài khoản nội bộ) |
+| 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Xong (còn lỗi) (lần 1/2 xong 2026-12-26: khung quản trị, F20, F22, F26; lần 2/2 xong 2026-12-26: F23 đơn hàng, hủy cả đợt, F27 CSV người đi, F31 tư vấn, F17 đổi vai trò. Còn F32 duyệt hủy/dời – chờ F14. F17 tạo tài khoản nhân viên + mật khẩu tạm xong 2026-12-26) |
 | 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
@@ -55,8 +55,11 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L22 | Máy của từng thành viên cần đổi bảng `tu_van` (thêm trạng thái `dang_xu_ly`, cột `ghi_chu_noi_bo`): chạy lại `npm run db:reset` hoặc câu `ALTER TABLE` ở `docs/DATABASE.md` mục 2.13; thiếu thì trang Tư vấn báo lỗi 500 | CSDL, F31 | Mở (mỗi người tự làm) |
 | L23 | Bước 7 (VNPay) cần lưu ý: đơn `cho_thanh_toan` bị "Hủy cả đợt" chuyển `da_huy`, nhưng khách có thể đang ở trang VNPay và trả tiền sau đó. BR-02 chưa có bước `da_huy → can_hoan_tien` → IPN phải xử lý trường hợp này (đề xuất thêm bước vào BR-02 khi làm Bước 7) | F12, hủy cả đợt | Mở |
 | L24 | F32 (duyệt yêu cầu hủy/dời) chưa làm vì khách chưa gửi được yêu cầu (F14); chi tiết đơn `yeu_cau_huy_doi` chỉ hiện ghi chú | F14, F32 | Mở |
-| L25 | F17: chưa có form tạo tài khoản nội bộ; nhân viên tự đăng ký rồi Quản trị đổi vai trò ở `/quan-tri/nguoi-dung`. Khóa tài khoản không lưu lý do | F17, F24 | Mở (đề xuất sau) |
+| L25 | F17: chưa có form tạo tài khoản nội bộ; nhân viên tự đăng ký rồi Quản trị đổi vai trò ở `/quan-tri/nguoi-dung`. Khóa tài khoản không lưu lý do | F17, F24 | Đã xử lý (2026-12-26: nút "Tạo tài khoản nhân viên" + mật khẩu tạm, khóa bắt buộc lý do) |
 | L26 | Doanh thu theo tháng tính theo **ngày đặt** đơn (chưa có ngày thanh toán thật vì chưa làm VNPay); sau Bước 7 có thể đổi sang ngày thanh toán (`thanh_toan.ngay_tao`) | F25 | Mở |
+| L27 | Máy của từng thành viên cần thêm 4 cột vào `nguoi_dung` (`phai_doi_mat_khau`, `ly_do_khoa`, `khoa_luc`, `nguoi_khoa_id`): chạy lại `npm run db:reset` hoặc câu `ALTER TABLE` ở `docs/DATABASE.md` mục 2.1; thiếu thì đăng nhập báo lỗi 500 | CSDL, F17, F24 | Mở (mỗi người tự làm) |
+| L28 | Mật khẩu tạm không có hạn dùng (dùng được tới khi đổi); quản trị làm mất mật khẩu tạm thì nhân viên dùng "Quên mật khẩu" (cần email thật) – chưa có nút "cấp lại mật khẩu tạm" | F17 | Mở (đề xuất sau) |
+| L29 | Chỉ lưu lần khóa gần nhất (lý do, lúc nào, ai khóa); khóa lần 2 ghi đè lần 1, không có lịch sử khóa/mở khóa | F24 | Mở (đề xuất sau nếu cần) |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
@@ -67,6 +70,7 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - ~~F08 + xem đơn (Bước 8)~~: đã xong 2026-12-26 (đóng L08). Còn F14 – yêu cầu hủy/dời đơn đã thanh toán (BR-10), làm sau Bước 7 tại `/don-hang-chi-tiet`.
 - ~~Bước 9 lần 1/2 (tour, đợt khởi hành, khung quản trị)~~: đã xong 2026-12-26. ~~Lần 2: đơn hàng (F23, F27), tư vấn (F31), người dùng (F17, F24), thống kê (F25), hủy cả đợt~~: đã xong 2026-12-26 (đóng L17). Còn F32 – làm cùng F14.
 - ~~Trang tư vấn + trang tĩnh (F07, F04)~~: đã xong 2026-12-26. Bước 9 làm F31 (danh sách `tu_van`, mới nhất trước, đánh dấu `da_xu_ly`) và thay `public/quan-tri/index.html` tạm.
+- ~~F17 tạo tài khoản nhân viên (L25)~~: đã xong 2026-12-26. Mỗi thành viên chạy ALTER `nguoi_dung` (L27).
 - Bước 7 – VNPay + email: xem L23 (đơn bị hủy cùng đợt nhưng khách vẫn trả tiền); bật nút ở `/xac-nhan-don`; IPN đổi trạng thái bằng `booking.service.changeOrderStatus` (đã có đủ bảng bước chuyển BR-02); trang kết quả dùng lại `GET /api/account/orders/:maDon`.
 - (cũ) Bước 6 – giỏ hàng/đặt tour: nối nút "Đặt tour" ở trang chi tiết vào giỏ (đóng L07); làm `changeOrderStatus` + `expireOrders` (đóng L06); dùng lại `departure.model.findUpcomingWithSeats` / `SEATS_LEFT_SQL` khi tính chỗ trống trong transaction.
 - ~~Bước 5 – F06 đăng nhập~~: đã xong 2026-12-24 (đóng L03). Còn F08 hồ sơ cá nhân (`/tai-khoan`, `GET/PUT /api/account/profile`).
@@ -95,6 +99,40 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 **Việc tiếp theo**
 - ...
 -->
+
+### 2026-12-26 – F17: tạo tài khoản nhân viên với mật khẩu tạm; F24: khóa tài khoản có lý do (đóng L25)
+
+**Tính năng đã xong**
+- Quản trị tạo tài khoản nhân viên ở `/quan-tri/nguoi-dung` (nút "+ Tạo tài khoản nhân viên"): họ tên, email, SĐT, vai trò `dieu_hanh` hoặc `quan_tri`. API `POST /api/admin/users` (chỉ `quan_tri`; dieu_hanh → 403). Dữ liệu sai → 400 kèm lỗi từng ô; email/SĐT trùng → 409; vai trò `khach` → 400.
+- Hệ thống sinh **mật khẩu tạm** 12 ký tự bằng `crypto.randomInt` (có chữ + số, bỏ ký tự dễ nhầm 0/O/o/1/l/I), lưu dạng bcrypt, trả về **1 lần** trong câu trả lời (`Cache-Control: no-store`); không ghi log, không gửi email. Trang hiện hộp thoại mật khẩu tạm + nút "Sao chép" + cảnh báo "chỉ hiện một lần"; đóng hộp thoại là xóa khỏi trang.
+- Cột `nguoi_dung.phai_doi_mat_khau = 1` cho tài khoản mới. Phiên (`req.session.user`, `/api/auth/me`, kết quả đăng nhập) có thêm `phai_doi_mat_khau`.
+  - Middleware mới `requirePasswordChange` (sau `refreshSessionUser`): còn mật khẩu tạm thì `/api/admin/...`, `/api/account/...`, `/api/bookings/...`, `/api/payment/:maDon` → 403 "Bạn cần đổi mật khẩu tạm trước khi tiếp tục"; vẫn cho `PUT /api/account/password`, `/api/auth/me`, đăng xuất và API công khai.
+  - Trang mới `/doi-mat-khau?next=` (dùng `auth.css`, không `.reveal`): nhập mật khẩu tạm + mật khẩu mới. Đăng nhập xong, trang khách (`layout.js`), trang quản trị (`quan-tri/layout.js`) và trang đăng nhập đều tự chuyển sang đây khi còn cờ; đổi xong quay về `next` (mặc định `/quan-tri/` với nhân viên).
+  - `userModel.updatePassword` luôn đặt `phai_doi_mat_khau = 0` → cả đổi mật khẩu lẫn "Quên mật khẩu" đều xóa cờ.
+- Khóa tài khoản bắt buộc lý do 5–255 ký tự (hộp thoại `Admin.prompt`; API thiếu lý do → 400). Lưu `ly_do_khoa`, `khoa_luc`, `nguoi_khoa_id` của lần khóa gần nhất; mở khóa giữ nguyên để xem lại. Bảng người dùng hiện "Khóa <giờ ngày> bởi <tên>: <lý do>" (đỏ) hoặc "Lần khóa gần nhất (…)" (xám) dưới nhãn trạng thái, và nhãn "Chưa đổi mật khẩu tạm" dưới họ tên.
+
+**File đã tạo/sửa**
+- Tạo: `src/middlewares/requirePasswordChange.js`, `public/doi-mat-khau.html`, `public/js/doi-mat-khau.js`.
+- Sửa: `database/schema.sql`, `src/models/user.model.js` (`createStaff`, `lockAccount`, `unlockAccount` thay `setStatus`; danh sách có lý do khóa + tên người khóa), `src/services/admin/user.service.js` (`createStaffUser`, `generateTempPassword`, `validateStaff`, `parseLockReason`), `src/controllers/admin/user.controller.js`, `src/routes/admin/users.routes.js`, `src/services/auth.service.js` (`toSessionUser` có `phai_doi_mat_khau`), `src/middlewares/refreshSessionUser.js`, `src/controllers/account.controller.js`, `src/routes/index.routes.js`, `public/js/api.js` (`redirectIfMustChangePassword`), `public/js/layout.js`, `public/js/auth-common.js`, `public/js/dang-nhap.js`, `public/js/quan-tri/layout.js`, `public/quan-tri/nguoi-dung.html`, `public/js/quan-tri/nguoi-dung.js`, `public/css/admin.css`, `public/css/auth.css`, `tests/admin-user.service.test.js`, `scripts/test-admin-db.js`.
+- Tài liệu: `docs/DATABASE.md` (mục 2.1 + câu ALTER), `docs/BUSINESS_RULES.md` (BR-09 thêm 1 dòng), `docs/ARCHITECTURE.md` (middleware, trang, route mới), file này.
+
+**Quyết định quan trọng**
+- Mật khẩu tạm do hệ thống tự sinh và chỉ hiện 1 lần (nhóm chọn 2026-12-26) – quản trị không tự đặt, tránh mật khẩu yếu/dùng lại.
+- Chỉ giữ lần khóa gần nhất (nhóm chọn) – thêm cột vào `nguoi_dung`, không thêm bảng lịch sử.
+- Làm mất mật khẩu tạm → nhân viên dùng "Quên mật khẩu" (nhóm chọn), không làm nút cấp lại.
+- Chặn ở server bằng middleware (không chỉ chuyển trang ở trình duyệt): người biết mật khẩu tạm nhưng chưa đổi không gọi được API quản trị.
+- Form tạo tài khoản chỉ có vai trò nhân viên; khách vẫn tự đăng ký ở `/dang-ky`. Đổi vai trò ở bảng vẫn giữ như cũ.
+
+**Kiểm thử**
+- `npm test`: 67/67 (thêm 4 test: mật khẩu tạm đủ mạnh + không trùng trong 200 lần, kiểm tra form tạo nhân viên, lý do khóa, `requirePasswordChange` cho/chặn đúng đường dẫn).
+- `node scripts/test-admin-db.js`: 69/69 qua HTTP + CSDL thật (tạo nhân viên → đăng nhập mật khẩu tạm → API quản trị 403 → đổi mật khẩu → 200; mật khẩu tạm cũ hết dùng được; dieu_hanh tạo → 403; trùng email → 409; khóa không lý do → 400; mở khóa giữ lý do). Script tự xóa tài khoản thử `nv-thu-nghiem-...`.
+- Chụp Chrome headless `/quan-tri/nguoi-dung` và `/doi-mat-khau` ở 375/768/1280: không cuộn ngang; hộp thoại tạo tài khoản, mật khẩu tạm, lý do khóa hiển thị đủ ở 375px.
+
+**Lỗi còn tồn**
+- L27 (mỗi máy chạy ALTER `nguoi_dung`), L28 (mật khẩu tạm không có hạn, chưa có nút cấp lại), L29 (chỉ lưu lần khóa gần nhất).
+
+**Việc tiếp theo**
+- Bước 7 – VNPay + email (xem L23).
 
 ### 2026-12-26 – Trang quản trị lần 2/2: đơn hàng, hủy cả đợt, tư vấn, người dùng, thống kê (F23, F27, F31, F17, F24, F25)
 

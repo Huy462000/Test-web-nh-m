@@ -1,7 +1,9 @@
 /* =========================================================
    quan-tri/nguoi-dung.js – người dùng (/quan-tri/nguoi-dung) – F17, F24 – CHỈ Quản trị
    - GET /api/admin/users?q=&vai_tro=&trang_thai=&page=
-   - PATCH /api/admin/users/:id/status { trang_thai } ; PATCH /api/admin/users/:id/role { vai_tro }
+   - POST /api/admin/users { ho_ten, email, so_dien_thoai, vai_tro } → mat_khau_tam (chỉ hiện 1 lần)
+   - PATCH /api/admin/users/:id/status { trang_thai, ly_do (bắt buộc khi khóa) }
+   - PATCH /api/admin/users/:id/role { vai_tro }
    - Dòng của chính mình (la_toi) bị tắt nút; server cũng tự chặn (403).
    ========================================================= */
 (function () {
@@ -29,13 +31,21 @@
 
   async function toggleLock(u, btn) {
     const lock = u.trang_thai === 'hoat_dong';
-    const ask = lock
-      ? `Khóa tài khoản ${u.ho_ten} (${u.email})? Người này bị đăng xuất ngay và không đăng nhập lại được cho tới khi mở khóa. Đơn đã đặt giữ nguyên.`
-      : `Mở khóa tài khoản ${u.ho_ten}? Người này đăng nhập lại được.`;
-    if (!(await Admin.confirm(ask, lock ? 'Khóa tài khoản' : 'Mở khóa', lock))) return;
+    const body = { trang_thai: lock ? 'khoa' : 'hoat_dong' };
+    if (lock) {
+      // Khóa: bắt buộc nhập lý do (5–255 ký tự), lý do được lưu và hiện trong bảng
+      const lyDo = await Admin.prompt(
+        `Khóa tài khoản ${u.ho_ten} (${u.email})? Người này bị đăng xuất ngay và không đăng nhập lại được cho tới khi mở khóa. Đơn đã đặt giữ nguyên.`,
+        { title: 'Khóa tài khoản', label: 'Lý do khóa', okText: 'Khóa tài khoản', danger: true, min: 5, max: 255 }
+      );
+      if (lyDo === null) return;
+      body.ly_do = lyDo;
+    } else if (!(await Admin.confirm(`Mở khóa tài khoản ${u.ho_ten}? Người này đăng nhập lại được.`, 'Mở khóa'))) {
+      return;
+    }
     btn.disabled = true;
     try {
-      await api(`/api/admin/users/${u.id}/status`, { method: 'PATCH', body: { trang_thai: lock ? 'khoa' : 'hoat_dong' } });
+      await api(`/api/admin/users/${u.id}/status`, { method: 'PATCH', body });
       Admin.notify(lock ? `Đã khóa tài khoản ${u.ho_ten}.` : `Đã mở khóa tài khoản ${u.ho_ten}.`);
       load();
     } catch (err) {
@@ -44,9 +54,29 @@
     }
   }
 
+  // Ô trạng thái: nhãn + lý do khóa (đang khóa) hoặc lần khóa gần nhất (đã mở khóa)
+  function statusCell(u) {
+    const td = el('td', 'ad-st-cell');
+    td.appendChild(Admin.badge(u.trang_thai, Admin.LABELS.trang_thai_tk[u.trang_thai] || u.trang_thai));
+    if (u.ly_do_khoa) {
+      const who = u.nguoi_khoa || 'không rõ';
+      const when = u.khoa_luc ? formatDateTime(u.khoa_luc) : '';
+      const text = u.trang_thai === 'khoa'
+        ? `Khóa ${when} bởi ${who}: ${u.ly_do_khoa}`
+        : `Lần khóa gần nhất (${when}, ${who}): ${u.ly_do_khoa}`;
+      td.appendChild(el('div', 'ad-lock-reason' + (u.trang_thai === 'khoa' ? ' is-locked' : ''), text));
+    }
+    return td;
+  }
+
   function renderRow(u) {
     const tr = el('tr');
     const nameTd = Admin.cell(u.ho_ten, u.la_toi ? '(bạn)' : '', 'fw-semibold');
+    if (u.phai_doi_mat_khau) {
+      const wrapBadge = el('div', 'mt-1');
+      wrapBadge.appendChild(Admin.badge('mk_tam', 'Chưa đổi mật khẩu tạm'));
+      nameTd.appendChild(wrapBadge);
+    }
 
     const roleTd = el('td');
     const select = el('select', 'form-select form-select-sm');
@@ -61,8 +91,7 @@
     select.addEventListener('change', () => changeRole(u, select));
     roleTd.appendChild(select);
 
-    const stTd = el('td');
-    stTd.appendChild(Admin.badge(u.trang_thai, Admin.LABELS.trang_thai_tk[u.trang_thai] || u.trang_thai));
+    const stTd = statusCell(u);
 
     const actTd = el('td', 'text-end');
     const lock = u.trang_thai === 'hoat_dong';
@@ -98,6 +127,80 @@
       Admin.notify(err.message, 'danger');
     }
   }
+
+  /* ---------- Tạo tài khoản nhân viên (F17) ---------- */
+  const staffForm = $('staff-form');
+  const staffModal = $('staff-modal');
+  const tempModal = $('temp-modal');
+  const STAFF_FIELDS = ['ho_ten', 'email', 'so_dien_thoai', 'vai_tro'];
+
+  $('btn-new-staff').addEventListener('click', () => {
+    staffForm.reset();
+    $('staff-form-alert').textContent = '';
+    Admin.showFieldErrors(staffForm, null);
+    bootstrap.Modal.getOrCreateInstance(staffModal).show();
+  });
+  staffModal.addEventListener('shown.bs.modal', () => $('s-ho_ten').focus());
+
+  // Kiểm tra sơ bộ cho tiện người dùng; server kiểm tra lại toàn bộ
+  function checkStaff(data) {
+    const errors = {};
+    if (data.ho_ten.length < 2) errors.ho_ten = 'Họ tên cần từ 2 đến 100 ký tự';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email = 'Email không hợp lệ';
+    if (!/^0\d{9}$/.test(data.so_dien_thoai.replace(/[\s.]/g, ''))) errors.so_dien_thoai = 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0';
+    return errors;
+  }
+
+  staffForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = {};
+    STAFF_FIELDS.forEach((f) => { data[f] = $('s-' + f).value.trim(); });
+    const errors = checkStaff(data);
+    Admin.showFieldErrors(staffForm, errors, 's-');
+    $('staff-form-alert').textContent = '';
+    if (Object.keys(errors).length) return;
+
+    const btn = $('staff-save');
+    btn.disabled = true;
+    try {
+      const user = await api('/api/admin/users', { method: 'POST', body: data });
+      bootstrap.Modal.getOrCreateInstance(staffModal).hide();
+      showTempPassword(user);
+      load();
+    } catch (err) {
+      Admin.showFieldErrors(staffForm, err.errors, 's-');
+      showAlert($('staff-form-alert'), err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Hiện mật khẩu tạm đúng 1 lần; đóng hộp thoại thì xóa khỏi trang
+  function showTempPassword(user) {
+    const info = $('temp-info');
+    info.textContent = '';
+    [['Họ tên', user.ho_ten], ['Email', user.email], ['Vai trò', ROLE(user.vai_tro)]].forEach(([k, v]) => {
+      info.append(el('dt', '', k), el('dd', '', v));
+    });
+    $('temp-password').value = user.mat_khau_tam;
+    $('temp-copy').textContent = 'Sao chép';
+    bootstrap.Modal.getOrCreateInstance(tempModal).show();
+  }
+  tempModal.addEventListener('shown.bs.modal', () => $('temp-password').select());
+  tempModal.addEventListener('hidden.bs.modal', () => { $('temp-password').value = ''; });
+
+  $('temp-copy').addEventListener('click', async () => {
+    const input = $('temp-password');
+    try {
+      await navigator.clipboard.writeText(input.value);
+    } catch {
+      // Trình duyệt chặn clipboard (không phải HTTPS…) → chọn sẵn chữ để người dùng tự Ctrl+C
+      input.select();
+      $('temp-copy').textContent = 'Nhấn Ctrl+C';
+      return;
+    }
+    $('temp-copy').textContent = 'Đã sao chép';
+  });
 
   Admin.bindFilters(form, FIELDS, load);
   Admin.ready.then(load);
