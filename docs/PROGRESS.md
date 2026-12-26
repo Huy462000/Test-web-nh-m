@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-26 (trang tư vấn + trang thông tin tĩnh)
+Cập nhật lần cuối: 2026-12-26 (trang quản trị lần 1/2: tour + đợt khởi hành)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -23,7 +23,7 @@ Cập nhật lần cuối: 2026-12-26 (trang tư vấn + trang thông tin tĩnh)
 | 6. Giỏ hàng, đặt tour, giữ chỗ | F09, F10, F39, F40 (+ F11 bắt buộc tick) | Xong (nút Thanh toán chờ Bước 7) |
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Đang làm (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán xong; còn F14 hủy/dời đơn đã thanh toán – sau Bước 7) |
-| 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Chưa làm |
+| 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Đang làm (lần 1/2 xong 2026-12-26: khung quản trị, F20 tour, F22 đợt + giá, F26 mở/đóng/hoãn; lần 2: đơn hàng, tư vấn, người dùng, thống kê, hủy đợt) |
 | 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
@@ -47,9 +47,11 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L14 | Đổi mật khẩu chưa giới hạn số lần nhập sai mật khẩu hiện tại, và không đăng xuất các phiên khác đang đăng nhập (chưa có cách tìm phiên theo người dùng trong bảng `sessions`) | F08 | Mở (đề xuất sau) |
 | L15 | Đổi số điện thoại không cần xác minh (OTP) – chỉ kiểm tra đúng định dạng và không trùng người khác | F08 | Mở (ngoài phạm vi đồ án) |
 | L16 | Giới hạn gửi tư vấn theo IP lưu trong bộ nhớ server: khởi động lại server thì mất đếm; chạy sau proxy/ngrok mà chưa bật `app.set('trust proxy', …)` thì mọi khách chung 1 IP (có thể bị chặn nhầm) | F07 | Mở |
-| L17 | Chưa có trang quản trị xem yêu cầu tư vấn (F31) – yêu cầu đã lưu vào `tu_van` nhưng nhân viên chỉ xem được trong CSDL. `/quan-tri/` đang là trang tạm | F07, F31 | Mở (Bước 9) |
+| L17 | Chưa có trang quản trị xem yêu cầu tư vấn (F31) – yêu cầu đã lưu vào `tu_van` nhưng nhân viên chỉ xem được trong CSDL. `/quan-tri/` đang là trang tạm – đã thay trang tạm bằng khung quản trị thật (2026-12-26), mục Tư vấn còn "Đang xây dựng" | F07, F31 | Mở (Bước 9 lần 2) |
 | L18 | Máy của từng thành viên cần thêm cột `tu_van.ngay_du_kien`: chạy lại `npm run db:reset` (hoặc `ALTER TABLE tu_van ADD COLUMN ngay_du_kien DATE NULL AFTER so_nguoi_du_kien`); thiếu cột thì gửi tư vấn báo lỗi 500 | CSDL, F07 | Mở (mỗi người tự làm) |
 | L19 | Số liệu ở trang Giới thiệu (30 tour, 3 miền…) và bài viết tin tức là nội dung tĩnh viết tay; đổi dữ liệu tour thì phải sửa tay. Bài viết sẽ lấy từ CSDL khi làm F34 | F04 | Mở |
+| L20 | Chưa chụp ảnh màn hình trang quản trị ở 375/768/1280px (Claude không có trình duyệt) – thành viên tự chụp và kiểm tra | Bước 9 | Mở |
+| L21 | Chưa kiểm tra qua HTTP các trường hợp cần đăng nhập ở `/api/admin` (khach1 → 403, dieu_hanh tạo tour → 403, tải ảnh) do mật khẩu demo khác README (L13); đã kiểm tra bằng script gọi service | Bước 9 | Mở |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
@@ -58,6 +60,7 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - ~~Bước 4~~: đã xong 2026-12-24 (API tour, `tours.html`, `tour-chi-tiet.html`, tour nổi bật trang chủ).
 - ~~Bước 6 – giỏ hàng/đặt tour~~: đã xong 2026-12-26 (đóng L06, L07).
 - ~~F08 + xem đơn (Bước 8)~~: đã xong 2026-12-26 (đóng L08). Còn F14 – yêu cầu hủy/dời đơn đã thanh toán (BR-10), làm sau Bước 7 tại `/don-hang-chi-tiet`.
+- Bước 9 lần 1/2 (tour, đợt khởi hành, khung quản trị): đã xong 2026-12-26. Lần 2: đơn hàng (F23, F27, F32), tư vấn (F31), người dùng (F17, F24), thống kê (F25), hủy cả đợt.
 - ~~Trang tư vấn + trang tĩnh (F07, F04)~~: đã xong 2026-12-26. Bước 9 làm F31 (danh sách `tu_van`, mới nhất trước, đánh dấu `da_xu_ly`) và thay `public/quan-tri/index.html` tạm.
 - Bước 7 – VNPay + email: bật nút ở `/xac-nhan-don`; IPN đổi trạng thái bằng `booking.service.changeOrderStatus` (đã có đủ bảng bước chuyển BR-02); trang kết quả dùng lại `GET /api/account/orders/:maDon`.
 - (cũ) Bước 6 – giỏ hàng/đặt tour: nối nút "Đặt tour" ở trang chi tiết vào giỏ (đóng L07); làm `changeOrderStatus` + `expireOrders` (đóng L06); dùng lại `departure.model.findUpcomingWithSeats` / `SEATS_LEFT_SQL` khi tính chỗ trống trong transaction.
@@ -87,6 +90,39 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 **Việc tiếp theo**
 - ...
 -->
+
+### 2026-12-26 – Trang quản trị lần 1/2: khung quản trị, quản lý tour và đợt khởi hành (F20, F22, F26)
+
+**Tính năng đã xong**
+- API `/api/admin/...` (mọi route qua `requireLogin` + `requireRole('quan_tri','dieu_hanh')`; chưa đăng nhập → 401, khách → 403):
+  - Tour: `GET /admin/tours?q=&trang_thai=&mien=&cap_do=&page=` (cả tour ẩn, 15 tour/trang, kèm số đợt sắp tới và số đơn), `GET /admin/tours/options`, `GET /admin/tours/:id`; chỉ `quan_tri`: `POST /admin/tours`, `PUT /admin/tours/:id` (gửi kèm `lich_trinh` từng ngày), `PATCH /admin/tours/:id/status` (`hien`/`an`), `DELETE /admin/tours/:id`, `POST /admin/tours/:id/images?loai=dai_dien|thu_vien` (multipart, ô `anh`), `DELETE /admin/tours/:id/images/:imageId`.
+  - Đợt: `GET /admin/departures?tour_id=&khoang=sap_toi|da_qua|tat_ca&trang_thai=&page=` (kèm `so_da_dat`, `so_cho_trong`), `GET /admin/departures/:id`, `POST /admin/departures` (chỉ `quan_tri`), `PUT /admin/departures/:id`, `PATCH /admin/departures/:id/status` (`mo_ban`/`dong`/`hoan`).
+- Quy tắc ở server: cấp độ tự tính theo BR-05 (bỏ qua `cap_do` trình duyệt gửi); slug tự sinh không dấu, trùng thì thêm `-2`, không đổi khi sửa tên; lịch trình phải đủ đúng số ngày của thời lượng; tour đã có đơn hoặc có yêu cầu tư vấn → không xóa (409), chỉ ẩn; tour đã có đợt → không đổi số ngày; đợt: ngày đi sau hôm nay (tối đa 2 năm), ngày về server tự tính, số chỗ 1–100, không giảm dưới số đã đặt (409, khóa dòng `FOR UPDATE`), đợt có đơn còn hiệu lực không đổi ngày (409), không trùng ngày với đợt khác của cùng tour, đợt đã hủy/đã khởi hành không sửa.
+- Ảnh: multer chỉ nhận jpg/png/webp ≤ 2 MB, 1 file, tên ngẫu nhiên 32 ký tự hex, lưu `public/uploads/tours/`; đọc byte đầu file để chắc là ảnh thật (đổi đuôi `.txt` → `.jpg` bị từ chối); xóa ảnh/xóa tour thì xóa luôn file trong `/uploads/` (ảnh mẫu `/images/` giữ nguyên).
+- Giao diện `public/quan-tri/`: thanh trên (tên, vai trò, Xem website, Đăng xuất), thanh bên (Tổng quan, Tour, Đợt khởi hành; Đơn hàng/Tư vấn/Người dùng/Thống kê hiện "Đang xây dựng"), trên điện thoại thanh bên thành menu trượt (offcanvas). Trang danh sách tour (tìm, lọc, phân trang, ẩn/hiện, xóa), form thêm/sửa tour (cấp độ gợi ý, lịch trình theo thời lượng, ảnh đại diện + thư viện), trang đợt khởi hành (lọc theo tour, thanh số chỗ đã đặt, hộp thoại thêm/sửa, nút Mở bán/Tạm đóng/Hoãn). Hỏi xác nhận trước khi ẩn/xóa tour, đóng/hoãn đợt, xóa ảnh. Chưa đăng nhập → `/dang-nhap?next=`; khách → "Bạn không có quyền truy cập".
+- Kiểm thử: `npm test` 43/43 qua (thêm `tests/admin-tour.service.test.js`, `tests/admin-departure.service.test.js`). Kiểm tra trên CSDL thật bằng script gọi service (tự dọn dữ liệu): tạo tour km 25 + gửi `cap_do: de` → lưu `kho`, hiện ở `/tours`; ẩn → biến mất; giảm số chỗ dưới số đã đặt → 409; đổi ngày đợt có đơn → 409; điều hành đổi giá → 403; đóng bán đợt → đặt tour báo 409 "Đợt khởi hành này không còn nhận đặt"; xóa tour có đơn → 409. Qua HTTP: chưa đăng nhập gọi `/api/admin/tours` và upload ảnh → 401 (không lưu file); Origin lạ → 403.
+
+**File đã tạo/sửa**
+- Tạo: `src/routes/admin/index.routes.js`, `src/routes/admin/tours.routes.js`, `src/routes/admin/departures.routes.js`, `src/controllers/admin/tour.controller.js`, `src/controllers/admin/departure.controller.js`, `src/services/admin/tour.service.js`, `src/services/admin/departure.service.js`, `src/middlewares/upload.js`, `src/utils/level.js`, `src/utils/slug.js`, `src/utils/uploads.js`, `public/quan-tri/tour.html`, `public/quan-tri/tour-sua.html`, `public/quan-tri/lich-khoi-hanh.html`, `public/css/admin.css`, `public/js/quan-tri/layout.js`, `public/js/quan-tri/tong-quan.js`, `public/js/quan-tri/tour.js`, `public/js/quan-tri/tour-sua.js`, `public/js/quan-tri/lich-khoi-hanh.js`, `tests/admin-tour.service.test.js`, `tests/admin-departure.service.test.js`
+- Sửa: `src/routes/index.routes.js` (gắn `/admin`), `src/models/tour.model.js`, `src/models/departure.model.js` (tách `BOOKED_SQL`, `SEATS_LEFT_SQL` giữ nguyên ý nghĩa), `src/models/itinerary.model.js`, `src/models/tourImage.model.js`, `scripts/seed.js` (dùng `levelOf` từ `src/utils/level.js`), `public/quan-tri/index.html` (thay trang tạm), `docs/ARCHITECTURE.md` (mục 3), `docs/PROGRESS.md`
+- Xóa: `.gitkeep` trong `src/routes/admin/`, `src/controllers/admin/`, `src/services/admin/` (thư mục đã có file)
+
+**Quyết định quan trọng**
+- Phân quyền (nhóm chốt 2026-12-26): Điều hành chỉ **xem** tour; với đợt chỉ sửa số chỗ, số khách tối thiểu và đổi trạng thái (F26). Tạo đợt, đổi ngày, giá, mọi thao tác ghi tour: chỉ Quản trị (F20, F22). Vai trò lấy từ session ở server; nút ở trình duyệt chỉ ẩn/hiện cho tiện.
+- Trạng thái đợt lần này: Mở bán ↔ Tạm đóng ↔ Hoãn. **Hủy cả đợt** (đơn `da_xac_nhan` → `can_hoan_tien` qua `changeOrderStatus`) để lần 2 cùng quản lý đơn hàng.
+- Xóa cứng tour chỉ khi chưa có đơn nào và chưa có yêu cầu tư vấn trỏ tới (khóa ngoại `tu_van.tour_id` không CASCADE).
+- Lịch trình gửi **chung** với form tour (POST/PUT `/admin/tours`), không làm API `PUT /admin/tours/:id/itinerary` riêng như kế hoạch ban đầu: lưu cùng 1 transaction nên số ngày lịch trình luôn khớp thời lượng.
+- "Không đổi ngày khi đợt đã có đơn": tính đơn còn hiệu lực (mọi trạng thái trừ `het_han`, `da_huy`).
+- Trang quản trị **không** dùng `style.css` của trang khách (class `.btn` của trang khách đè lên Bootstrap); `admin.css` dùng lại màu xanh/cam và font Be Vietnam Pro. Không có `.reveal`.
+- Không đổi CSDL → không sửa `docs/DATABASE.md`.
+
+**Lỗi còn tồn**
+- L20: Chưa chụp được ảnh màn hình trang quản trị ở 375/768/1280px (môi trường của Claude không có trình duyệt) – cần thành viên tự chụp và kiểm tra. Trang quản trị không có design gốc trong `Frontend-draft/`.
+- L21: Chưa kiểm tra qua HTTP các trường hợp cần đăng nhập (khach1 → 403, dieu_hanh → 403 khi tạo tour, tải ảnh thật) vì mật khẩu demo trên máy chạy thử khác README (L13). Đã kiểm tra cùng quy tắc bằng script gọi service.
+- Ảnh thư viện chưa sắp xếp lại thứ tự được (thêm vào cuối); slug không sửa được sau khi tạo.
+
+**Việc tiếp theo**
+- Bước 9 lần 2: Đơn hàng (F23, F27 danh sách khách theo chuyến, F32 hủy/dời), Tư vấn (F31 – đóng L17), Người dùng (F17, F24), Thống kê (F25), Hủy cả đợt.
 
 ### 2026-12-26 – Sửa lỗi: chữ loại hình trên ảnh thẻ tour bị cắt
 

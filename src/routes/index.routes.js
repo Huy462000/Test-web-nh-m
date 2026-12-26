@@ -11,6 +11,7 @@ const cartRoutes = require('./cart.routes');
 const bookingRoutes = require('./booking.routes');
 const accountRoutes = require('./account.routes');
 const consultationRoutes = require('./consultation.routes');
+const adminRoutes = require('./admin/index.routes');
 
 const router = express.Router();
 
@@ -24,6 +25,7 @@ router.use(cartRoutes);    // /api/gear, /api/cart, /api/cart/count
 router.use(bookingRoutes); // /api/bookings
 router.use(accountRoutes); // /api/account/...
 router.use(consultationRoutes); // /api/consultations
+router.use('/admin', adminRoutes); // /api/admin/... (quản trị – đăng nhập + vai trò)
 
 // Không khớp API nào → 404 dạng JSON
 router.use(apiNotFound);

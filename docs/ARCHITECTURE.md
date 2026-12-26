@@ -74,19 +74,20 @@ Ecommerce-Trekking-N2/
 │   │   ├── pages.routes.js       POST /api/consultations (gửi tư vấn)
 │   │   ├── consultation.routes.js GET /api/consultations/tours (tour cho ô chọn), POST /api/consultations (thay cho pages.routes.js – cập nhật 2026-12-26)
 │   │   └── admin/                /api/admin/... : dashboard, tours, departures, orders, requests, consultations, users, gear
+│   │                             (đã có 2026-12-26: index.routes.js – requireLogin + requireRole('quan_tri','dieu_hanh'); tours.routes.js; departures.routes.js)
 │   ├── middlewares/
 │   │   ├── checkOrigin.js        API ghi dữ liệu: chỉ nhận JSON + Origin đúng (thay CSRF token, xem mục 6)
 │   │   ├── requireLogin.js       chưa đăng nhập → 401 JSON
 │   │   ├── requireRole.js        requireRole('quan_tri'), requireRole('quan_tri','dieu_hanh'); sai vai trò → 403 JSON
 │   │   ├── expireOrders.js       chuyển đơn quá hạn sang 'het_han' (xem BR-01)
-│   │   ├── upload.js             multer: jpg/png/webp, tối đa 2 MB
+│   │   ├── upload.js             multer: jpg/png/webp, tối đa 2 MB, tên ngẫu nhiên, kiểm tra byte đầu file, lưu public/uploads/tours/ (đã làm 2026-12-26)
 │   │   ├── limitConsultation.js  chống spam form tư vấn: tối đa 3 lần/10 phút theo session và IP → 429 (thêm 2026-12-26)
 │   │   └── errorHandler.js       404/500: JSON cho /api, file 404.html/500.html cho trang
 │   ├── controllers/
 │   │   ├── health.controller.js, tour.controller.js, auth.controller.js, cart.controller.js,
 │   │   ├── booking.controller.js, payment.controller.js, account.controller.js, page.controller.js
 │   │   ├── consultation.controller.js   tư vấn F07 + ô bẫy honeypot (thay cho page.controller.js – cập nhật 2026-12-26)
-│   │   └── admin/                một controller cho mỗi mục quản trị
+│   │   └── admin/                một controller cho mỗi mục quản trị (đã có: tour.controller.js, departure.controller.js)
 │   ├── services/
 │   │   ├── tour.service.js       tìm kiếm, lọc, phân trang, chi tiết tour + số chỗ trống
 │   │   ├── auth.service.js       đăng ký, đăng nhập, khóa khi sai nhiều lần, đặt lại mật khẩu
@@ -95,7 +96,7 @@ Ecommerce-Trekking-N2/
 │   │   ├── account.service.js    hồ sơ, đổi mật khẩu, danh sách đơn, lịch sử tour (F08, F13, BR-06) (thêm 2026-12-26)
 │   │   ├── payment.service.js    tạo URL VNPay, kiểm tra chữ ký, xử lý IPN
 │   │   ├── mail.service.js       gửi email bằng Nodemailer
-│   │   └── admin/                nghiệp vụ trang quản trị
+│   │   └── admin/                nghiệp vụ trang quản trị (đã có: tour.service.js – F20, BR-05; departure.service.js – F22, F26)
 │   ├── models/
 │   │   ├── user.model.js, tour.model.js, itinerary.model.js, tourImage.model.js,
 │   │   ├── departure.model.js, gear.model.js, order.model.js, traveler.model.js,
@@ -106,6 +107,8 @@ Ecommerce-Trekking-N2/
 │       ├── money.js              formatVND(3290000) → "3.290.000đ" (dùng cho email)
 │       ├── bookingCode.js        sinh mã TRK-XXXXXXXX
 │       ├── slug.js               tạo slug không dấu
+│       ├── level.js              levelOf(km, độ cao) theo BR-05 (dùng chung seed + quản trị) (thêm 2026-12-26)
+│       ├── uploads.js            thư mục ảnh tải lên + removeUploadedFile() (thêm 2026-12-26)
 │       └── validators.js         kiểm tra email, số điện thoại, mật khẩu
 ├── public/                       giao diện – Express phục vụ nguyên file (extensions: ['html'])
 │   ├── index.html, tours.html, 404.html, 500.html
@@ -114,6 +117,8 @@ Ecommerce-Trekking-N2/
 │   ├── tai-khoan.html, don-hang.html, don-hang-chi-tiet.html (thay cho chi-tiet-don.html – cập nhật 2026-12-26), lich-su-tour.html,
 │   ├── tu-van.html, chinh-sach.html, cau-hoi-thuong-gap.html, gioi-thieu.html, tin-tuc.html (thêm 2026-12-26: bài viết mẫu dạng tĩnh)
 │   ├── quan-tri/                 các trang quản trị (index.html, tour.html, lich-khoi-hanh.html, don-dat.html…)
+│   │                             (đã có 2026-12-26: index.html, tour.html, tour-sua.html, lich-khoi-hanh.html; CSS riêng css/admin.css,
+│   │                              JS trong js/quan-tri/: layout.js (khung + kiểm tra vai trò), tong-quan.js, tour.js, tour-sua.js, lich-khoi-hanh.js)
 │   ├── css/
 │   │   ├── style.css             biến màu, font, nút, hero, footer, hiệu ứng .reveal
 │   │   ├── header.css            header + menu điện thoại

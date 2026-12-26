@@ -115,4 +115,132 @@ async function findFilterFields() {
   return rows;
 }
 
-module.exports = { findVisible, countVisible, findBySlug, findFilterFields, findVisibleOptions };
+/* ================= Dành cho trang quản trị (thấy cả tour đang ẩn) ================= */
+
+// Các cột tour được phép ghi từ trang quản trị (slug, trang_thai, anh_dai_dien có hàm riêng)
+const ADMIN_WRITE_COLUMNS = [
+  'ten_tour', 'tinh', 'mien', 'loai_hinh', 'cap_do', 'thoi_luong', 'so_ngay',
+  'quang_duong_km', 'do_cao_tich_luy_m', 'dinh_cao_nhat_m', 'gia_tron_goi', 'gia_tu_tuc',
+  'mo_ta_ngan', 'mo_ta', 'diem_noi_bat', 'bao_gom', 'khong_bao_gom', 'chuan_bi', 'noi_bat',
+];
+
+// WHERE cho danh sách quản trị; f đã được service kiểm tra
+function buildAdminWhere(f) {
+  const where = [];
+  const params = [];
+  if (f.q) {
+    const like = '%' + f.q.replace(/[\\%_]/g, (c) => '\\' + c) + '%';
+    where.push('(t.ten_tour LIKE ? OR t.tinh LIKE ? OR t.slug LIKE ?)');
+    params.push(like, like, like);
+  }
+  if (f.trangThai) { where.push('t.trang_thai = ?'); params.push(f.trangThai); }
+  if (f.mien) { where.push('t.mien = ?'); params.push(f.mien); }
+  if (f.capDo) { where.push('t.cap_do = ?'); params.push(f.capDo); }
+  return { sql: where.length ? 'WHERE ' + where.join(' AND ') : '', params };
+}
+
+/** Danh sách tour cho quản trị (cả tour ẩn), kèm số đợt sắp tới và số đơn. */
+async function findAdminList(f) {
+  const { sql, params } = buildAdminWhere(f);
+  // pool.query vì có LIMIT/OFFSET (số nguyên đã kiểm tra ở service)
+  const [rows] = await pool.query(
+    `SELECT t.id, t.slug, t.ten_tour, t.tinh, t.mien, t.loai_hinh, t.cap_do, t.thoi_luong,
+            t.gia_tron_goi, t.gia_tu_tuc, t.anh_dai_dien, t.noi_bat, t.trang_thai,
+            (SELECT COUNT(*) FROM lich_khoi_hanh x
+              WHERE x.tour_id = t.id AND x.ngay_di > CURDATE() AND x.trang_thai <> 'huy') AS so_dot_sap_toi,
+            (SELECT COUNT(*) FROM don_dat d JOIN lich_khoi_hanh y ON y.id = d.lich_khoi_hanh_id
+              WHERE y.tour_id = t.id) AS so_don
+     FROM tour t
+     ${sql}
+     ORDER BY t.id DESC
+     LIMIT ? OFFSET ?`,
+    [...params, f.limit, f.offset]
+  );
+  return rows.map((r) => ({ ...r, so_dot_sap_toi: Number(r.so_dot_sap_toi), so_don: Number(r.so_don) }));
+}
+
+async function countAdminList(f) {
+  const { sql, params } = buildAdminWhere(f);
+  const [rows] = await pool.execute(`SELECT COUNT(*) AS tong FROM tour t ${sql}`, params);
+  return Number(rows[0].tong);
+}
+
+/** Một tour theo id, mọi trạng thái (không có → null). */
+async function findById(id, conn = pool) {
+  const [rows] = await conn.execute('SELECT * FROM tour WHERE id = ?', [id]);
+  return rows[0] || null;
+}
+
+/** Danh sách ngắn mọi tour (id, tên, số ngày, giá gốc) – ô chọn tour ở trang đợt khởi hành. */
+async function findAllOptions() {
+  const [rows] = await pool.execute(
+    'SELECT id, ten_tour, so_ngay, thoi_luong, gia_tron_goi, gia_tu_tuc, trang_thai FROM tour ORDER BY ten_tour'
+  );
+  return rows;
+}
+
+async function slugExists(slug, conn = pool) {
+  const [rows] = await conn.execute('SELECT 1 FROM tour WHERE slug = ? LIMIT 1', [slug]);
+  return rows.length > 0;
+}
+
+/** Thêm tour; data có đủ các cột ADMIN_WRITE_COLUMNS + slug + trang_thai. Trả về id mới. */
+async function insert(data, conn = pool) {
+  const cols = ['slug', 'trang_thai', ...ADMIN_WRITE_COLUMNS];
+  const [result] = await conn.execute(
+    `INSERT INTO tour (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
+    cols.map((c) => data[c])
+  );
+  return result.insertId;
+}
+
+/** Sửa thông tin tour (không đổi slug, trạng thái, ảnh đại diện). */
+async function update(id, data, conn = pool) {
+  await conn.execute(
+    `UPDATE tour SET ${ADMIN_WRITE_COLUMNS.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`,
+    [...ADMIN_WRITE_COLUMNS.map((c) => data[c]), id]
+  );
+}
+
+async function setStatus(id, trangThai) {
+  await pool.execute('UPDATE tour SET trang_thai = ? WHERE id = ?', [trangThai, id]);
+}
+
+async function setCover(id, duongDan) {
+  await pool.execute('UPDATE tour SET anh_dai_dien = ? WHERE id = ?', [duongDan, id]);
+}
+
+/** Số đơn (mọi trạng thái) thuộc các đợt của tour – có đơn thì không xóa được (F20). */
+async function countOrders(id, conn = pool) {
+  const [rows] = await conn.execute(
+    `SELECT COUNT(*) AS n FROM don_dat d JOIN lich_khoi_hanh lk ON lk.id = d.lich_khoi_hanh_id
+     WHERE lk.tour_id = ?`,
+    [id]
+  );
+  return Number(rows[0].n);
+}
+
+/** Số yêu cầu tư vấn trỏ tới tour (khóa ngoại tu_van.tour_id không CASCADE). */
+async function countConsultations(id, conn = pool) {
+  const [rows] = await conn.execute('SELECT COUNT(*) AS n FROM tu_van WHERE tour_id = ?', [id]);
+  return Number(rows[0].n);
+}
+
+/** Xóa cứng tour + các đợt (lịch trình, ảnh tự xóa theo ON DELETE CASCADE). Chỉ gọi khi chưa có đơn. */
+async function remove(id, conn) {
+  await conn.execute('DELETE FROM lich_khoi_hanh WHERE tour_id = ?', [id]);
+  await conn.execute('DELETE FROM tour WHERE id = ?', [id]);
+}
+
+/** Khóa dòng tour tới hết transaction. */
+async function lockById(id, conn) {
+  const [rows] = await conn.execute('SELECT id FROM tour WHERE id = ? FOR UPDATE', [id]);
+  return rows.length > 0;
+}
+
+module.exports = {
+  findVisible, countVisible, findBySlug, findFilterFields, findVisibleOptions,
+  // quản trị
+  findAdminList, countAdminList, findById, findAllOptions, slugExists, insert, update,
+  setStatus, setCover, countOrders, countConsultations, remove, lockById,
+};

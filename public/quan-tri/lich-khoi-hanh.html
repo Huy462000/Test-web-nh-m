@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đợt khởi hành | Quản trị Trekaholic</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<!-- Trang quản trị: khung (thanh trên, thanh bên, kiểm tra quyền) do /js/quan-tri/layout.js chèn vào.
+     Không dùng hiệu ứng .reveal (CLAUDE.md). Mọi dữ liệu từ API hiển thị bằng textContent. -->
+<body class="admin" data-page="lich-khoi-hanh">
+<header class="ad-top" id="ad-top"></header>
+<div class="ad-shell">
+<nav id="ad-side" tabindex="-1" aria-label="Menu quản trị"></nav>
+<main class="ad-main" id="ad-main" hidden>
+<div id="ad-alert" aria-live="polite"></div>
+<div class="ad-head">
+  <h1>Đợt khởi hành</h1>
+  <button class="btn btn-primary only-admin" type="button" id="add-btn">+ Thêm đợt</button>
+</div>
+<form class="ad-card mb-3" id="filter-form">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-5"><label class="form-label small mb-1" for="f-tour_id">Tour</label>
+      <select class="form-select" id="f-tour_id" name="tour_id"><option value="">Tất cả tour</option></select></div>
+    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="f-khoang">Thời gian</label>
+      <select class="form-select" id="f-khoang" name="khoang"><option value="sap_toi">Sắp tới</option><option value="da_qua">Đã qua</option><option value="tat_ca">Tất cả</option></select></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1" for="f-trang_thai">Trạng thái</label>
+      <select class="form-select" id="f-trang_thai" name="trang_thai"><option value="">Tất cả</option><option value="mo_ban">Mở bán</option><option value="dong">Tạm đóng</option><option value="hoan">Hoãn</option><option value="huy">Đã hủy</option></select></div>
+    <div class="col-12 col-md-2 d-grid"><button class="btn btn-outline-primary" type="submit">Lọc</button></div>
+  </div>
+</form>
+<div class="ad-card p-0">
+  <div class="table-responsive">
+    <table class="table ad-table table-hover">
+      <thead><tr><th>Tour</th><th>Ngày đi – về</th><th>Giá (trọn gói / tự túc)</th><th>Chỗ đã đặt / tổng</th><th>Còn lại</th><th>Tối thiểu</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead>
+      <tbody id="dep-rows"><tr><td colspan="8" class="ad-empty">Đang tải…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<p class="ad-muted mt-2">"Đã đặt" gồm chỗ đã thanh toán và chỗ đang được giữ 15 phút chờ thanh toán. Đợt khác "Mở bán" thì khách không đặt được.</p>
+<div class="ad-pager" id="dep-pager"></div>
+
+<!-- Hộp thoại thêm / sửa đợt -->
+<div class="modal fade" id="dep-modal" tabindex="-1" aria-labelledby="dep-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" id="dep-form" novalidate>
+      <div class="modal-header"><h2 class="modal-title fs-5" id="dep-modal-title">Thêm đợt khởi hành</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body">
+        <div id="dep-form-alert"></div>
+        <p class="alert alert-info small" id="dep-role-note" hidden>Điều hành chỉ sửa được số chỗ và số khách tối thiểu. Ngày và giá do Quản trị hệ thống thay đổi.</p>
+        <div class="mb-3"><label class="form-label" for="d-tour_id">Tour *</label>
+          <select class="form-select" id="d-tour_id" required><option value="">Chọn tour…</option></select></div>
+        <div class="row g-3">
+          <div class="col-6"><label class="form-label" for="d-ngay_di">Ngày đi *</label>
+            <input class="form-control" type="date" id="d-ngay_di" required></div>
+          <div class="col-6"><span class="form-label d-block">Ngày về (tự tính)</span>
+            <p class="form-control-plaintext mb-0" id="d-ngay_ve">–</p></div>
+          <div class="col-6"><label class="form-label" for="d-so_cho">Số chỗ *</label>
+            <input class="form-control" type="number" id="d-so_cho" min="1" max="100" step="1" required></div>
+          <div class="col-6"><label class="form-label" for="d-so_khach_toi_thieu">Số khách tối thiểu *</label>
+            <input class="form-control" type="number" id="d-so_khach_toi_thieu" min="1" max="100" step="1" required></div>
+          <div class="col-6"><label class="form-label" for="d-gia_tron_goi">Giá trọn gói (đ) *</label>
+            <input class="form-control" type="number" id="d-gia_tron_goi" min="1000" max="100000000" step="1000" required></div>
+          <div class="col-6"><label class="form-label" for="d-gia_tu_tuc">Giá tự túc (đ) *</label>
+            <input class="form-control" type="number" id="d-gia_tu_tuc" min="1000" max="100000000" step="1000" required></div>
+          <div class="col-12" id="d-status-wrap"><label class="form-label" for="d-trang_thai">Trạng thái ban đầu</label>
+            <select class="form-select" id="d-trang_thai"><option value="mo_ban">Mở bán ngay</option><option value="dong">Tạm đóng (chưa bán)</option></select></div>
+        </div>
+        <p class="ad-muted mt-3 mb-0" id="d-booked-note"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-primary" id="dep-save">Lưu đợt</button>
+      </div>
+    </form>
+  </div>
+</div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/quan-tri/layout.js"></script>
+<script src="/js/quan-tri/lich-khoi-hanh.js"></script>
+</body>
+</html>

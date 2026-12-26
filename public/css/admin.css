@@ -1,0 +1,82 @@
+/* =========================================================
+   admin.css – giao diện trang quản trị (public/quan-tri/)
+   Không dùng style.css của trang khách để tránh đè lên class .btn của Bootstrap.
+   Màu và font lấy theo biến của style.css (xanh rừng #0b5d3b, cam #e8590c, Be Vietnam Pro).
+   Không có hiệu ứng .reveal (CLAUDE.md: không áp dụng cho trang quản trị).
+   ========================================================= */
+:root{
+  --ad-g:#0b5d3b;--ad-g2:#e6f3ec;--ad-o:#e8590c;--ad-bg:#f5f6f4;--ad-ln:#e3e6e2;--ad-mu:#6b716d;
+  --bs-primary:#0b5d3b;--bs-primary-rgb:11,93,59;--bs-link-color:#0b5d3b;--bs-link-color-rgb:11,93,59;
+}
+body.admin{font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:14px;background:var(--ad-bg);color:#1c1f1d;overflow-x:hidden}
+.btn-primary{--bs-btn-bg:#0b5d3b;--bs-btn-border-color:#0b5d3b;--bs-btn-hover-bg:#094d31;--bs-btn-hover-border-color:#094d31;--bs-btn-active-bg:#083f28;--bs-btn-active-border-color:#083f28;--bs-btn-disabled-bg:#0b5d3b;--bs-btn-disabled-border-color:#0b5d3b}
+.btn-outline-primary{--bs-btn-color:#0b5d3b;--bs-btn-border-color:#0b5d3b;--bs-btn-hover-bg:#0b5d3b;--bs-btn-hover-border-color:#0b5d3b;--bs-btn-active-bg:#0b5d3b}
+.form-control:focus,.form-select:focus{border-color:#5fa384;box-shadow:0 0 0 .2rem rgba(11,93,59,.18)}
+.form-check-input:checked{background-color:#0b5d3b;border-color:#0b5d3b}
+
+/* ----- Thanh trên ----- */
+.ad-top{position:sticky;top:0;z-index:1030;height:56px;background:#fff;border-bottom:1px solid var(--ad-ln);display:flex;align-items:center;gap:12px;padding:0 16px}
+.ad-brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;color:#1c1f1d;text-decoration:none}
+.ad-brand img{width:32px;height:32px;border-radius:50%}
+.ad-brand small{font-weight:600;letter-spacing:0;color:var(--ad-mu);font-size:12px}
+.ad-user{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0}
+.ad-user .name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.ad-role{font-size:11px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--ad-g2);color:var(--ad-g);white-space:nowrap}
+.ad-role.is-dieu_hanh{background:#fff1e7;color:#b44407}
+.ad-menu-btn{min-width:44px;min-height:44px}
+
+/* ----- Bố cục: thanh bên + nội dung ----- */
+.ad-shell{display:flex;min-height:calc(100vh - 56px)}
+.ad-side{width:232px;flex:none}
+@media (min-width:992px){
+  .ad-side.offcanvas-lg{position:sticky;top:56px;height:calc(100vh - 56px);background:#fff;border-right:1px solid var(--ad-ln)}
+}
+.ad-nav{list-style:none;padding:12px 10px;margin:0}
+.ad-nav a,.ad-nav .soon{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;border-radius:10px;color:#1c1f1d;text-decoration:none;font-weight:500}
+.ad-nav a:hover{background:var(--ad-bg)}
+.ad-nav a.active{background:var(--ad-g2);color:var(--ad-g);font-weight:700}
+.ad-nav .soon{color:#9aa09c;cursor:not-allowed}
+.ad-nav .soon span.badge{font-weight:600;font-size:10px;background:#eef0ed;color:#6b716d}
+.ad-nav-title{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ad-mu);padding:14px 12px 4px}
+.ad-main{flex:1;min-width:0;padding:22px 16px 40px}
+@media (min-width:768px){.ad-main{padding:26px 28px 48px}}
+
+/* ----- Nội dung ----- */
+.ad-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.ad-head h1{font-size:22px;font-weight:800;margin:0}
+.ad-card{background:#fff;border:1px solid var(--ad-ln);border-radius:14px;padding:16px}
+@media (min-width:768px){.ad-card{padding:20px}}
+.ad-card h2{font-size:16px;font-weight:700;margin:0 0 12px}
+.ad-table{margin:0}
+.ad-table th{font-size:12px;color:var(--ad-mu);font-weight:600;white-space:nowrap;background:#fafbf9}
+.ad-table td{vertical-align:middle}
+.ad-table .thumb{width:56px;height:40px;object-fit:cover;border-radius:6px;background:#eef0ed}
+.ad-table .actions{white-space:nowrap}
+.ad-table .btn-sm{min-height:34px}
+.ad-status{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.ad-status.is-hien,.ad-status.is-mo_ban{background:var(--ad-g2);color:var(--ad-g)}
+.ad-status.is-an,.ad-status.is-huy{background:#eef0ed;color:#6b716d}
+.ad-status.is-dong{background:#fdecea;color:#b42318}
+.ad-status.is-hoan{background:#fff4d6;color:#8a5a00}
+.ad-muted{color:var(--ad-mu);font-size:12px}
+.ad-seats{min-width:110px}
+.ad-seats .progress{height:6px}
+.ad-empty{padding:28px 8px;text-align:center;color:var(--ad-mu)}
+.ad-pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.ad-pager .btn{min-width:44px;min-height:40px}
+.ad-level{font-weight:700;color:var(--ad-g)}
+.ad-day{border:1px solid var(--ad-ln);border-radius:12px;padding:12px;margin-bottom:10px;background:#fcfdfc}
+.ad-gallery{display:flex;flex-wrap:wrap;gap:10px}
+.ad-gallery figure{position:relative;width:132px;margin:0}
+.ad-gallery img{width:132px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--ad-ln)}
+.ad-gallery .btn{position:absolute;top:4px;right:4px;min-width:32px;min-height:32px;padding:0 6px}
+.ad-cover{width:100%;max-width:320px;aspect-ratio:16/10;object-fit:cover;border-radius:10px;border:1px solid var(--ad-ln);background:#eef0ed}
+.ad-denied{max-width:520px;margin:60px auto;text-align:center}
+.ad-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.ad-tile{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--ad-ln);border-radius:14px;padding:18px;min-height:110px}
+.ad-tile:hover{border-color:#5fa384}
+.ad-tile strong{display:block;font-size:16px;margin-bottom:4px}
+.ad-tile.soon{opacity:.6;pointer-events:none}
+
+/* Nút/ô chỉ dành cho Quản trị: ẩn với Điều hành (chỉ để hiển thị – API vẫn tự chặn 403) */
+.role-dieu_hanh .only-admin{display:none!important}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thêm / sửa tour | Quản trị Trekaholic</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<!-- Trang quản trị: khung (thanh trên, thanh bên, kiểm tra quyền) do /js/quan-tri/layout.js chèn vào.
+     Không dùng hiệu ứng .reveal (CLAUDE.md). Mọi dữ liệu từ API hiển thị bằng textContent. -->
+<body class="admin" data-page="tour">
+<header class="ad-top" id="ad-top"></header>
+<div class="ad-shell">
+<nav id="ad-side" tabindex="-1" aria-label="Menu quản trị"></nav>
+<main class="ad-main" id="ad-main" hidden>
+<div id="ad-alert" aria-live="polite"></div>
+<div class="ad-head">
+  <div><a class="ad-muted" href="/quan-tri/tour">‹ Danh sách tour</a><h1 id="page-title">Thêm tour</h1></div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-outline-secondary" id="view-link" href="#" target="_blank" rel="noopener" hidden>Xem trang khách</a>
+    <a class="btn btn-outline-secondary" id="dep-link" href="#" hidden>Đợt khởi hành</a>
+  </div>
+</div>
+<p class="alert alert-info" id="readonly-note" hidden>Bạn đang xem ở chế độ chỉ đọc. Chỉ Quản trị hệ thống được sửa tour.</p>
+<form id="tour-form" novalidate>
+<fieldset id="tour-fieldset">
+  <section class="ad-card mb-3">
+    <h2>Thông tin chung</h2>
+    <div class="row g-3">
+      <div class="col-12 col-md-8"><label class="form-label" for="t-ten_tour">Tên tour *</label>
+        <input class="form-control" id="t-ten_tour" maxlength="150" required></div>
+      <div class="col-12 col-md-4"><label class="form-label" for="t-tinh">Tỉnh/thành *</label>
+        <input class="form-control" id="t-tinh" maxlength="60" required></div>
+      <div class="col-6 col-md-3"><label class="form-label" for="t-mien">Miền *</label>
+        <select class="form-select" id="t-mien" required><option value="">Chọn…</option><option value="bac">Miền Bắc</option><option value="trung">Miền Trung</option><option value="nam">Miền Nam</option></select></div>
+      <div class="col-6 col-md-3"><label class="form-label" for="t-loai_hinh">Loại hình *</label>
+        <select class="form-select" id="t-loai_hinh" required><option value="">Chọn…</option><option value="trekking">Trekking</option><option value="hiking">Hiking</option><option value="camping">Cắm trại</option></select></div>
+      <div class="col-6 col-md-3"><label class="form-label" for="t-thoi_luong">Thời lượng *</label>
+        <select class="form-select" id="t-thoi_luong" required><option value="">Chọn…</option><option value="1N">1 ngày (1N)</option><option value="2N1Đ">2 ngày 1 đêm</option><option value="2N2Đ">2 ngày 2 đêm</option><option value="3N2Đ">3 ngày 2 đêm</option></select></div>
+      <div class="col-6 col-md-3" id="status-col"><label class="form-label" for="t-trang_thai">Khi lưu</label>
+        <select class="form-select" id="t-trang_thai"><option value="hien">Hiện ngay cho khách</option><option value="an">Ẩn (chưa bán)</option></select></div>
+      <div class="col-12"><div class="form-check">
+        <input class="form-check-input" type="checkbox" id="t-noi_bat"><label class="form-check-label" for="t-noi_bat">Tour nổi bật (hiện ở trang chủ)</label></div></div>
+    </div>
+  </section>
+
+  <section class="ad-card mb-3">
+    <h2>Số liệu cung đường</h2>
+    <div class="row g-3 align-items-end">
+      <div class="col-6 col-md-3"><label class="form-label" for="t-quang_duong_km">Quãng đường (km) *</label>
+        <input class="form-control" id="t-quang_duong_km" inputmode="decimal" placeholder="12.5" required></div>
+      <div class="col-6 col-md-3"><label class="form-label" for="t-do_cao_tich_luy_m">Độ cao tích lũy (m) *</label>
+        <input class="form-control" id="t-do_cao_tich_luy_m" type="number" min="0" max="20000" step="1" required></div>
+      <div class="col-6 col-md-3"><label class="form-label" for="t-dinh_cao_nhat_m">Đỉnh cao nhất (m) *</label>
+        <input class="form-control" id="t-dinh_cao_nhat_m" type="number" min="0" max="9000" step="1" required></div>
+      <div class="col-6 col-md-3"><span class="form-label d-block">Cấp độ (tự tính)</span>
+        <p class="mb-0"><span class="ad-level" id="level-preview">–</span></p></div>
+    </div>
+    <p class="ad-muted mt-2 mb-0">Cấp độ do hệ thống tính theo quy tắc BR-05: Dễ (&lt; 10 km và &lt; 500 m), Trung bình (10–20 km hoặc 500–1.000 m), Khó (&gt; 20 km hoặc &gt; 1.000 m); hai chỉ số khác mức thì lấy mức cao hơn. Không chọn tay được.</p>
+  </section>
+
+  <section class="ad-card mb-3">
+    <h2>Giá gốc mặc định (mỗi người)</h2>
+    <div class="row g-3">
+      <div class="col-12 col-sm-6 col-md-4"><label class="form-label" for="t-gia_tron_goi">Trọn gói, có xe đưa đón (đ) *</label>
+        <input class="form-control" id="t-gia_tron_goi" type="number" min="1000" max="100000000" step="1000" required></div>
+      <div class="col-12 col-sm-6 col-md-4"><label class="form-label" for="t-gia_tu_tuc">Tự túc di chuyển (đ) *</label>
+        <input class="form-control" id="t-gia_tu_tuc" type="number" min="1000" max="100000000" step="1000" required></div>
+    </div>
+    <p class="ad-muted mt-2 mb-0">Giá khách trả là giá của từng đợt khởi hành; giá gốc dùng để điền sẵn khi tạo đợt mới và hiện "giá từ" khi tour chưa có đợt.</p>
+  </section>
+
+  <section class="ad-card mb-3">
+    <h2>Mô tả</h2>
+    <div class="mb-3"><label class="form-label" for="t-mo_ta_ngan">Mô tả ngắn (hiện trên thẻ tour) *</label>
+      <input class="form-control" id="t-mo_ta_ngan" maxlength="255" required></div>
+    <div class="mb-3"><label class="form-label" for="t-mo_ta">Mô tả chi tiết *</label>
+      <textarea class="form-control" id="t-mo_ta" rows="5" maxlength="5000" required></textarea></div>
+    <div class="row g-3">
+      <div class="col-12 col-md-6"><label class="form-label" for="t-diem_noi_bat">Điểm nổi bật (mỗi dòng 1 ý)</label>
+        <textarea class="form-control" id="t-diem_noi_bat" rows="4" maxlength="3000"></textarea></div>
+      <div class="col-12 col-md-6"><label class="form-label" for="t-chuan_bi">Cần chuẩn bị (mỗi dòng 1 ý)</label>
+        <textarea class="form-control" id="t-chuan_bi" rows="4" maxlength="3000"></textarea></div>
+      <div class="col-12 col-md-6"><label class="form-label" for="t-bao_gom">Bao gồm (mỗi dòng 1 ý)</label>
+        <textarea class="form-control" id="t-bao_gom" rows="4" maxlength="3000"></textarea></div>
+      <div class="col-12 col-md-6"><label class="form-label" for="t-khong_bao_gom">Không bao gồm (mỗi dòng 1 ý)</label>
+        <textarea class="form-control" id="t-khong_bao_gom" rows="4" maxlength="3000"></textarea></div>
+    </div>
+  </section>
+
+  <section class="ad-card mb-3">
+    <h2>Lịch trình từng ngày</h2>
+    <p class="ad-muted" id="days-hint">Chọn thời lượng để hiện đủ số ngày cần nhập.</p>
+    <div id="t-lich_trinh" tabindex="-1"></div>
+  </section>
+
+  <div class="d-flex gap-2 mb-4 only-admin">
+    <button class="btn btn-primary px-4" type="submit" id="save-btn">Lưu tour</button>
+    <a class="btn btn-outline-secondary" href="/quan-tri/tour">Hủy</a>
+  </div>
+</fieldset>
+</form>
+
+<section class="ad-card mb-3" id="image-section" hidden>
+  <h2>Ảnh tour</h2>
+  <p class="ad-muted">Chỉ nhận JPG, PNG, WEBP, tối đa 2 MB mỗi ảnh. Tên file được hệ thống đổi ngẫu nhiên.</p>
+  <div class="row g-4">
+    <div class="col-12 col-md-5">
+      <h3 class="h6 fw-bold">Ảnh đại diện</h3>
+      <img class="ad-cover mb-2" id="cover-img" alt="Ảnh đại diện của tour">
+      <div class="only-admin"><label class="form-label small" for="cover-file">Chọn ảnh mới</label>
+        <input class="form-control" type="file" id="cover-file" accept="image/jpeg,image/png,image/webp"></div>
+    </div>
+    <div class="col-12 col-md-7">
+      <h3 class="h6 fw-bold">Thư viện ảnh</h3>
+      <div class="ad-gallery mb-2" id="gallery"></div>
+      <div class="only-admin"><label class="form-label small" for="gallery-file">Thêm ảnh vào thư viện</label>
+        <input class="form-control" type="file" id="gallery-file" accept="image/jpeg,image/png,image/webp"></div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/quan-tri/layout.js"></script>
+<script src="/js/quan-tri/tour-sua.js"></script>
+</body>
+</html>

@@ -8,6 +8,7 @@ const mysql = require('mysql2/promise');
 const bcrypt = require('bcrypt');
 const env = require('../src/config/env');
 const { generateBookingCode } = require('../src/utils/bookingCode');
+const { levelOf } = require('../src/utils/level'); // BR-05 dùng chung với trang quản trị
 const { tours, defaults } = require('./seed-data/tours');
 const { gear, users, consultations } = require('./seed-data/others');
 
@@ -30,14 +31,6 @@ const addMinutes = (d, m) => new Date(d.getTime() + m * 60000);
 // Ngày gần nhất (từ d trở đi) rơi vào thứ weekday (0 = CN, 5 = thứ 6, 6 = thứ 7)
 function nextWeekday(d, weekday) {
   return addDays(d, (weekday - d.getDay() + 7) % 7);
-}
-
-// BR-05: cấp độ theo km và độ cao tích lũy; hai chỉ số khác mức thì lấy mức cao hơn
-function levelOf(km, gain) {
-  const LEVELS = ['de', 'trung_binh', 'kho'];
-  const byKm = km < 10 ? 0 : km <= 20 ? 1 : 2;
-  const byGain = gain < 500 ? 0 : gain <= 1000 ? 1 : 2;
-  return LEVELS[Math.max(byKm, byGain)];
 }
 
 // Làm tròn tới nghìn đồng
