@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-26 (F17: tạo tài khoản nhân viên với mật khẩu tạm, bắt buộc đổi ở lần đăng nhập đầu; khóa tài khoản có lý do)
+Cập nhật lần cuối: 2026-12-27 (F14 + F32: yêu cầu hủy/dời và duyệt; trước đó: rà soát tiến độ 2026-12-26)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -22,9 +22,9 @@ Cập nhật lần cuối: 2026-12-26 (F17: tạo tài khoản nhân viên với
 | 5. Đăng ký, đăng nhập, quên mật khẩu, hồ sơ | F05, F06, F08 | Xong (F08 + đổi mật khẩu xong 2026-12-26) |
 | 6. Giỏ hàng, đặt tour, giữ chỗ | F09, F10, F39, F40 (+ F11 bắt buộc tick) | Xong (nút Thanh toán chờ Bước 7) |
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
-| 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Đang làm (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán xong; còn F14 hủy/dời đơn đã thanh toán – sau Bước 7) |
-| 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Xong (còn lỗi) (lần 1/2 xong 2026-12-26: khung quản trị, F20, F22, F26; lần 2/2 xong 2026-12-26: F23 đơn hàng, hủy cả đợt, F27 CSV người đi, F31 tư vấn, F17 đổi vai trò. Còn F32 duyệt hủy/dời – chờ F14. F17 tạo tài khoản nhân viên + mật khẩu tạm xong 2026-12-26) |
-| 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9) |
+| 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Xong (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán; F14 yêu cầu hủy/dời đơn đã thanh toán xong 2026-12-27 – dùng đơn `da_xac_nhan` của dữ liệu mẫu, chưa cần VNPay) |
+| 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Xong (còn lỗi) (lần 1/2 xong 2026-12-26: khung quản trị, F20, F22, F26; lần 2/2 xong 2026-12-26: F23 đơn hàng, hủy cả đợt, F27 CSV người đi, F31 tư vấn, F17 đổi vai trò. F32 duyệt hủy/dời + ghi nhận hoàn tiền (số tiền, ngày) xong 2026-12-27. F17 tạo tài khoản nhân viên + mật khẩu tạm xong 2026-12-26. F21 làm một phần: không có trang danh mục riêng – cấp độ cố định theo BR-05, tỉnh/miền nhập trong form tour rồi tự hiện ở bộ lọc; chờ nhóm chốt) |
+| 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9; F11 bắt buộc tick + F42 ưu đãi khách cũ 5% đã xong từ Bước 6. Chưa làm: F15, F38, F34, F35, vai trò Marketing; F04 còn thiếu phần đánh giá) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 
@@ -54,15 +54,26 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L21 | Chưa kiểm tra qua HTTP các trường hợp cần đăng nhập ở `/api/admin` (khach1 → 403, dieu_hanh tạo tour → 403, tải ảnh) do mật khẩu demo khác README (L13); đã kiểm tra bằng script gọi service. Cập nhật 2026-12-26: `scripts/test-admin-db.js` đăng nhập qua HTTP được (khach2 → 403, dieu_hanh → 403 ở người dùng/thống kê/hủy đợt); còn tạo tour + tải ảnh qua HTTP chưa thử | Bước 9 | Mở (một phần) |
 | L22 | Máy của từng thành viên cần đổi bảng `tu_van` (thêm trạng thái `dang_xu_ly`, cột `ghi_chu_noi_bo`): chạy lại `npm run db:reset` hoặc câu `ALTER TABLE` ở `docs/DATABASE.md` mục 2.13; thiếu thì trang Tư vấn báo lỗi 500 | CSDL, F31 | Mở (mỗi người tự làm) |
 | L23 | Bước 7 (VNPay) cần lưu ý: đơn `cho_thanh_toan` bị "Hủy cả đợt" chuyển `da_huy`, nhưng khách có thể đang ở trang VNPay và trả tiền sau đó. BR-02 chưa có bước `da_huy → can_hoan_tien` → IPN phải xử lý trường hợp này (đề xuất thêm bước vào BR-02 khi làm Bước 7) | F12, hủy cả đợt | Mở |
-| L24 | F32 (duyệt yêu cầu hủy/dời) chưa làm vì khách chưa gửi được yêu cầu (F14); chi tiết đơn `yeu_cau_huy_doi` chỉ hiện ghi chú | F14, F32 | Mở |
+| L24 | F32 (duyệt yêu cầu hủy/dời) chưa làm vì khách chưa gửi được yêu cầu (F14); chi tiết đơn `yeu_cau_huy_doi` chỉ hiện ghi chú | F14, F32 | Đã xử lý (2026-12-27) |
 | L25 | F17: chưa có form tạo tài khoản nội bộ; nhân viên tự đăng ký rồi Quản trị đổi vai trò ở `/quan-tri/nguoi-dung`. Khóa tài khoản không lưu lý do | F17, F24 | Đã xử lý (2026-12-26: nút "Tạo tài khoản nhân viên" + mật khẩu tạm, khóa bắt buộc lý do) |
 | L26 | Doanh thu theo tháng tính theo **ngày đặt** đơn (chưa có ngày thanh toán thật vì chưa làm VNPay); sau Bước 7 có thể đổi sang ngày thanh toán (`thanh_toan.ngay_tao`) | F25 | Mở |
 | L27 | Máy của từng thành viên cần thêm 4 cột vào `nguoi_dung` (`phai_doi_mat_khau`, `ly_do_khoa`, `khoa_luc`, `nguoi_khoa_id`): chạy lại `npm run db:reset` hoặc câu `ALTER TABLE` ở `docs/DATABASE.md` mục 2.1; thiếu thì đăng nhập báo lỗi 500 | CSDL, F17, F24 | Mở (mỗi người tự làm) |
 | L28 | Mật khẩu tạm không có hạn dùng (dùng được tới khi đổi); quản trị làm mất mật khẩu tạm thì nhân viên dùng "Quên mật khẩu" (cần email thật) – chưa có nút "cấp lại mật khẩu tạm" | F17 | Mở (đề xuất sau) |
 | L29 | Chỉ lưu lần khóa gần nhất (lý do, lúc nào, ai khóa); khóa lần 2 ghi đè lần 1, không có lịch sử khóa/mở khóa | F24 | Mở (đề xuất sau nếu cần) |
+| L30 | Máy của từng thành viên cần thêm 2 cột `don_dat.so_tien_hoan`, `ngay_hoan_tien` (+ 2 chỉ mục `yeu_cau_huy_doi`): chạy lại `npm run db:reset` hoặc câu `ALTER TABLE` ở `docs/DATABASE.md` mục 2.7; thiếu thì xem đơn báo lỗi 500 | CSDL, F14, F32 | Mở (mỗi người tự làm) |
+| L31 | Yêu cầu dời của đơn khác đang chờ mà **đợt muốn dời tới** bị "Hủy cả đợt" thì vẫn ở `cho_xu_ly`; bấm Đồng ý sẽ báo lỗi 409 → nhân viên phải bấm Từ chối (chưa tự đóng) | F32 | Đã xử lý (2026-12-27: tự từ chối với lý do "Đợt khởi hành mới đã bị hủy", đơn về `da_xac_nhan`, email báo khách) |
+| L32 | Email kết quả hủy/dời/hoàn tiền chưa gửi thật (chưa cấu hình Gmail – in ra terminal); khi làm Bước 7/F41 kiểm tra lại với Gmail thật | F32, F41 | Mở |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
+
+**Thứ tự đề xuất (rà soát 2026-12-26):**
+1. Bước 7 – F12 VNPay Sandbox + F41 email xác nhận (chặn F14, F32, F15). Đề xuất thêm bước `da_huy → can_hoan_tien` vào BR-02 cho L23; xong thì đổi doanh thu F25 sang ngày thanh toán (L26).
+2. ~~F14 + F32 – yêu cầu hủy/dời và duyệt~~: đã xong 2026-12-27 (đóng L24). Mỗi thành viên chạy ALTER `don_dat` (L30).
+3. F21 – nhóm chốt: giữ cách hiện tại hay làm trang quản lý địa điểm riêng (cần bảng mới).
+4. Rà soát + kiểm thử phần Bắt buộc: L21 (tạo tour, tải ảnh qua HTTP), L20 (chụp `tour.html`, `tour-sua.html`), `/ra-soat` bảo mật, L09 nếu kịp.
+5. F15 + F38 – đánh giá sau chuyến + ẩn đánh giá (bảng `danh_gia` đã có; hoàn thiện phần đánh giá của F04).
+6. Vai trò Marketing + F34 bài viết + F35 banner (cần thêm `marketing` vào `vai_tro` và bảng `bai_viet`, `banner` – đề xuất trước).
 
 - ~~Bước 2 – CSDL~~: đã xong 2026-12-24 (giá theo đợt đã ghi vào `docs/DATABASE.md` + BR-03).
 - ~~Bước 4~~: đã xong 2026-12-24 (API tour, `tours.html`, `tour-chi-tiet.html`, tour nổi bật trang chủ).
@@ -99,6 +110,93 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 **Việc tiếp theo**
 - ...
 -->
+
+### 2026-12-27 – Sửa L31: hủy cả đợt tự từ chối yêu cầu dời TỚI đợt đó
+
+**Tính năng đã xong**
+- "Hủy cả đợt": trong cùng transaction, các yêu cầu dời `cho_xu_ly` của đơn ở đợt khác muốn chuyển tới đợt bị hủy tự chuyển **Từ chối** (lý do "Đợt khởi hành mới đã bị hủy"); đơn `yeu_cau_huy_doi → da_xac_nhan` qua `changeOrderStatus` (người thực hiện = quản trị hủy đợt), vẫn ở đợt cũ; sau commit gửi email kết quả cho khách.
+- Thông báo ở `/quan-tri/lich-khoi-hanh` có thêm "tự từ chối N yêu cầu dời tới đợt này"; API trả thêm `so_yeu_cau_doi_tu_choi`.
+
+**File đã tạo/sửa**
+- Sửa: `src/models/changeRequest.model.js` (`findPendingMovesTo`), `src/services/admin/departure.service.js`, `public/js/quan-tri/lich-khoi-hanh.js`, `scripts/test-change-request-db.js`.
+- Tài liệu: `docs/BUSINESS_RULES.md` (BR-02 thêm 1 dòng, BR-10), `docs/DATABASE.md` (2.11), file này.
+
+**Quyết định quan trọng**
+- Thứ tự khóa giữ nguyên quy ước: đợt → yêu cầu → đơn.
+
+**Kiểm thử**
+- `node scripts/test-change-request-db.js`: 41/41 đạt (thêm 4 kiểm tra L31); `scripts/test-admin-db.js` đạt; `npm test` 74/74.
+
+**Lỗi còn tồn**
+- Không phát sinh lỗi mới.
+
+**Việc tiếp theo**
+- PHẦN 2: F15 + F38 – đánh giá tour.
+
+### 2026-12-27 – F14 + F32: yêu cầu hủy/dời đơn đã thanh toán và nhân viên duyệt (đóng L24)
+
+**Tính năng đã xong**
+- Khách (`/don-hang-chi-tiet`): đơn `da_xac_nhan` trước ngày đi có 2 nút **Yêu cầu dời ngày** / **Yêu cầu hủy** (server quyết định qua `co_the_yeu_cau`).
+  - Hộp thoại hiện **số tiền đã thanh toán** + câu chính sách (không có % hoàn). Dời: chọn đợt khác cùng tour còn đủ chỗ (kèm số chỗ còn), lý do 10–500 ký tự.
+  - Gửi xong đơn → **Yêu cầu hủy/dời**, chỗ vẫn giữ; khối "Yêu cầu hủy/dời" hiện trạng thái, lý do, phản hồi của nhân viên; đơn đã hoàn tiền hiện dòng "Đã hoàn … ngày …".
+  - API: `GET /api/account/orders/:maDon/change-options`, `POST /api/account/orders/:maDon/change-request` (201). Đơn người khác → 404; gửi trùng / đã tới ngày đi → 409; dữ liệu sai → 400.
+- Quản trị + Điều hành (`/quan-tri/yeu-cau`, mục mới trên thanh bên; ô "Yêu cầu hủy/dời" ở Tổng quan có số chờ): danh sách lọc theo trạng thái/loại, chờ xử lý lên đầu; hộp thoại xem chi tiết (dời: hiện số chỗ còn của đợt mới ngay lúc này) và nút **Đồng ý / Từ chối**.
+  - Duyệt hủy → `can_hoan_tien` (chỗ mở lại ngay). Duyệt dời → khóa cả 2 đợt (id tăng dần), kiểm tra lại chỗ, gắn đơn sang đợt mới → `da_xac_nhan`. Đợt mới không đủ chỗ → 409, không đổi gì. Từ chối bắt buộc lý do 5–200 ký tự → `da_xac_nhan`.
+  - Mọi lần đổi trạng thái qua `changeOrderStatus` (ghi `nhat_ky_don` kèm người thực hiện). Email kết quả gửi sau commit (chưa cấu hình Gmail → in ra terminal).
+- Ghi nhận hoàn tiền (`/quan-tri/don-hang-chi-tiet`): hộp thoại 3 ô – số tiền (điền sẵn tổng tiền, 1..tổng tiền), ngày hoàn (từ ngày đặt tới hôm nay), ghi chú 3–200 ký tự → lưu `so_tien_hoan`, `ngay_hoan_tien`, nhật ký "Đã hoàn …đ ngày …", email báo khách. Dùng cho cả đơn `can_hoan_tien` do "Hủy cả đợt".
+- Hủy cả đợt: yêu cầu đang chờ của các đơn trong đợt được đóng tự động trong cùng transaction.
+- Trang chi tiết đơn quản trị hiện khối "Yêu cầu hủy/dời của khách" + số tiền đã hoàn.
+
+**File đã tạo/sửa**
+- Tạo: `src/models/changeRequest.model.js`, `src/services/changeRequest.service.js`, `src/services/admin/changeRequest.service.js`, `src/controllers/admin/changeRequest.controller.js`, `src/routes/admin/requests.routes.js`, `public/quan-tri/yeu-cau.html`, `public/js/quan-tri/yeu-cau.js`, `tests/change-request.service.test.js`, `scripts/test-change-request-db.js`.
+- Sửa: `database/schema.sql` (2 cột `don_dat`, 2 chỉ mục `yeu_cau_huy_doi`), `scripts/seed.js` (thêm đơn `da_xac_nhan` khach2 – Bidoup 2 người), `src/models/order.model.js` (`moveToDeparture`, `setRefund`, thêm cột khi đọc đơn), `src/services/booking.service.js` (`changeRequestBlocker`, chi tiết đơn có `yeu_cau`, `co_the_yeu_cau`, `so_tien_hoan`), `src/services/admin/order.service.js` (`validateRefund`, email hoàn tiền, chi tiết đơn có `yeu_cau`), `src/services/admin/departure.service.js`, `src/services/admin/report.service.js` (số yêu cầu chờ), `src/controllers/account.controller.js`, `src/routes/account.routes.js`, `src/routes/admin/index.routes.js`, `public/don-hang-chi-tiet.html`, `public/js/don-hang-chi-tiet.js`, `public/css/account.css`, `public/quan-tri/don-hang-chi-tiet.html`, `public/js/quan-tri/don-hang-chi-tiet.js`, `public/js/quan-tri/layout.js`, `public/quan-tri/index.html`, `public/js/quan-tri/tong-quan.js`, `public/css/admin.css`, `public/chinh-sach.html`, `scripts/test-admin-db.js` (hoàn tiền phải có số tiền + ngày).
+- Tài liệu: `docs/DATABASE.md` (2.7, 2.11, câu ALTER, đơn mẫu), `docs/BUSINESS_RULES.md` (BR-10 chi tiết chốt 2026-12-27), `docs/ARCHITECTURE.md`, file này.
+
+**Quyết định quan trọng** (nhóm chốt 2026-12-27)
+- Không đặt % hoàn/phí: trang chỉ hiện số đã trả, mức hoàn nhân viên trao đổi (đúng mục "Ngoài phạm vi: hoàn tiền tự động theo %").
+- Dời sang đợt khác giá: giữ nguyên số tiền đã trả.
+- Lưu hoàn tiền bằng 2 cột mới ở `don_dat` (không thêm bảng); ghi chú nằm trong `nhat_ky_don`.
+- Hạn gửi: muộn nhất hôm trước ngày đi; khách không tự rút yêu cầu (BR-02 không có bước đó).
+- Thứ tự khóa thống nhất: đợt khởi hành → yêu cầu/đơn (giống tạo đơn và hủy cả đợt) để tránh deadlock.
+- Lý do từ chối/ghi chú duyệt khách **thấy được** (hiện ở chi tiết đơn + email); tên nhân viên không hiện cho khách.
+
+**Kiểm thử**
+- `npm test`: 74/74 đạt (7 test mới trong `tests/change-request.service.test.js`).
+- `node scripts/test-change-request-db.js`: 37/37 đạt – gửi/duyệt hủy, chỗ trả lại đúng; hoàn tiền sai số tiền → 400, đúng → lưu cột + nhật ký; dời cùng tour/khác tour/đúng đợt cũ; đợt mới chỉ còn 1 chỗ → 409 không đổi gì; từ chối thiếu lý do → 400; đợt đi hôm nay → 409; hủy cả đợt đóng yêu cầu chờ. HTTP thật: không JSON → 400, Origin lạ → 403, chưa đăng nhập → 401, đơn người khác → 404, khách vào `/api/admin/requests` → 403, dieu_hanh duyệt → 200.
+- `scripts/test-admin-db.js`, `test-booking-db.js`, `test-account-db.js` chạy lại đều đạt.
+- Chụp Chrome headless (dữ liệu thật qua API): `/don-hang-chi-tiet` (nút, hộp thoại dời 375px, hộp thoại hủy 1280px, sau khi gửi, chờ hoàn tiền), `/quan-tri/yeu-cau` (+ hộp thoại 375px), `/quan-tri/don-hang-chi-tiet` (+ hộp thoại hoàn tiền 375px), `/quan-tri/` ở 375/768/1280: **không trang nào cuộn ngang**. Đã sửa nút "Xử lý" bị xuống 2 dòng ở 1280px. Chạy xong đã `npm run db:reset` lại dữ liệu mẫu.
+
+**Lỗi còn tồn**
+- L30 (ALTER cho máy cũ), L31 (yêu cầu dời tới đợt bị hủy không tự đóng), L32 (email chưa gửi thật). Bước 7 (VNPay, F41) chưa làm, nút VNPay vẫn tắt.
+
+**Việc tiếp theo**
+- PHẦN 2: F15 + F38 – đánh giá sau chuyến đi và ẩn/hiện đánh giá.
+
+### 2026-12-26 – Rà soát tiến độ so với REQUIREMENTS.md (chỉ đọc, không sửa code)
+
+**Tính năng đã xong**
+- Không có tính năng mới. Đã đối chiếu từng mã F với code; code F17 đã commit (`0e1bbf7`), cây làm việc sạch, không có code làm dở.
+- Bắt buộc: 19 xong (F01–F03, F05–F10, F13, F17, F20, F22, F23, F26, F27, F31, F39, F40), 1 một phần (F21), 4 chưa làm (F12, F41, F14, F32).
+- Nên có: 4 xong (F11, F24, F25, F42), 1 một phần (F04: trang tĩnh xong, thiếu đánh giá; bài viết chưa lấy từ CSDL – L19), chưa làm F15, F34, F35, F38 và vai trò Marketing.
+- Nâng cao (F16, F18, F19, F28, F29, F30, F33, F36, F37): không làm, đúng phạm vi.
+
+**Việc đang làm dở**
+- Bước 8: còn F14 (yêu cầu hủy/dời) – chờ Bước 7.
+- Bước 9: còn F32 (duyệt hủy/dời) – làm cùng F14; F21 làm một phần, chờ nhóm chốt.
+- Bước 10: còn đánh giá (F15, F38), Marketing (F34, F35), rà soát bảo mật và kiểm thử cuối.
+
+**File đã tạo/sửa**
+- Sửa: `docs/PROGRESS.md` (bảng tổng quan Bước 9, 10; mục "Việc tiếp theo"; mục nhật ký này).
+
+**Quyết định quan trọng**
+- Ưu tiên Bước 7 (VNPay + email) trước mọi việc khác vì F14, F32, F15 cần đơn đã thanh toán thật.
+- F21: ghi nhận là "một phần" thay vì "xong" cho tới khi nhóm xác nhận cách làm hiện tại đạt tiêu chí nghiệm thu.
+
+**Lỗi còn tồn**
+- Không phát sinh lỗi mới; danh sách lỗi mở xem mục 2 (đáng chú ý trước Bước 7: L23, L26).
+
+**Việc tiếp theo**
+- Lập kế hoạch Bước 7 (F12, F41) và chờ nhóm duyệt. Thứ tự các bước sau xem mục 3.
 
 ### 2026-12-26 – F17: tạo tài khoản nhân viên với mật khẩu tạm; F24: khóa tài khoản có lý do (đóng L25)
 

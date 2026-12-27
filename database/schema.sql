@@ -171,6 +171,8 @@ CREATE TABLE don_dat (
   tien_thue           INT UNSIGNED NOT NULL DEFAULT 0,
   giam_gia            INT UNSIGNED NOT NULL DEFAULT 0,
   tong_tien           INT UNSIGNED NOT NULL,
+  so_tien_hoan        INT UNSIGNED NULL,           -- số tiền đã hoàn thủ công (nhân viên ghi nhận – F32)
+  ngay_hoan_tien      DATE NULL,                   -- ngày hoàn tiền thủ công
   trang_thai          ENUM('cho_thanh_toan','da_xac_nhan','het_han','da_huy','yeu_cau_huy_doi',
                            'can_hoan_tien','da_hoan_tien','hoan_thanh') NOT NULL DEFAULT 'cho_thanh_toan',
   het_han_luc         DATETIME NOT NULL,           -- hết giữ chỗ (BR-01)
@@ -247,6 +249,8 @@ CREATE TABLE yeu_cau_huy_doi (
   ngay_tao       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   ngay_xu_ly     DATETIME NULL,
   PRIMARY KEY (id),
+  KEY idx_ycd_don_trang_thai (don_dat_id, trang_thai),
+  KEY idx_ycd_trang_thai_ngay (trang_thai, ngay_tao),
   CONSTRAINT fk_ycd_don FOREIGN KEY (don_dat_id) REFERENCES don_dat (id),
   CONSTRAINT fk_ycd_lich_moi FOREIGN KEY (lich_moi_id) REFERENCES lich_khoi_hanh (id),
   CONSTRAINT fk_ycd_nguoi_xu_ly FOREIGN KEY (nguoi_xu_ly_id) REFERENCES nguoi_dung (id)

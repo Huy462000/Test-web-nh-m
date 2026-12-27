@@ -27,6 +27,9 @@
 </div>
 <p class="ad-muted" id="o-action-note"></p>
 <div class="row g-3" id="o-body" hidden>
+  <div class="col-12" id="o-request-col" hidden>
+    <section class="ad-card"><h2>Yêu cầu hủy/dời của khách</h2><div id="o-request"></div></section>
+  </div>
   <div class="col-12 col-lg-6">
     <section class="ad-card h-100"><h2>Tour và đợt khởi hành</h2><dl class="ad-info" id="o-tour"></dl></section>
   </div>
@@ -37,7 +40,7 @@
     <section class="ad-card h-100"><h2>Giá (server tính khi đặt)</h2><div id="o-price"></div></section>
   </div>
   <div class="col-12 col-lg-6">
-    <section class="ad-card h-100"><h2>Thanh toán VNPay</h2><div id="o-payments"></div></section>
+    <section class="ad-card h-100"><h2>Thanh toán VNPay</h2><div id="o-payments"></div><div id="o-refund"></div></section>
   </div>
   <div class="col-12">
     <section class="ad-card p-0"><h2 class="p-3 pb-0">Người đi</h2>
@@ -53,6 +56,33 @@
   </div>
   <div class="col-12 col-lg-6">
     <section class="ad-card"><h2>Lịch sử trạng thái</h2><ul class="ad-timeline" id="o-logs"></ul></section>
+  </div>
+</div>
+
+<!-- Ghi nhận hoàn tiền thủ công (F32): số tiền, ngày, ghi chú -->
+<div class="modal fade" id="refund-modal" tabindex="-1" aria-labelledby="refund-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="refund-form" novalidate>
+      <div class="modal-header"><h2 class="modal-title fs-5" id="refund-modal-title">Ghi nhận đã hoàn tiền</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body">
+        <div id="refund-alert"></div>
+        <p class="small">Hãy chắc chắn đã chuyển khoản hoàn tiền cho khách (làm thủ công ngoài hệ thống). Đơn sẽ chuyển sang <b>Đã hoàn tiền</b> và khách nhận email thông báo.</p>
+        <div class="row g-2">
+          <div class="col-12 col-sm-6"><label class="form-label" for="rf-so_tien_hoan">Số tiền đã hoàn (đồng) *</label>
+            <input class="form-control" id="rf-so_tien_hoan" type="number" min="1" step="1" inputmode="numeric" required>
+            <div class="form-text" id="rf-max"></div></div>
+          <div class="col-12 col-sm-6"><label class="form-label" for="rf-ngay_hoan_tien">Ngày hoàn *</label>
+            <input class="form-control" id="rf-ngay_hoan_tien" type="date" required></div>
+          <div class="col-12"><label class="form-label" for="rf-ly_do">Ghi chú * <span class="ad-muted">(3–200 ký tự, ví dụ: CK Vietcombank, mã GD…)</span></label>
+            <textarea class="form-control" id="rf-ly_do" rows="3" maxlength="200" required></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button type="submit" class="btn btn-primary" id="refund-save">Ghi nhận đã hoàn tiền</button>
+      </div>
+    </form>
   </div>
 </div>
 </main>

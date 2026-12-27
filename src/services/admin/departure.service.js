@@ -8,14 +8,17 @@
 //   - Đợt đã khởi hành hoặc đã hủy thì không sửa.
 //   - Hủy cả đợt (chỉ quan_tri, lần 2 – 2026-12-26): đơn chờ thanh toán → da_huy, đơn đã thanh toán → can_hoan_tien,
 //     tất cả qua bookingService.changeOrderStatus trong CÙNG 1 transaction; xong mới gửi email cho khách.
+//     Yêu cầu dời của đơn khác đang chờ muốn chuyển TỚI đợt này → tự từ chối, đơn về da_xac_nhan, email báo khách (L31, 2026-12-27).
 // Không đọc req/res; SQL nằm trong src/models/.
 const { pool } = require('../../config/db');
 const departureModel = require('../../models/departure.model');
 const tourModel = require('../../models/tour.model');
 const orderModel = require('../../models/order.model');
+const changeRequestModel = require('../../models/changeRequest.model');
 const travelerModel = require('../../models/traveler.model');
 const bookingService = require('../booking.service');
 const mailService = require('../mail.service');
+const changeRequestService = require('./changeRequest.service');
 const { todayVN } = require('../tour.service');
 const { toCsv } = require('../../utils/csv');
 const { formatVND } = require('../../utils/money');
@@ -292,6 +295,7 @@ async function setDepartureStatus(idParam, body = {}) {
 
 const CANCEL_REASON_MIN = 5;
 const CANCEL_REASON_MAX = 200; // ghi chú nhật ký tối đa 255 ký tự, trừ phần "Hủy cả đợt: "
+const MOVE_TARGET_CANCELLED = 'Đợt khởi hành mới đã bị hủy'; // lý do tự từ chối yêu cầu dời tới đợt bị hủy (L31)
 
 // Trạng thái mới của từng loại đơn khi hủy cả đợt
 const CANCEL_TARGET = {
@@ -344,13 +348,13 @@ function buildCancelEmail(order, dep, reason, newStatus) {
  * Hủy cả đợt khởi hành (chỉ Quản trị – route đã chặn).
  * 1 transaction: khóa đợt → đổi trạng thái từng đơn qua changeOrderStatus → đợt sang 'huy'.
  * Sau khi commit mới gửi email (lỗi gửi mail không làm hỏng việc hủy).
- * @returns {{dot: object, so_don_huy: number, so_don_can_hoan_tien: number, so_email_da_gui: number, so_email_loi: number}}
+ * @returns {{dot: object, so_don_huy: number, so_don_can_hoan_tien: number, so_yeu_cau_doi_tu_choi: number, so_email_da_gui: number, so_email_loi: number}}
  */
 async function cancelDeparture(idParam, body, actorId) {
   const id = parseId(idParam);
   const reason = validateCancelReason(body);
 
-  const { dep, changed } = await inTransaction(async (conn) => {
+  const { dep, changed, rejected } = await inTransaction(async (conn) => {
     if (!(await departureModel.lockById(id, conn))) throw appError(404, 'Không tìm thấy đợt khởi hành');
     const current = await departureModel.findAdminById(id, conn);
     assertCancellable(current);
@@ -362,8 +366,27 @@ async function cancelDeparture(idParam, body, actorId) {
       await bookingService.changeOrderStatus(o.id, to, actorId, { conn, note: 'Hủy cả đợt: ' + reason });
       done.push({ ...o, sang_trang_thai: to });
     }
+    // Yêu cầu hủy/dời đang chờ của các đơn này không cần xử lý nữa (F32): hủy → đồng ý, dời → từ chối
+    await changeRequestModel.closePendingByDeparture(id, { ghiChu: 'Đợt khởi hành bị hủy: ' + reason, nguoiXuLyId: actorId }, conn);
+
+    // L31: yêu cầu dời của đơn ở đợt KHÁC muốn chuyển tới đợt này → tự từ chối, đơn về da_xac_nhan (vẫn ở đợt cũ).
+    // Thứ tự khóa giống duyệt yêu cầu: đợt (đã khóa ở trên) → yêu cầu → đơn.
+    const rejected = [];
+    for (const r of await changeRequestModel.findPendingMovesTo(id, conn)) {
+      const locked = await changeRequestModel.lockById(r.id, conn);
+      if (!locked || locked.trang_thai !== 'cho_xu_ly') continue;
+      const order = await orderModel.lockById(locked.don_dat_id, conn);
+      if (order.trang_thai === 'yeu_cau_huy_doi') {
+        await bookingService.changeOrderStatus(order.id, 'da_xac_nhan', actorId, {
+          conn, note: 'Từ chối yêu cầu dời: ' + MOVE_TARGET_CANCELLED,
+        });
+      }
+      await changeRequestModel.markProcessed(r.id, { trangThai: 'tu_choi', ghiChu: MOVE_TARGET_CANCELLED, nguoiXuLyId: actorId }, conn);
+      rejected.push(r);
+    }
+
     await departureModel.setStatus(id, 'huy', conn);
-    return { dep: current, changed: done };
+    return { dep: current, changed: done, rejected };
   });
 
   // Gửi email sau khi đã lưu xong (chưa cấu hình Gmail thì mail.service in ra terminal)
@@ -372,13 +395,18 @@ async function cancelDeparture(idParam, body, actorId) {
     const mail = buildCancelEmail(o, dep, reason, o.sang_trang_thai);
     if (await mailService.sendMail({ to: o.email, ...mail })) sent += 1;
   }
+  for (const r of rejected) {
+    const mail = changeRequestService.buildResultEmail(r, 'tu_choi', MOVE_TARGET_CANCELLED);
+    if (await mailService.sendMail({ to: r.email, ...mail })) sent += 1;
+  }
 
   return {
     dot: await getDeparture(id),
     so_don_huy: changed.filter((o) => o.sang_trang_thai === 'da_huy').length,
     so_don_can_hoan_tien: changed.filter((o) => o.sang_trang_thai === 'can_hoan_tien').length,
+    so_yeu_cau_doi_tu_choi: rejected.length,
     so_email_da_gui: sent,
-    so_email_loi: changed.length - sent,
+    so_email_loi: changed.length + rejected.length - sent,
   };
 }
 

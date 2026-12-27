@@ -4,6 +4,7 @@
 // Không đọc req/res; SQL nằm trong src/models/.
 const reportModel = require('../../models/report.model');
 const consultationModel = require('../../models/consultation.model');
+const changeRequestModel = require('../../models/changeRequest.model');
 const { todayVN } = require('../tour.service');
 const { appError, toIntInRange, has } = require('./helpers');
 
@@ -77,7 +78,8 @@ async function getSummary(query = {}) {
 
 /** Số liệu nhỏ cho trang Tổng quan (cả 2 vai trò): số tư vấn mới. */
 async function getDashboardCounts() {
-  return { so_tu_van_moi: await consultationModel.countNew() };
+  const [tuVan, yeuCau] = await Promise.all([consultationModel.countNew(), changeRequestModel.countPending()]);
+  return { so_tu_van_moi: tuVan, so_yeu_cau_cho_xu_ly: yeuCau };
 }
 
 module.exports = { parseYear, buildMonthly, buildStatusCounts, percent, getSummary, getDashboardCounts };

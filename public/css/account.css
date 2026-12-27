@@ -37,6 +37,19 @@
 .acc-form input:focus{outline:2px solid #A7F0DD;border-color:#345C32}
 .acc-form input[readonly]{background:#f4f6f2;color:#718071}
 .acc-form input.is-invalid{border-color:#a23f22;background:#fff8f6}
+/* Hộp thoại yêu cầu hủy/dời (F14): ô chọn đợt + ô lý do dùng cùng kiểu với ô nhập */
+.acc-form select,.acc-form textarea{display:block;width:100%;padding:10px 12px;border:1px solid #dce4dc;border-radius:9px;background:#fbfcfa;color:#202923;font:inherit;font-size:14px;font-weight:400}
+.acc-form select{height:46px;padding-top:0;padding-bottom:0}
+.acc-form textarea{resize:vertical;min-height:90px}
+.acc-form select:focus,.acc-form textarea:focus{outline:2px solid #A7F0DD;border-color:#345C32}
+.acc-form select.is-invalid,.acc-form textarea.is-invalid{border-color:#a23f22;background:#fff8f6}
+.acc-form-single{grid-template-columns:1fr}
+.acc-request-money{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:#f4f6f2;font-size:14px}
+.acc-request-money b{color:#a43d08;white-space:nowrap}
+.acc-refund{color:#5b2a8c;font-weight:700}
+.acc-request-state{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#fff1e7;color:#b44407}
+.acc-request-state.is-dong_y{background:#e7f4ec;color:#1f6b3f}
+.acc-request-state.is-tu_choi{background:#eef0ed;color:#5f685f}
 .acc-hint{color:#778477;font-size:11px;font-weight:400;line-height:1.45}
 .acc-page .field-error{color:#a23f22;font-size:12px;font-weight:500}
 .acc-page .field-error:empty{display:none}

@@ -9,6 +9,7 @@ const orderModel = require('../models/order.model');
 const travelerModel = require('../models/traveler.model');
 const orderGearModel = require('../models/orderGear.model');
 const orderLogModel = require('../models/orderLog.model');
+const changeRequestModel = require('../models/changeRequest.model');
 const { isBookable, todayVN } = require('./tour.service');
 const { isPhone } = require('../utils/validators');
 const { generateBookingCode } = require('../utils/bookingCode');
@@ -327,6 +328,35 @@ async function createOrder({ userId, cart, body = {} }) {
   }
 }
 
+/* ================= BR-10: điều kiện gửi yêu cầu hủy/dời ================= */
+
+/**
+ * Lý do đơn KHÔNG gửi được yêu cầu hủy/dời (BR-10); gửi được → null.
+ * Hạn gửi: muộn nhất hôm trước ngày đi (hôm nay < ngày đi) – quyết định 2026-12-27.
+ * @param {{trang_thai:string, ngay_di:string}} order
+ * @param {boolean} hasPending đơn đang có yêu cầu 'cho_xu_ly'
+ */
+function changeRequestBlocker(order, hasPending = false, today = todayVN()) {
+  if (hasPending || order.trang_thai === 'yeu_cau_huy_doi') return 'Đơn đang có một yêu cầu hủy/dời chờ xử lý';
+  if (order.trang_thai !== 'da_xac_nhan') return 'Chỉ đơn đã xác nhận (đã thanh toán) mới gửi được yêu cầu hủy/dời';
+  if (!(today < order.ngay_di)) return 'Đã tới ngày khởi hành nên không gửi được yêu cầu hủy/dời';
+  return null;
+}
+
+/** Yêu cầu hủy/dời gần nhất hiện cho khách – không lộ tên/id nhân viên xử lý. */
+function toCustomerRequest(r) {
+  if (!r) return null;
+  return {
+    loai: r.loai,
+    trang_thai: r.trang_thai,
+    ly_do: r.ly_do,
+    lich_moi: r.lich_moi_id ? { ngay_di: r.lich_moi_ngay_di, ngay_ve: r.lich_moi_ngay_ve } : null,
+    ghi_chu_xu_ly: r.ghi_chu_xu_ly,
+    ngay_tao: r.ngay_tao,
+    ngay_xu_ly: r.ngay_xu_ly,
+  };
+}
+
 /* ================= Xem đơn ================= */
 
 /** Chi tiết 1 đơn của chính người dùng; mã sai hoặc đơn của người khác → null. */
@@ -334,10 +364,11 @@ async function getOrderForUser(maDon, userId) {
   if (typeof maDon !== 'string' || !/^TRK-[A-Z0-9]{8}$/.test(maDon)) return null;
   const o = await orderModel.findByMaDonForUser(maDon, userId);
   if (!o) return null;
-  const [nguoiDi, trangBi, logs] = await Promise.all([
+  const [nguoiDi, trangBi, logs, request] = await Promise.all([
     travelerModel.findByOrderId(o.id),
     orderGearModel.findByOrderId(o.id),
     orderLogModel.findByOrderId(o.id),
+    changeRequestModel.findLatestByOrderId(o.id),
   ]);
   const conHan = o.trang_thai === 'cho_thanh_toan' && Number(o.giay_con_lai) > 0;
   const num = (v) => Number(v);
@@ -361,6 +392,15 @@ async function getOrderForUser(maDon, userId) {
     trang_bi: trangBi.map((g) => ({ ...g, thanh_tien: g.don_gia * g.so_luong })),
     // Khách chỉ tự hủy được đơn đang chờ thanh toán và còn hạn giữ chỗ (BR-02)
     co_the_huy: conHan,
+    // Đơn đã thanh toán: gửi được yêu cầu hủy/dời không (BR-10) – server quyết định, trang chỉ hiện nút
+    co_the_yeu_cau: changeRequestBlocker(
+      { trang_thai: o.trang_thai, ngay_di: o.ngay_di },
+      Boolean(request && request.trang_thai === 'cho_xu_ly')
+    ) === null,
+    yeu_cau: toCustomerRequest(request),
+    // Hoàn tiền thủ công do nhân viên ghi nhận (F32)
+    so_tien_hoan: o.so_tien_hoan === null ? null : num(o.so_tien_hoan),
+    ngay_hoan_tien: o.ngay_hoan_tien,
     lich_su: logs.map((l) => ({
       tu_trang_thai: l.tu_trang_thai,
       sang_trang_thai: l.sang_trang_thai,
@@ -414,6 +454,7 @@ module.exports = {
   matchGear,
   validateTravelers,
   canTransition,
+  changeRequestBlocker,
   changeOrderStatus,
   expireOverdueOrders,
   createOrder,

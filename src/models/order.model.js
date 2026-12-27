@@ -48,7 +48,7 @@ async function findOverdueIds(limit = 100) {
 /** Khóa 1 đơn để đổi trạng thái (bắt buộc truyền conn của transaction). */
 async function lockById(id, conn) {
   const [rows] = await conn.execute(
-    'SELECT id, trang_thai, (het_han_luc <= NOW()) AS da_qua_han FROM don_dat WHERE id = ? FOR UPDATE',
+    'SELECT id, trang_thai, lich_khoi_hanh_id, so_nguoi, (het_han_luc <= NOW()) AS da_qua_han FROM don_dat WHERE id = ? FOR UPDATE',
     [id]
   );
   return rows[0] || null;
@@ -59,6 +59,16 @@ async function updateStatus(id, status, conn = pool) {
   await conn.execute('UPDATE don_dat SET trang_thai = ? WHERE id = ?', [status, id]);
 }
 
+/** Duyệt dời (F32): gắn đơn sang đợt mới. Giá giữ nguyên (quyết định 2026-12-27). */
+async function moveToDeparture(id, lichKhoiHanhId, conn = pool) {
+  await conn.execute('UPDATE don_dat SET lich_khoi_hanh_id = ? WHERE id = ?', [lichKhoiHanhId, id]);
+}
+
+/** Ghi nhận hoàn tiền thủ công: số tiền + ngày (ghi chú nằm trong nhat_ky_don). */
+async function setRefund(id, soTien, ngay, conn = pool) {
+  await conn.execute('UPDATE don_dat SET so_tien_hoan = ?, ngay_hoan_tien = ? WHERE id = ?', [soTien, ngay, id]);
+}
+
 /**
  * Chi tiết 1 đơn theo mã, CHỈ khi đơn thuộc về userId (khách chỉ xem được đơn của mình).
  * giay_con_lai: số giây còn giữ chỗ, tính bằng giờ CSDL (âm khi đã quá hạn).
@@ -66,14 +76,15 @@ async function updateStatus(id, status, conn = pool) {
 async function findByMaDonForUser(maDon, userId, conn = pool) {
   const [rows] = await conn.execute(
     `SELECT d.id, d.ma_don, d.hang_ve, d.so_nguoi, d.don_gia_ve, d.tien_ve, d.tien_thue, d.giam_gia, d.tong_tien,
-            d.trang_thai,
+            d.trang_thai, d.so_tien_hoan,
+            DATE_FORMAT(d.ngay_hoan_tien, '%Y-%m-%d') AS ngay_hoan_tien,
             DATE_FORMAT(d.het_han_luc, '%Y-%m-%d %H:%i:%s') AS het_han_luc,
             DATE_FORMAT(d.ngay_tao, '%Y-%m-%d %H:%i:%s') AS ngay_tao,
             TIMESTAMPDIFF(SECOND, NOW(), d.het_han_luc) AS giay_con_lai,
-            lk.id AS lich_khoi_hanh_id,
+            lk.id AS lich_khoi_hanh_id, lk.tour_id,
             DATE_FORMAT(lk.ngay_di, '%Y-%m-%d') AS ngay_di,
             DATE_FORMAT(lk.ngay_ve, '%Y-%m-%d') AS ngay_ve,
-            t.slug, t.ten_tour, t.tinh, t.cap_do, t.thoi_luong, t.anh_dai_dien
+            t.slug, t.ten_tour, t.tinh, t.cap_do, t.thoi_luong, t.anh_dai_dien, t.trang_thai AS tour_trang_thai
      FROM don_dat d
      JOIN lich_khoi_hanh lk ON lk.id = d.lich_khoi_hanh_id
      JOIN tour t ON t.id = lk.tour_id
@@ -209,7 +220,8 @@ async function countAdminList(f) {
 async function findAdminByMaDon(maDon, conn = pool) {
   const [rows] = await conn.execute(
     `SELECT d.id, d.ma_don, d.trang_thai, d.hang_ve, d.so_nguoi, d.don_gia_ve,
-            d.tien_ve, d.tien_thue, d.giam_gia, d.tong_tien, d.ghi_chu,
+            d.tien_ve, d.tien_thue, d.giam_gia, d.tong_tien, d.ghi_chu, d.so_tien_hoan,
+            DATE_FORMAT(d.ngay_hoan_tien, '%Y-%m-%d') AS ngay_hoan_tien,
             DATE_FORMAT(d.het_han_luc, '%Y-%m-%d %H:%i:%s') AS het_han_luc,
             DATE_FORMAT(d.dong_y_mien_tru_luc, '%Y-%m-%d %H:%i:%s') AS dong_y_mien_tru_luc,
             DATE_FORMAT(d.ngay_tao, '%Y-%m-%d %H:%i:%s') AS ngay_tao,
@@ -226,6 +238,7 @@ async function findAdminByMaDon(maDon, conn = pool) {
   if (!rows[0]) return null;
   const r = rows[0];
   ['so_nguoi', 'don_gia_ve', 'tien_ve', 'tien_thue', 'giam_gia', 'tong_tien'].forEach((k) => { r[k] = Number(r[k]); });
+  if (r.so_tien_hoan !== null) r.so_tien_hoan = Number(r.so_tien_hoan);
   return r;
 }
 
@@ -249,4 +262,5 @@ module.exports = {
   findAdminList, countAdminList, findAdminByMaDon, findActiveByDeparture,
   countByUser, listByUser, listCompletedByUser, findIdByMaDonForUser,
   existsMaDon, countCompletedByUser, create, findOverdueIds, lockById, updateStatus, findByMaDonForUser,
+  moveToDeparture, setRefund,
 };

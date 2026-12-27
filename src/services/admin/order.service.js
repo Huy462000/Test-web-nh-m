@@ -5,18 +5,24 @@
 //   - Nhân viên chỉ được làm 2 bước trong bảng BR-02 (cột "Nhân viên"):
 //       da_xac_nhan   → hoan_thanh   (chỉ khi đợt ĐÃ KẾT THÚC: ngày về trước hôm nay)
 //       can_hoan_tien → da_hoan_tien (ghi nhận đã hoàn tiền thủ công)
-//     Xác nhận đơn là việc của IPN VNPay; hủy đơn đã thanh toán chỉ qua "Hủy cả đợt" hoặc yêu cầu hủy (F32 – làm sau F14).
+//     Xác nhận đơn là việc của IPN VNPay; hủy đơn đã thanh toán chỉ qua "Hủy cả đợt" hoặc duyệt yêu cầu hủy (F32 –
+//     services/admin/changeRequest.service.js).
 //   - Bắt buộc nhập lý do (3–255 ký tự).
+//   - Ghi nhận hoàn tiền (F32, quyết định 2026-12-27): thêm số tiền đã hoàn (1..tổng tiền), ngày hoàn
+//     (từ ngày đặt tới hôm nay), ghi chú 3–200 ký tự; lưu so_tien_hoan, ngay_hoan_tien và gửi email cho khách.
 // Không đọc req/res; SQL nằm trong src/models/.
 const orderModel = require('../../models/order.model');
 const travelerModel = require('../../models/traveler.model');
 const orderGearModel = require('../../models/orderGear.model');
 const orderLogModel = require('../../models/orderLog.model');
 const paymentModel = require('../../models/payment.model');
+const changeRequestModel = require('../../models/changeRequest.model');
 const bookingService = require('../booking.service');
+const mailService = require('../mail.service');
 const { todayVN } = require('../tour.service');
+const { formatVND } = require('../../utils/money');
 const {
-  appError, toIntInRange, clean, has, parsePage, parseDateRange, parseSearch, pageResult,
+  appError, toIntInRange, isValidDate, clean, has, parsePage, parseDateRange, parseSearch, pageResult, inTransaction,
 } = require('./helpers');
 
 const PER_PAGE = 20;
@@ -32,6 +38,9 @@ const STAFF_ACTIONS = {
 };
 const REASON_MIN = 3;
 const REASON_MAX = 255;
+const REFUND_NOTE_MAX = 200; // ghi chú nhật ký tối đa 255 ký tự, chừa chỗ cho "Đã hoàn …đ ngày …"
+
+const fmtDate = (iso) => iso.split('-').reverse().join('/');
 
 /* ================= Hàm thuần (có test) ================= */
 
@@ -92,7 +101,44 @@ function validateStatusChange(body = {}, order, today = todayVN()) {
     const [y, m, d] = order.ngay_ve.split('-');
     throw appError(409, `Chỉ đánh dấu hoàn thành sau khi tour kết thúc (ngày về ${d}/${m}/${y})`);
   }
+  if (to === 'da_hoan_tien') return { to, note, refund: validateRefund(body, order, note, today) };
   return { to, note };
+}
+
+/**
+ * Thông tin hoàn tiền thủ công: số tiền 1..tổng tiền đơn, ngày từ ngày đặt tới hôm nay, ghi chú ≤ 200 ký tự.
+ * Sai → 400 kèm lỗi từng ô. @returns {{soTien:number, ngay:string}}
+ */
+function validateRefund(body, order, note, today = todayVN()) {
+  const errors = {};
+  const soTien = toIntInRange(body.so_tien_hoan, 1, Number(order.tong_tien));
+  if (!soTien) errors.so_tien_hoan = `Số tiền hoàn từ 1đ đến ${formatVND(order.tong_tien)} (tổng tiền đơn)`;
+
+  const ngay = body.ngay_hoan_tien;
+  const ngayDat = String(order.ngay_tao || '').slice(0, 10);
+  if (!isValidDate(ngay)) errors.ngay_hoan_tien = 'Vui lòng chọn ngày hoàn tiền';
+  else if (ngay > today) errors.ngay_hoan_tien = 'Ngày hoàn tiền không được sau hôm nay';
+  else if (ngayDat && ngay < ngayDat) errors.ngay_hoan_tien = 'Ngày hoàn tiền không được trước ngày đặt đơn';
+
+  if (note.length > REFUND_NOTE_MAX) errors.ly_do = `Ghi chú tối đa ${REFUND_NOTE_MAX} ký tự`;
+  if (Object.keys(errors).length) throw appError(400, 'Vui lòng kiểm tra lại thông tin hoàn tiền', errors);
+  return { soTien, ngay };
+}
+
+/** Email báo khách đã hoàn tiền (chữ thường, không HTML). */
+function buildRefundEmail(order, refund, note) {
+  return {
+    subject: `[Trekaholic] Đã hoàn tiền – đơn ${order.ma_don}`,
+    text: [
+      `Chào ${order.nguoi_dat},`,
+      '',
+      `Trekaholic đã hoàn ${formatVND(refund.soTien)} cho đơn ${order.ma_don} (tour "${order.ten_tour}") ngày ${fmtDate(refund.ngay)}.`,
+      `Ghi chú: ${note}`,
+      'Nếu sau vài ngày bạn chưa nhận được tiền, vui lòng trả lời email này hoặc gửi yêu cầu tư vấn trên website.',
+      '',
+      'Trekaholic',
+    ].join('\n'),
+  };
 }
 
 /** Nhãn người thực hiện trong nhật ký. */
@@ -115,11 +161,12 @@ async function getOrder(maDonParam) {
   const maDon = parseMaDon(maDonParam);
   const order = await orderModel.findAdminByMaDon(maDon);
   if (!order) throw appError(404, 'Không tìm thấy đơn');
-  const [nguoiDi, trangBi, thanhToan, logs] = await Promise.all([
+  const [nguoiDi, trangBi, thanhToan, logs, yeuCau] = await Promise.all([
     travelerModel.findByOrderId(order.id),
     orderGearModel.findByOrderId(order.id),
     paymentModel.findByOrderId(order.id),
     orderLogModel.findByOrderIdForAdmin(order.id),
+    changeRequestModel.findLatestByOrderId(order.id),
   ]);
   const { id, nguoi_dung_id: _uid, ...rest } = order; // không cần trả id nội bộ
   return {
@@ -132,6 +179,12 @@ async function getOrder(maDonParam) {
       ghi_chu: l.ghi_chu, ngay_tao: l.ngay_tao, nguoi_thuc_hien: actorText(l),
     })),
     hanh_dong: allowedActions(order),
+    // Yêu cầu hủy/dời gần nhất (F32) – duyệt ở /quan-tri/yeu-cau
+    yeu_cau: yeuCau ? {
+      id: yeuCau.id, loai: yeuCau.loai, trang_thai: yeuCau.trang_thai, ly_do: yeuCau.ly_do,
+      lich_moi_ngay_di: yeuCau.lich_moi_ngay_di, ghi_chu_xu_ly: yeuCau.ghi_chu_xu_ly,
+      nguoi_xu_ly: yeuCau.nguoi_xu_ly, ngay_tao: yeuCau.ngay_tao, ngay_xu_ly: yeuCau.ngay_xu_ly,
+    } : null,
   };
 }
 
@@ -140,15 +193,27 @@ async function changeStatus(maDonParam, body, actorId) {
   const maDon = parseMaDon(maDonParam);
   const order = await orderModel.findAdminByMaDon(maDon);
   if (!order) throw appError(404, 'Không tìm thấy đơn');
-  const { to, note } = validateStatusChange(body, order);
-  // changeOrderStatus khóa đơn và kiểm tra lại bước chuyển (phòng 2 người bấm cùng lúc)
-  await bookingService.changeOrderStatus(order.id, to, actorId, { note });
+  const { to, note, refund } = validateStatusChange(body, order);
+  if (!refund) {
+    // changeOrderStatus khóa đơn và kiểm tra lại bước chuyển (phòng 2 người bấm cùng lúc)
+    await bookingService.changeOrderStatus(order.id, to, actorId, { note });
+    return getOrder(maDon);
+  }
+
+  // Ghi nhận hoàn tiền: đổi trạng thái + lưu số tiền, ngày trong CÙNG 1 transaction
+  await inTransaction(async (conn) => {
+    await bookingService.changeOrderStatus(order.id, to, actorId, {
+      conn, note: `Đã hoàn ${formatVND(refund.soTien)} ngày ${fmtDate(refund.ngay)}. ${note}`,
+    });
+    await orderModel.setRefund(order.id, refund.soTien, refund.ngay, conn);
+  });
+  await mailService.sendMail({ to: order.email, ...buildRefundEmail(order, refund, note) });
   return getOrder(maDon);
 }
 
 module.exports = {
   // hàm thuần (test)
-  parseMaDon, parseListQuery, allowedActions, validateStatusChange, actorText, STAFF_ACTIONS,
+  parseMaDon, parseListQuery, allowedActions, validateStatusChange, validateRefund, buildRefundEmail, actorText, STAFF_ACTIONS,
   // nghiệp vụ
   listOrders, getOrder, changeStatus,
 };

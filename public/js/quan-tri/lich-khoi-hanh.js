@@ -100,7 +100,9 @@
     btn.disabled = true;
     try {
       const r = await api(`/api/admin/departures/${d.id}/cancel`, { method: 'POST', body: { ly_do: lyDo } });
-      let msg = `Đã hủy đợt "${name}": ${r.so_don_huy} đơn chờ thanh toán đã hủy, ${r.so_don_can_hoan_tien} đơn chờ hoàn tiền, đã gửi ${r.so_email_da_gui} email.`;
+      let msg = `Đã hủy đợt "${name}": ${r.so_don_huy} đơn chờ thanh toán đã hủy, ${r.so_don_can_hoan_tien} đơn chờ hoàn tiền`;
+      if (r.so_yeu_cau_doi_tu_choi) msg += `, tự từ chối ${r.so_yeu_cau_doi_tu_choi} yêu cầu dời tới đợt này`;
+      msg += `, đã gửi ${r.so_email_da_gui} email.`;
       if (r.so_email_loi) msg += ` ${r.so_email_loi} email gửi lỗi – hãy báo khách bằng điện thoại.`;
       Admin.notify(msg, r.so_email_loi ? 'warning' : 'success');
       load();

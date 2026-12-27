@@ -54,6 +54,10 @@
        <dt>Đặt lúc</dt><dd id="order-created"></dd>
       </dl>
      </section>
+     <section class="acc-panel" id="request-panel" hidden>
+      <h2>Yêu cầu hủy/dời</h2>
+      <div id="request-info"></div>
+     </section>
      <section class="acc-panel">
       <h2>Người đi</h2>
       <ol class="acc-people" id="order-people"></ol>
@@ -71,12 +75,51 @@
       <div id="sum-gear-list"></div>
       <div class="acc-row acc-discount" id="sum-discount-row" hidden><span>Ưu đãi khách cũ</span><span id="sum-discount"></span></div>
       <div class="acc-total"><span>Tổng tiền</span><b id="sum-total"></b></div>
+      <div class="acc-row acc-refund" id="sum-refund-row" hidden><span id="sum-refund-text">Đã hoàn tiền</span><span id="sum-refund"></span></div>
       <div class="acc-side-actions" id="pending-actions" hidden>
        <a class="acc-btn" id="continue-link" href="/xac-nhan-don">Tiếp tục thanh toán</a>
        <button class="acc-btn acc-btn-danger" type="button" id="cancel-button" data-bs-toggle="modal" data-bs-target="#cancel-modal">Hủy đơn</button>
       </div>
+      <!-- Đơn đã thanh toán, trước ngày đi (BR-10): gửi yêu cầu cho nhân viên duyệt -->
+      <div class="acc-side-actions" id="request-actions" hidden>
+       <button class="acc-btn acc-btn-outline" type="button" id="move-button">Yêu cầu dời ngày</button>
+       <button class="acc-btn acc-btn-danger" type="button" id="refund-button">Yêu cầu hủy</button>
+       <p class="acc-hint mb-0">Gửi muộn nhất hôm trước ngày khởi hành. Nhân viên Trekaholic xem xét và báo kết quả qua email.</p>
+      </div>
      </aside>
     </div>
+   </div>
+  </div>
+
+  <!-- Hộp thoại gửi yêu cầu hủy / dời ngày (F14) -->
+  <div class="modal fade" id="request-modal" tabindex="-1" aria-labelledby="request-modal-title" aria-hidden="true">
+   <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="request-form" novalidate>
+     <div class="modal-header">
+      <h2 class="modal-title fs-5" id="request-modal-title">Yêu cầu hủy đơn</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+     </div>
+     <div class="modal-body">
+      <div id="request-error" aria-live="polite"></div>
+      <div class="acc-request-money" id="request-money"></div>
+      <p class="small mb-3" id="request-policy"></p>
+      <div class="acc-form acc-form-single">
+       <label id="move-field">Đợt khởi hành mới *
+        <select id="request-dot" name="lich_moi_id"></select>
+        <span class="field-error" id="err-lich_moi_id"></span>
+       </label>
+       <label>Lý do *
+        <textarea id="request-reason" name="ly_do" rows="3" maxlength="500" required></textarea>
+        <span class="acc-hint">Từ 10 đến 500 ký tự.</span>
+        <span class="field-error" id="err-ly_do"></span>
+       </label>
+      </div>
+     </div>
+     <div class="modal-footer">
+      <button type="button" class="acc-btn acc-btn-outline" data-bs-dismiss="modal">Đóng</button>
+      <button type="submit" class="acc-btn" id="request-submit">Gửi yêu cầu</button>
+     </div>
+    </form>
    </div>
   </div>
 

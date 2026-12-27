@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yêu cầu hủy/dời | Quản trị Trekaholic</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<!-- Trang quản trị: khung (thanh trên, thanh bên, kiểm tra quyền) do /js/quan-tri/layout.js chèn vào.
+     Không dùng hiệu ứng .reveal (CLAUDE.md). Mọi dữ liệu từ API hiển thị bằng textContent. -->
+<body class="admin" data-page="yeu-cau">
+<header class="ad-top" id="ad-top"></header>
+<div class="ad-shell">
+<nav id="ad-side" tabindex="-1" aria-label="Menu quản trị"></nav>
+<main class="ad-main" id="ad-main" hidden>
+<div id="ad-alert" aria-live="polite"></div>
+<div class="ad-head"><h1>Yêu cầu hủy/dời</h1><span class="ad-muted" id="pending-count"></span></div>
+<form class="ad-card mb-3" id="filter-form">
+  <div class="row g-2 align-items-end">
+    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="f-trang_thai">Trạng thái</label>
+      <select class="form-select" id="f-trang_thai" name="trang_thai"><option value="">Tất cả</option><option value="cho_xu_ly">Chờ xử lý</option><option value="dong_y">Đã đồng ý</option><option value="tu_choi">Đã từ chối</option></select></div>
+    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="f-loai">Loại</label>
+      <select class="form-select" id="f-loai" name="loai"><option value="">Tất cả</option><option value="huy">Hủy đơn</option><option value="doi">Dời ngày</option></select></div>
+    <div class="col-12 col-md-2 d-grid"><button class="btn btn-outline-primary" type="submit">Lọc</button></div>
+  </div>
+</form>
+<div class="ad-card p-0">
+  <div class="table-responsive">
+    <table class="table ad-table table-hover">
+      <thead><tr><th>Ngày gửi</th><th>Đơn / khách</th><th>Tour, đợt hiện tại</th><th>Yêu cầu</th><th>Lý do của khách</th><th>Trạng thái</th><th class="text-end">Xử lý</th></tr></thead>
+      <tbody id="rq-rows"><tr><td colspan="7" class="ad-empty">Đang tải…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<p class="ad-muted mt-2">Yêu cầu chờ xử lý ở đầu danh sách. Duyệt hủy → đơn chuyển "Chờ hoàn tiền" (ghi nhận hoàn tiền ở trang chi tiết đơn); duyệt dời → đơn gắn sang đợt mới, giữ nguyên số tiền; từ chối → đơn trở lại "Đã xác nhận".</p>
+<div class="ad-pager" id="rq-pager"></div>
+
+<div class="modal fade" id="rq-modal" tabindex="-1" aria-labelledby="rq-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" id="rq-form" novalidate>
+      <div class="modal-header"><h2 class="modal-title fs-5" id="rq-modal-title">Xử lý yêu cầu</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body">
+        <div id="rq-form-alert"></div>
+        <dl class="ad-info mb-3" id="rq-detail"></dl>
+        <p class="small fw-semibold mb-1">Lý do của khách</p>
+        <p class="ad-note border rounded p-2 bg-light" id="rq-reason"></p>
+        <div id="rq-move-box" class="mb-3"></div>
+        <div id="rq-input-box">
+          <label class="form-label" for="r-ghi_chu">Ghi chú gửi khách <span class="ad-muted">(bắt buộc khi từ chối, 5–200 ký tự)</span></label>
+          <textarea class="form-control" id="r-ghi_chu" rows="3" maxlength="200"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer" id="rq-actions">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button type="button" class="btn btn-outline-danger" id="rq-reject">Từ chối</button>
+        <button type="button" class="btn btn-primary" id="rq-approve">Đồng ý</button>
+      </div>
+    </form>
+  </div>
+</div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/quan-tri/layout.js"></script>
+<script src="/js/quan-tri/yeu-cau.js"></script>
+</body>
+</html>

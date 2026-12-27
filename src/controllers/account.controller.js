@@ -1,8 +1,10 @@
 // API tài khoản khách (mọi route đã qua requireLogin – chỉ đọc/ghi dữ liệu của chính người đang đăng nhập):
 //   GET/PUT /api/account/profile, PUT /api/account/password,
-//   GET /api/account/orders, GET /api/account/orders/:maDon, GET /api/account/trips
+//   GET /api/account/orders, GET /api/account/orders/:maDon, GET /api/account/trips,
+//   GET /api/account/orders/:maDon/change-options, POST /api/account/orders/:maDon/change-request (F14)
 const accountService = require('../services/account.service');
 const bookingService = require('../services/booking.service');
+const changeRequestService = require('../services/changeRequest.service');
 const { sendOk, sendError } = require('../utils/response');
 
 // Lỗi nghiệp vụ (có status 4xx) → trả JSON lỗi; lỗi khác (CSDL…) → errorHandler trả 500
@@ -62,4 +64,24 @@ async function listTrips(req, res) {
   return sendOk(res, await accountService.listTrips(currentUserId(req)));
 }
 
-module.exports = { getProfile, updateProfile, changePassword, listOrders, getOrder, listTrips };
+// GET /api/account/orders/:maDon/change-options – số tiền đã trả + các đợt dời được (F14)
+async function getChangeOptions(req, res) {
+  try {
+    return sendOk(res, await changeRequestService.getChangeOptions(req.params.maDon, currentUserId(req)));
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+// POST /api/account/orders/:maDon/change-request  { loai: 'huy'|'doi', ly_do, lich_moi_id? } (F14, BR-10)
+async function submitChangeRequest(req, res) {
+  try {
+    return sendOk(res, await changeRequestService.submitRequest(req.params.maDon, currentUserId(req), req.body), 201);
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+module.exports = {
+  getProfile, updateProfile, changePassword, listOrders, getOrder, listTrips, getChangeOptions, submitChangeRequest,
+};

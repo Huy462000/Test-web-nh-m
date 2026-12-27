@@ -2,6 +2,8 @@
    quan-tri/don-hang-chi-tiet.js – chi tiết đơn (/quan-tri/don-hang-chi-tiet?ma=TRK-...) – F23
    - GET /api/admin/orders/:maDon (kèm hanh_dong: các bước nhân viên được bấm lúc này)
    - PATCH /api/admin/orders/:maDon/status { trang_thai, ly_do } – server kiểm tra lại theo BR-02.
+     Ghi nhận hoàn tiền (F32) gửi thêm { so_tien_hoan, ngay_hoan_tien } qua hộp thoại riêng.
+   - Yêu cầu hủy/dời gần nhất hiện ở đầu trang; duyệt ở /quan-tri/yeu-cau.
    ========================================================= */
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -31,14 +33,61 @@
 
   const ASK = {
     hoan_thanh: 'Đánh dấu đơn này là "Hoàn thành"? Khách sẽ thấy tour trong lịch sử và được ưu đãi khách cũ cho đơn sau.',
-    da_hoan_tien: 'Ghi nhận đã hoàn tiền cho đơn này? Hãy chắc chắn đã chuyển khoản hoàn tiền cho khách (làm thủ công ngoài hệ thống).',
   };
   const REASON_HINT = {
     hoan_thanh: 'Ghi chú (ví dụ: Đoàn đã về an toàn)',
-    da_hoan_tien: 'Thông tin hoàn tiền (ví dụ: CK 3.290.000đ ngày 26/12, mã GD…)',
   };
+  let currentOrder = null;
+
+  // Hôm nay theo giờ máy người dùng, dạng 'YYYY-MM-DD' (server kiểm tra lại theo giờ Việt Nam)
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  // ---------- Ghi nhận hoàn tiền: hộp thoại 3 ô ----------
+  const refundModal = $('refund-modal');
+  const refundForm = $('refund-form');
+  function openRefund() {
+    const o = currentOrder;
+    $('refund-alert').textContent = '';
+    Admin.showFieldErrors(refundForm, null);
+    $('rf-so_tien_hoan').value = o.tong_tien;     // điền sẵn tổng tiền, nhân viên sửa nếu hoàn một phần
+    $('rf-so_tien_hoan').max = o.tong_tien;
+    $('rf-max').textContent = 'Tối đa ' + formatVND(o.tong_tien) + ' (tổng tiền đơn)';
+    $('rf-ngay_hoan_tien').value = todayISO();
+    $('rf-ngay_hoan_tien').max = todayISO();
+    $('rf-ngay_hoan_tien').min = String(o.ngay_tao).slice(0, 10);
+    $('rf-ly_do').value = '';
+    bootstrap.Modal.getOrCreateInstance(refundModal).show();
+  }
+  refundForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('refund-save');
+    btn.disabled = true;
+    try {
+      const order = await api(`/api/admin/orders/${encodeURIComponent(maDon)}/status`, {
+        method: 'PATCH',
+        body: {
+          trang_thai: 'da_hoan_tien',
+          so_tien_hoan: Number($('rf-so_tien_hoan').value),
+          ngay_hoan_tien: $('rf-ngay_hoan_tien').value,
+          ly_do: $('rf-ly_do').value,
+        },
+      });
+      bootstrap.Modal.getOrCreateInstance(refundModal).hide();
+      Admin.notify('Đã ghi nhận hoàn tiền. Khách đã nhận email thông báo.');
+      render(order);
+    } catch (err) {
+      Admin.showFieldErrors(refundForm, err.errors, 'rf-');
+      showAlert($('refund-alert'), err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   async function runAction(a, btn) {
+    if (a.trang_thai === 'da_hoan_tien') { openRefund(); return; }
     const lyDo = await Admin.prompt(ASK[a.trang_thai], {
       title: a.nhan, label: REASON_HINT[a.trang_thai], okText: a.nhan, min: 3, max: 255,
     });
@@ -56,7 +105,33 @@
     }
   }
 
+  // Khối yêu cầu hủy/dời gần nhất
+  function renderRequest(o) {
+    const col = $('o-request-col');
+    const box = $('o-request');
+    box.textContent = '';
+    const r = o.yeu_cau;
+    col.hidden = !r;
+    if (!r) return;
+    const head = el('div', 'd-flex flex-wrap align-items-center gap-2 mb-2');
+    head.append(
+      el('b', '', r.loai === 'doi' ? `Dời ngày → ${formatDate(r.lich_moi_ngay_di)}` : 'Hủy đơn'),
+      Admin.badge(r.trang_thai, Admin.LABELS.trang_thai_yeu_cau[r.trang_thai] || r.trang_thai),
+      el('span', 'ad-muted', 'Gửi lúc ' + formatDateTime(r.ngay_tao))
+    );
+    box.appendChild(head);
+    box.appendChild(el('p', 'ad-note mb-2', 'Lý do của khách: ' + r.ly_do));
+    if (r.nguoi_xu_ly) box.appendChild(el('p', 'ad-muted mb-2', `Xử lý bởi ${r.nguoi_xu_ly} lúc ${formatDateTime(r.ngay_xu_ly)}${r.ghi_chu_xu_ly ? ': ' + r.ghi_chu_xu_ly : ''}`));
+    if (r.trang_thai === 'cho_xu_ly') {
+      const a = el('a', 'btn btn-sm btn-primary', 'Xử lý yêu cầu này');
+      a.href = '/quan-tri/yeu-cau?trang_thai=cho_xu_ly';
+      box.appendChild(a);
+    }
+  }
+
   function render(o) {
+    currentOrder = o;
+    renderRequest(o);
     document.title = `Đơn ${o.ma_don} | Quản trị Trekaholic`;
     $('o-ma').textContent = o.ma_don;
     const st = $('o-status');
@@ -75,7 +150,7 @@
     const note = {
       da_xac_nhan: 'Đánh dấu "Hoàn thành" được sau ngày về của tour.',
       cho_thanh_toan: 'Đơn đang chờ khách thanh toán qua VNPay (hệ thống tự xác nhận khi thanh toán thành công).',
-      yeu_cau_huy_doi: 'Duyệt yêu cầu hủy/dời (F32) sẽ có sau khi làm chức năng khách gửi yêu cầu (F14).',
+      yeu_cau_huy_doi: 'Khách đang chờ xử lý yêu cầu hủy/dời – duyệt hoặc từ chối ở mục "Yêu cầu hủy/dời".',
     }[o.trang_thai];
     $('o-action-note').textContent = o.hanh_dong.length ? '' : (note || 'Đơn ở trạng thái này không có thao tác nào.');
 
@@ -121,6 +196,14 @@
       row.append(left, right);
       pay.appendChild(row);
     });
+    // Hoàn tiền thủ công đã ghi nhận
+    const refund = $('o-refund');
+    refund.textContent = '';
+    if (o.so_tien_hoan !== null && o.so_tien_hoan !== undefined) {
+      const row = el('div', 'ad-money total mt-2');
+      row.append(el('span', '', 'Đã hoàn tiền ngày ' + formatDate(o.ngay_hoan_tien)), el('span', '', formatVND(o.so_tien_hoan)));
+      refund.appendChild(row);
+    }
 
     fillTable($('o-travelers'), o.nguoi_di, 5, 'Không có thông tin người đi.',
       (n, i) => [String(i + 1), n.ho_ten, String(n.nam_sinh), n.so_dien_thoai, n.lien_he_khan_cap]);

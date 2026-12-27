@@ -18,6 +18,7 @@
     { key: 'tour', href: '/quan-tri/tour', text: 'Tour' },
     { key: 'lich-khoi-hanh', href: '/quan-tri/lich-khoi-hanh', text: 'Đợt khởi hành' },
     { key: 'don-hang', href: '/quan-tri/don-hang', text: 'Đơn hàng' },
+    { key: 'yeu-cau', href: '/quan-tri/yeu-cau', text: 'Yêu cầu hủy/dời' },
     { key: 'tu-van', href: '/quan-tri/tu-van', text: 'Tư vấn' },
     { title: 'Quản trị', adminOnly: true },
     { key: 'nguoi-dung', href: '/quan-tri/nguoi-dung', text: 'Người dùng', adminOnly: true },
@@ -144,6 +145,8 @@
       vai_tro: { khach: 'Khách hàng', dieu_hanh: 'Điều hành & tư vấn', quan_tri: 'Quản trị hệ thống' },
       trang_thai_tk: { hoat_dong: 'Hoạt động', khoa: 'Đã khóa' },
       trang_thai_tu_van: { moi: 'Mới', dang_xu_ly: 'Đang xử lý', da_xu_ly: 'Đã xong' },
+      trang_thai_yeu_cau: { cho_xu_ly: 'Chờ xử lý', dong_y: 'Đã đồng ý', tu_choi: 'Đã từ chối' },
+      loai_yeu_cau: { huy: 'Hủy đơn', doi: 'Dời ngày' },
       ket_qua_tt: { thanh_cong: 'Thành công', that_bai: 'Thất bại' },
     },
 

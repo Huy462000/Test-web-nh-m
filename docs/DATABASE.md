@@ -152,6 +152,8 @@ Chỉ mục: (`tour_id`, `ngay_di`). Số chỗ trống **không lưu**, luôn t
 | tien_thue | INT UNSIGNED | NOT NULL, DEFAULT 0 | |
 | giam_gia | INT UNSIGNED | NOT NULL, DEFAULT 0 | BR-04 |
 | tong_tien | INT UNSIGNED | NOT NULL | |
+| so_tien_hoan | INT UNSIGNED | NULL | số tiền nhân viên đã hoàn thủ công (1..`tong_tien`), ghi khi chuyển `can_hoan_tien → da_hoan_tien` (F32, thêm 2026-12-27) |
+| ngay_hoan_tien | DATE | NULL | ngày hoàn tiền thủ công (thêm 2026-12-27); ghi chú hoàn tiền nằm trong `nhat_ky_don` |
 | trang_thai | ENUM('cho_thanh_toan','da_xac_nhan','het_han','da_huy','yeu_cau_huy_doi','can_hoan_tien','da_hoan_tien','hoan_thanh') | NOT NULL, DEFAULT 'cho_thanh_toan' | BR-02 |
 | het_han_luc | DATETIME | NOT NULL | thời điểm hết giữ chỗ (BR-01) |
 | dong_y_mien_tru_luc | DATETIME | NOT NULL | lúc tick đồng ý miễn trừ và xác nhận đủ sức khỏe |
@@ -160,6 +162,18 @@ Chỉ mục: (`tour_id`, `ngay_di`). Số chỗ trống **không lưu**, luôn t
 | ngay_cap_nhat | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | |
 
 Chỉ mục: (`lich_khoi_hanh_id`, `trang_thai`), (`nguoi_dung_id`), (`trang_thai`, `het_han_luc`).
+
+- Duyệt dời (F32) chỉ đổi `lich_khoi_hanh_id`; `don_gia_ve`, `tong_tien` **giữ nguyên** dù đợt mới có giá khác (quyết định 2026-12-27).
+
+Máy đã có CSDL cũ (chưa chạy lại `npm run db:reset`) thì chạy (thêm 2026-12-27):
+```sql
+ALTER TABLE don_dat
+  ADD COLUMN so_tien_hoan INT UNSIGNED NULL AFTER tong_tien,
+  ADD COLUMN ngay_hoan_tien DATE NULL AFTER so_tien_hoan;
+ALTER TABLE yeu_cau_huy_doi
+  ADD KEY idx_ycd_don_trang_thai (don_dat_id, trang_thai),
+  ADD KEY idx_ycd_trang_thai_ngay (trang_thai, ngay_tao);
+```
 
 ### 2.8. `nguoi_di` – thông tin từng người đi trong đơn
 | Cột | Kiểu | Ràng buộc | Ghi chú |
@@ -207,6 +221,12 @@ Không lưu thông tin sức khỏe, CCCD.
 | nguoi_xu_ly_id | INT UNSIGNED | NULL, FK → nguoi_dung.id | |
 | ngay_tao | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | |
 | ngay_xu_ly | DATETIME | NULL | |
+
+Chỉ mục (thêm 2026-12-27): (`don_dat_id`, `trang_thai`) – kiểm tra "mỗi đơn tối đa 1 yêu cầu `cho_xu_ly`"; (`trang_thai`, `ngay_tao`) – danh sách quản trị.
+
+- `ghi_chu_xu_ly`: ghi chú khi duyệt, hoặc lý do từ chối (bắt buộc) – **khách thấy** ở chi tiết đơn và trong email kết quả.
+- Hủy cả đợt: yêu cầu `cho_xu_ly` của các đơn trong đợt được đóng tự động (`huy` → `dong_y`, `doi` → `tu_choi`, ghi chú "Đợt khởi hành bị hủy: …").
+- Hủy cả đợt: yêu cầu dời `cho_xu_ly` có `lich_moi_id` = đợt bị hủy → `tu_choi`, ghi chú "Đợt khởi hành mới đã bị hủy" (L31, 2026-12-27).
 
 ### 2.12. `nhat_ky_don` – lịch sử đổi trạng thái đơn
 | Cột | Kiểu | Ràng buộc | Ghi chú |
@@ -300,6 +320,7 @@ GROUP BY lk.id, lk.so_cho;
   - `dieuhanh@trekaholic.local` – vai trò `dieu_hanh`
   - `khach1@trekaholic.local`, `khach2@trekaholic.local` – vai trò `khach`
 - **Vài đơn mẫu** ở các trạng thái khác nhau, trong đó `khach1` có 1 đơn `hoan_thanh` để thử lịch sử tour và ưu đãi khách cũ.
+- 3 đơn `da_xac_nhan` (mỗi đơn có 1 dòng `thanh_toan` thành công): khach1 – Tà Năng, khach2 – Bà Đen (11 người), khach2 – Bidoup 2 người (thêm 2026-12-27, tour có nhiều đợt để thử hủy/dời F14). Không có yêu cầu hủy/dời mẫu – tạo bằng thao tác thật khi demo.
 - Dữ liệu cá nhân trong seed là dữ liệu giả.
 
 ## 5. Ghi chú

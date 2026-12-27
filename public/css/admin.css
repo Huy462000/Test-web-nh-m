@@ -92,6 +92,10 @@ body.admin{font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:14px;back
 .ad-status.is-hoan_thanh{background:#0b5d3b;color:#fff}
 /* Tư vấn, tài khoản, thanh toán */
 .ad-status.is-moi{background:#fff1e7;color:#b44407}
+/* Yêu cầu hủy/dời (F32) */
+.ad-status.is-cho_xu_ly{background:#fff1e7;color:#b44407}
+.ad-status.is-dong_y{background:var(--ad-g2);color:var(--ad-g)}
+.ad-status.is-tu_choi{background:#eef0ed;color:#6b716d}
 .ad-status.is-dang_xu_ly{background:#e8f0fe;color:#1a4fa0}
 .ad-status.is-da_xu_ly,.ad-status.is-hoat_dong,.ad-status.is-thanh_cong{background:var(--ad-g2);color:var(--ad-g)}
 .ad-status.is-khoa,.ad-status.is-that_bai{background:#fdecea;color:#b42318}

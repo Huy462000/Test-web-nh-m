@@ -9,7 +9,7 @@
 //      (Bỏ qua phần này nếu mật khẩu demo trong .env không khớp CSDL – L13.)
 //   2. Hủy cả đợt: đơn cho_thanh_toan → da_huy, da_xac_nhan → can_hoan_tien, het_han giữ nguyên, đợt → huy,
 //      có nhật ký ghi người thực hiện + lý do, email in ra terminal; hủy lần 2 → 409.
-//   3. Đơn: hoàn thành trước ngày về → 409; sau ngày về → hoan_thanh; can_hoan_tien → da_hoan_tien.
+//   3. Đơn: hoàn thành trước ngày về → 409; sau ngày về → hoan_thanh; can_hoan_tien → da_hoan_tien (kèm số tiền, ngày hoàn).
 //   4. CSV người đi chỉ gồm đơn da_xac_nhan.
 //   5. Doanh thu theo tháng khớp câu SQL đếm tay.
 //   6. Tư vấn: đổi trạng thái + ghi chú, ghi người xử lý.
@@ -286,10 +286,14 @@ async function main() {
     /* ---------- 3. Đổi trạng thái đơn ---------- */
     console.log('\n3. Nhân viên đổi trạng thái đơn (qua changeOrderStatus)');
     await expectError(orderService.changeStatus(paid.ma, { trang_thai: 'da_hoan_tien' }, dieuHanh.id), 400, 'Ghi nhận hoàn tiền không có lý do → 400');
-    const refunded = await orderService.changeStatus(paid.ma, { trang_thai: 'da_hoan_tien', ly_do: 'CK hoàn 3.000.000đ' }, dieuHanh.id);
-    check(refunded.trang_thai === 'da_hoan_tien', `can_hoan_tien → da_hoan_tien (${paid.ma})`);
+    // F32 (2026-12-27): ghi nhận hoàn tiền bắt buộc số tiền + ngày hoàn
+    await expectError(orderService.changeStatus(paid.ma, { trang_thai: 'da_hoan_tien', ly_do: 'CK hoàn tiền' }, dieuHanh.id), 400, 'Ghi nhận hoàn tiền thiếu số tiền/ngày → 400');
+    const refunded = await orderService.changeStatus(paid.ma, {
+      trang_thai: 'da_hoan_tien', ly_do: 'CK hoàn tiền', so_tien_hoan: 1000000, ngay_hoan_tien: todayVN(),
+    }, dieuHanh.id);
+    check(refunded.trang_thai === 'da_hoan_tien' && refunded.so_tien_hoan === 1000000, `can_hoan_tien → da_hoan_tien, lưu số tiền hoàn (${paid.ma})`);
     const lastLog = refunded.nhat_ky[refunded.nhat_ky.length - 1];
-    check(lastLog.ghi_chu === 'CK hoàn 3.000.000đ' && /Điều hành/.test(lastLog.nguoi_thuc_hien), `Nhật ký: "${lastLog.nguoi_thuc_hien}" – "${lastLog.ghi_chu}"`);
+    check(lastLog.ghi_chu === `Đã hoàn 1.000.000đ ngày ${todayVN().split('-').reverse().join('/')}. CK hoàn tiền` && /Điều hành/.test(lastLog.nguoi_thuc_hien), `Nhật ký: "${lastLog.nguoi_thuc_hien}" – "${lastLog.ghi_chu}"`);
 
     const futureDep = await departureService.createDeparture({
       tour_id: tour.id, ngay_di: addDays(today, 500 + Math.floor(Math.random() * 90)),

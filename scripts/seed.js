@@ -194,6 +194,13 @@ async function main() {
       gear: [['Đèn đội đầu', 3]], loyalty: false,
       createdAt: addDays(now, -5), statuses: ['da_xac_nhan'], travelers: groupTravelers,
     });
+    // khach2 – đơn đã xác nhận 2 người, tour có nhiều đợt sắp tới → thử yêu cầu hủy/dời (F14, F32)
+    await createOrder(ctx, {
+      user: 'khach2', dep: tourInfo['bidoup-nui-ba'].departures[0], hang_ve: 'tron_goi', so_nguoi: 2,
+      gear: [['Gậy trekking', 2]], loyalty: false,
+      createdAt: addDays(now, -2), statuses: ['da_xac_nhan'],
+      travelers: [['Trần Thị Cúc', 1996], ['Phạm Gia Huy', 1994]],
+    });
     // khach2 – đơn đã hết hạn giữ chỗ (không thanh toán trong 15 phút)
     await createOrder(ctx, {
       user: 'khach2', dep: tourInfo['camping-bien-ho-coc'].departures[0], hang_ve: 'tu_tuc', so_nguoi: 2,

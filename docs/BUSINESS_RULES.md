@@ -30,6 +30,7 @@ Các quy tắc dưới đây được code trong `src/services/`. Mã BR-xx dùn
 | `da_xac_nhan` | `yeu_cau_huy_doi` | Khách | Trước ngày khởi hành |
 | `yeu_cau_huy_doi` | `da_xac_nhan` | Nhân viên | Từ chối yêu cầu, hoặc duyệt dời (đơn gắn sang đợt mới còn đủ chỗ) |
 | `yeu_cau_huy_doi` | `can_hoan_tien` | Nhân viên | Duyệt hủy |
+| `yeu_cau_huy_doi` | `da_xac_nhan` | Quản trị | Hủy cả đợt mà khách đang xin dời **tới** đợt đó: yêu cầu tự bị từ chối (thêm 2026-12-27, L31) |
 | `da_xac_nhan` | `can_hoan_tien` | Quản trị | Hủy cả đợt khởi hành |
 | `can_hoan_tien` | `da_hoan_tien` | Nhân viên | Ghi nhận đã hoàn tiền thủ công |
 | `da_xac_nhan` | `hoan_thanh` | Nhân viên | Sau ngày kết thúc tour |
@@ -85,3 +86,16 @@ Dạng `TRK-XXXXXXXX`: 8 ký tự gồm chữ in hoa và số, sinh ngẫu nhiê
 - Dời: chỉ chọn đợt khác **cùng tour**, đang `mo_ban`, còn đủ chỗ cho `so_nguoi` của đơn.
 - Mỗi đơn chỉ có tối đa 1 yêu cầu đang `cho_xu_ly`.
 - Hoàn tiền làm thủ công ngoài hệ thống; nhân viên chỉ ghi nhận trên hệ thống (BR-02).
+
+_Chi tiết chốt 2026-12-27 (F14, F32):_
+- **Hạn gửi:** muộn nhất hôm trước ngày đi (hôm nay < `ngay_di`); đúng ngày đi thì không gửi được. Khách **không** tự rút yêu cầu đang chờ.
+- **Lý do** của khách: 10–500 ký tự. Trong lúc chờ, đơn ở `yeu_cau_huy_doi` và **vẫn giữ chỗ** (BR-01).
+- **Tiền:** không có % hoàn hay phí tự động. Khi gửi yêu cầu hủy, trang chỉ hiện số tiền đã thanh toán và ghi "mức hoàn cụ thể nhân viên trao đổi". Dời ngày không thu phí; **giữ nguyên số tiền đã trả** dù đợt mới có giá khác.
+- **Ai xử lý:** Quản trị và Điều hành.
+  - Duyệt hủy → `can_hoan_tien` (chỗ được mở lại ngay).
+  - Duyệt dời → khóa cả 2 đợt (`FOR UPDATE`, id tăng dần), kiểm tra lại đợt mới còn đủ chỗ, gắn đơn sang đợt mới → `da_xac_nhan`. Đợt mới không còn đủ chỗ → báo lỗi, không đổi gì (nhân viên từ chối).
+  - Từ chối → `da_xac_nhan`, bắt buộc lý do 5–200 ký tự (khách thấy lý do).
+- **Ghi nhận hoàn tiền** (`can_hoan_tien → da_hoan_tien`): số tiền 1..`tong_tien`, ngày từ ngày đặt tới hôm nay, ghi chú 3–200 ký tự; lưu `so_tien_hoan`, `ngay_hoan_tien`.
+- **Email kết quả** gửi khách khi duyệt hủy, duyệt dời, từ chối, đã hoàn tiền (chưa cấu hình Gmail thì in ra terminal); gửi sau khi lưu xong, lỗi gửi không làm hỏng thao tác.
+- **Hủy cả đợt** khi đơn đang có yêu cầu chờ: đơn → `can_hoan_tien`, yêu cầu được đóng tự động.
+- **Hủy cả đợt** mà có đơn ở đợt khác đang xin dời **tới** đợt này: yêu cầu tự chuyển `tu_choi` với lý do "Đợt khởi hành mới đã bị hủy", đơn về `da_xac_nhan` (vẫn ở đợt cũ), gửi email báo khách (L31).
