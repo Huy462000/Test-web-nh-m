@@ -72,8 +72,9 @@ Ecommerce-Trekking-N2/
 │   │   ├── cart.routes.js        GET/PUT/DELETE /api/cart, GET /api/cart/count (số trên icon giỏ), GET /api/gear (trang bị cho thuê) (thêm 2026-12-26)
 │   │   ├── booking.routes.js     POST /api/bookings (tạo đơn, giữ chỗ), POST /api/bookings/:maDon/cancel
 │   │   ├── payment.routes.js     POST /api/payment/:maDon (tạo URL VNPay), GET /api/payment/vnpay-return, GET /api/payment/vnpay-ipn
+│   │                             (chưa có file – Bước 7, ghi chú 2026-12-27)
 │   │   ├── account.routes.js     GET/PUT /api/account/profile, PUT /api/account/password, GET /api/account/orders (?trang_thai=&page=), /orders/:maDon, /trips (thay cho /history – cập nhật 2026-12-26), GET /orders/:maDon/change-options + POST /orders/:maDon/change-request (F14 – đã làm 2026-12-27), POST /orders/:maDon/review (F15 – thêm 2026-12-27)
-│   │   ├── pages.routes.js       POST /api/consultations (gửi tư vấn)
+│   │   ├── pages.routes.js       POST /api/consultations (gửi tư vấn) – không có file, đã thay bằng consultation.routes.js (ghi chú 2026-12-27)
 │   │   ├── content.routes.js     GET /api/posts (?page=), /api/posts/:slug, /api/banners – công khai (F34, F35, thêm 2026-12-27)
 │   │   ├── consultation.routes.js GET /api/consultations/tours (tour cho ô chọn), POST /api/consultations (thay cho pages.routes.js – cập nhật 2026-12-26)
 │   │   └── admin/                /api/admin/... : dashboard, tours, departures, orders, requests, consultations, users, gear
@@ -106,6 +107,7 @@ Ecommerce-Trekking-N2/
 │   ├── controllers/
 │   │   ├── health.controller.js, tour.controller.js, auth.controller.js, cart.controller.js,
 │   │   ├── booking.controller.js, payment.controller.js, account.controller.js, page.controller.js
+│   │   │                         (payment.controller.js chưa có – Bước 7; page.controller.js không có – thay bằng consultation.controller.js; ghi chú 2026-12-27)
 │   │   ├── consultation.controller.js   tư vấn F07 + ô bẫy honeypot (thay cho page.controller.js – cập nhật 2026-12-26)
 │   │   └── admin/                một controller cho mỗi mục quản trị (đã có: tour.controller.js, departure.controller.js;
 │   │                              lần 2: order, consultation, user, report.controller.js + wrap.js bọc lỗi 4xx → JSON;
@@ -122,7 +124,7 @@ Ecommerce-Trekking-N2/
 │   │   ├── review.service.js     khách đánh giá đơn hoàn thành, điểm trung bình, danh sách công khai, tên rút gọn (F15, BR-11, thêm 2026-12-27)
 │   │   ├── post.service.js       bài viết đang hiện: danh sách, đọc bài + bài khác (F34, BR-12, thêm 2026-12-27)
 │   │   ├── banner.service.js     banner đang hiện ở trang chủ, kiểm tra liên kết nội bộ (F35, BR-12, thêm 2026-12-27)
-│   │   ├── payment.service.js    tạo URL VNPay, kiểm tra chữ ký, xử lý IPN
+│   │   ├── payment.service.js    tạo URL VNPay, kiểm tra chữ ký, xử lý IPN (chưa có file – Bước 7, ghi chú 2026-12-27)
 │   │   ├── mail.service.js       gửi email bằng Nodemailer
 │   │   └── admin/                nghiệp vụ trang quản trị (đã có: tour.service.js – F20, BR-05; departure.service.js – F22, F26 + hủy cả đợt, CSV F27;
 │   │                              lần 2: order.service.js – F23, consultation.service.js – F31, user.service.js – F17/F24, report.service.js – F25,
@@ -152,11 +154,11 @@ Ecommerce-Trekking-N2/
 │   ├── index.html, tours.html, 404.html, 500.html
 │   ├── tour-chi-tiet.html, dang-nhap.html, dang-ky.html, quen-mat-khau.html, dat-lai-mat-khau.html,
 │   ├── doi-mat-khau.html         đổi mật khẩu tạm ở lần đăng nhập đầu của nhân viên (F17, thêm 2026-12-26; dùng auth.css)
-│   ├── gio-hang.html, dat-tour.html, xac-nhan-don.html (thay cho thanh-toan.html – cập nhật 2026-12-26), ket-qua-thanh-toan.html,
+│   ├── gio-hang.html, dat-tour.html, xac-nhan-don.html (thay cho thanh-toan.html – cập nhật 2026-12-26), ket-qua-thanh-toan.html (chưa có – Bước 7),
 │   ├── tai-khoan.html, don-hang.html, don-hang-chi-tiet.html (thay cho chi-tiet-don.html – cập nhật 2026-12-26), lich-su-tour.html,
 │   ├── tu-van.html, chinh-sach.html, cau-hoi-thuong-gap.html, gioi-thieu.html, tin-tuc.html (thêm 2026-12-26: bài viết mẫu dạng tĩnh; 2026-12-27: lấy từ /api/posts),
 │   ├── tin-tuc-chi-tiet.html     đọc 1 bài viết ?slug= (F34, thêm 2026-12-27)
-│   ├── quan-tri/                 các trang quản trị (index.html, tour.html, lich-khoi-hanh.html, don-dat.html…)
+│   ├── quan-tri/                 các trang quản trị (index.html, tour.html, lich-khoi-hanh.html, don-dat.html…; thực tế tên là don-hang.html – ghi chú 2026-12-27)
 │   │                             (đã có 2026-12-26: index.html, tour.html, tour-sua.html, lich-khoi-hanh.html; CSS riêng css/admin.css,
 │   │                              JS trong js/quan-tri/: layout.js (khung + kiểm tra vai trò), tong-quan.js, tour.js, tour-sua.js, lich-khoi-hanh.js)
 │   │                             (lần 2 – 2026-12-26: don-hang.html, don-hang-chi-tiet.html, tu-van.html, nguoi-dung.html, thong-ke.html + JS cùng tên)

@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-27 (Phần 4 – rà soát và hoàn thiện; trước đó: vai trò Marketing + F34 bài viết + F35 banner, F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
+Cập nhật lần cuối: 2026-12-27 (Phần 5 – tài liệu; trước đó: Phần 4 – rà soát và hoàn thiện; trước đó: vai trò Marketing + F34 bài viết + F35 banner, F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -27,6 +27,51 @@ Cập nhật lần cuối: 2026-12-27 (Phần 4 – rà soát và hoàn thiện;
 | 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9; F11 bắt buộc tick + F42 ưu đãi khách cũ 5% đã xong từ Bước 6. F15 đánh giá sau chuyến + F38 ẩn/hiện đánh giá + phần đánh giá của F04 xong 2026-12-27. Vai trò Marketing + F34 bài viết + F35 banner xong 2026-12-27. Phần 4 – rà soát bảo mật, L09, kiểm thử HTTP, chụp mọi trang xong 2026-12-27. Còn: Phần 5 tài liệu, Bước 7) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
+
+**Trạng thái theo mã chức năng (thêm 2026-12-27 – Phần 5, đối chiếu REQUIREMENTS.md mục 4):**
+
+| Mã | Chức năng | Ưu tiên | Trạng thái |
+|---|---|---|---|
+| F01 | Xem danh sách tour | Bắt buộc | Xong |
+| F02 | Chi tiết tour + lịch khởi hành, số chỗ trống | Bắt buộc | Xong |
+| F03 | Tìm kiếm, lọc kết hợp | Bắt buộc | Xong |
+| F04 | Chính sách, FAQ, blog, đánh giá | Nên có | Xong |
+| F05 | Đăng ký | Bắt buộc | Xong |
+| F06 | Đăng nhập, quên mật khẩu | Bắt buộc | Xong (giới hạn số lần – L09, L38) |
+| F07 | Gửi yêu cầu tư vấn | Bắt buộc | Xong |
+| F08 | Hồ sơ cá nhân | Bắt buộc | Xong |
+| F09 | Chọn đợt, số người, hạng vé, trang bị | Bắt buộc | Xong |
+| F10 | Đặt chỗ, tự tính giá | Bắt buộc | Xong |
+| F11 | Xác nhận miễn trừ trách nhiệm | Nên có | Xong |
+| F12 | Thanh toán VNPay Sandbox | Bắt buộc | **Chưa làm** (Bước 7) |
+| F13 | Theo dõi đơn, lịch sử tour | Bắt buộc | Xong |
+| F14 | Yêu cầu hủy/dời | Bắt buộc | Xong |
+| F15 | Đánh giá sau chuyến | Nên có | Xong |
+| F16 | Tích lũy lượt đi, hạng | Nâng cao | Không làm |
+| F17 | Tài khoản nội bộ, phân quyền | Bắt buộc | Xong |
+| F18, F19 | Cấu hình hệ thống; nhật ký, sao lưu | Nâng cao | Không làm |
+| F20 | Quản lý tour | Bắt buộc | Xong |
+| F21 | Quản lý danh mục | Bắt buộc | Một phần (cấp độ cố định BR-05; tỉnh/miền nhập trong form tour – chờ nhóm chốt) |
+| F22 | Lịch khởi hành và giá | Bắt buộc | Xong |
+| F23 | Quản lý đơn đặt | Bắt buộc | Xong |
+| F24 | Khóa tài khoản khách | Nên có | Xong |
+| F25 | Báo cáo thống kê | Nên có | Xong (tính theo ngày đặt – L26) |
+| F26 | Mở/đóng/hoãn đợt | Bắt buộc | Xong |
+| F27 | Danh sách khách theo chuyến | Bắt buộc | Xong (CSV) |
+| F28, F29, F30 | Phân bổ hậu cần; thông báo hàng loạt; tạo đơn thay khách | Nâng cao | Không làm |
+| F31 | Trả lời yêu cầu tư vấn | Bắt buộc | Xong |
+| F32 | Xử lý yêu cầu hủy/dời | Bắt buộc | Xong |
+| F33 | Xử lý khiếu nại | Nâng cao | Không làm |
+| F34 | Bài viết kinh nghiệm | Nên có | Xong |
+| F35 | Banner trang chủ | Nên có | Xong |
+| F36, F37 | Mã giảm giá; SEO | Nâng cao | Không làm |
+| F38 | Duyệt / ẩn đánh giá | Nên có | Xong |
+| F39 | Giỏ hàng | Bắt buộc | Xong |
+| F40 | Giữ chỗ 15 phút | Bắt buộc | Xong |
+| F41 | Email xác nhận đơn | Bắt buộc | **Chưa làm** (Bước 7) |
+| F42 | Ưu đãi khách cũ | Nên có | Xong |
+
+Còn lại mức Bắt buộc: **F12, F41** (Bước 7) và F21 (một phần).
 
 ## 2. Lỗi còn tồn (tổng hợp)
 
@@ -78,7 +123,7 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - ~~Phần 2 – F15 + F38 đánh giá sau chuyến đi, ẩn/hiện đánh giá~~: đã xong 2026-12-27.
 - ~~Phần 3 – vai trò Marketing + F34 bài viết + F35 banner trang chủ~~: đã xong 2026-12-27.
 - ~~**Phần 4 – rà soát và hoàn thiện:** rà soát `/ra-soat` (phân quyền mọi API, kiểm tra dữ liệu vào, tham số SQL, upload, thông báo lỗi, session/cookie); sửa L09 (giới hạn "Quên mật khẩu") nếu không cần thư viện mới; kiểm thử HTTP (tạo tour + tải ảnh – L21, đặt tour đầu–cuối, hủy/dời, đánh giá, quản trị); chụp mọi trang ở 375/768/1280 kể cả `tour.html`, `tour-sua.html` (L20) và sửa lỗi bố cục; liệt kê nội dung giữ chỗ (ảnh tour, liên hệ ở footer, số liệu trang Giới thiệu).~~ Đã xong 2026-12-27.
-- **Phần 5 – tài liệu (tiếp theo, chờ nhóm xác nhận Phần 4):** README.md (giới thiệu, công nghệ, cài đặt từ đầu với Node + XAMPP + `.env` + `db:reset`, tài khoản demo theo vai trò, cấu trúc thư mục, chức năng, giới hạn); cập nhật PROGRESS.md (bảng tổng quan đầy đủ), ARCHITECTURE.md, DATABASE.md, BUSINESS_RULES.md; tạo `docs/DEMO_SCRIPT.md` (kịch bản demo 10 phút theo vai trò).
+- ~~**Phần 5 – tài liệu:** README.md (giới thiệu, công nghệ, cài đặt từ đầu với Node + XAMPP + `.env` + `db:reset`, tài khoản demo theo vai trò, cấu trúc thư mục, chức năng, giới hạn); cập nhật PROGRESS.md (bảng tổng quan đầy đủ), ARCHITECTURE.md, DATABASE.md, BUSINESS_RULES.md; tạo `docs/DEMO_SCRIPT.md` (kịch bản demo 10 phút theo vai trò).~~ Đã xong 2026-12-27 (`docs/user-roles.md` được điền thêm). Tiếp theo: Bước 7 – VNPay + F41 (khi nhóm sẵn sàng).
 
 **Thứ tự đề xuất (rà soát 2026-12-26):**
 1. Bước 7 – F12 VNPay Sandbox + F41 email xác nhận (chặn F14, F32, F15). Đề xuất thêm bước `da_huy → can_hoan_tien` vào BR-02 cho L23; xong thì đổi doanh thu F25 sang ngày thanh toán (L26).
@@ -103,6 +148,29 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
 
 ## 4. Nhật ký tính năng
+
+### 2026-12-27 – Phần 5: tài liệu (README, DEMO_SCRIPT, vai trò, đối chiếu tài liệu kỹ thuật)
+**Tính năng đã xong**
+- `README.md` (sửa tại chỗ, không xóa mục cũ): bảng trạng thái chức năng (ghi rõ F12, F41 chưa làm); "Công nghệ dự kiến" → "Công nghệ"; cách cài từ đầu (XAMPP, bảng giải thích biến `.env` gồm `NODE_ENV`, `TRUST_PROXY`, `DEMO_PASSWORD`; 18 bảng); lỗi thường gặp; 5 tài khoản demo kèm việc dùng để thử; chạy kiểm thử (`npm test` + 7 script); chạy qua ngrok; mục 8 cấu trúc thư mục rút gọn; mục 9 giới hạn hiện tại; thêm link tài liệu kỹ thuật.
+- Tạo `docs/DEMO_SCRIPT.md`: chuẩn bị (3 cửa sổ trình duyệt cho 3 phiên, `db:reset` ngay trước demo, dự phòng mất mạng), kịch bản 10 phút 6 phần theo vai trò (bấm gì – nói gì), câu hỏi hay gặp kèm chỗ xem, xử lý sự cố.
+- Điền `docs/user-roles.md` (trước đây trống): quyền từng vai trò, trang vào được, việc không được làm – đối chiếu với routes, `requireRole`, `departure.service.buildUpdate`, `order.service.STAFF_ACTIONS`, menu `js/quan-tri/layout.js`.
+- Đối chiếu tài liệu kỹ thuật với code:
+  - `docs/DATABASE.md` ↔ `database/schema.sql`: 18 bảng, mọi cột và giá trị ENUM khớp; số liệu seed mục 4 khớp CSDL (30 tour 10/8/12, 3–4 đợt/tour, 12–20 chỗ, 6 trang bị, 5 đơn mẫu) – không cần sửa.
+  - `docs/BUSINESS_RULES.md`: ngưỡng BR-05 (`utils/level.js`), giảm 5% làm tròn nghìn (BR-04), 1.000 ký tự nhận xét, 5 đánh giá/lần, 6 bài/trang, tối đa 20 banner, lý do hủy/dời 10–500 – khớp code, không cần sửa.
+  - `docs/ARCHITECTURE.md`: ghi chú các file trong cây thư mục **chưa có** (`payment.routes/controller/service.js`, `ket-qua-thanh-toan.html` – Bước 7) hoặc **đã thay** (`pages.routes.js`, `page.controller.js` → consultation; `don-dat.html` → `don-hang.html`).
+- Bảng "Trạng thái theo mã chức năng" F01–F42 ở mục 1 của file này.
+
+**File đã tạo/sửa**
+- Tạo: `docs/DEMO_SCRIPT.md`. Điền: `docs/user-roles.md` (file có sẵn, trước đó rỗng).
+- Sửa: `README.md`, `docs/ARCHITECTURE.md` (ghi chú cây thư mục), file này. Không sửa code.
+
+**Quyết định quan trọng**
+- README và tài liệu chỉ thêm/sửa tại chỗ kèm ghi chú ngày, không ghi đè (CLAUDE.md).
+- Kịch bản demo **không** có bước thanh toán; tranh chỗ cuối dùng đợt "Còn 1 chỗ" của Núi Bà Đen, hủy/dời dùng đơn Bidoup của khach2, đánh giá dùng đơn Lảo Thẩn hoàn thành của khach1.
+
+**Lỗi còn tồn:** không phát sinh lỗi mới. Vẫn mở: L37, L05, L19, L16, L26 và Bước 7 (F12, F41); F21 một phần.
+
+**Việc tiếp theo:** nhóm tập theo `docs/DEMO_SCRIPT.md` (chạy `npm run db:reset` trước); sau đó Bước 7 – VNPay Sandbox + email xác nhận (lưu ý L23, L26, L37).
 
 ### 2026-12-27 – Phần 4: rà soát bảo mật, L09, kiểm thử HTTP, chụp mọi trang
 **Tính năng đã xong**
