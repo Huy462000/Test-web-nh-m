@@ -5,6 +5,8 @@ const bcrypt = require('bcrypt');
 const userModel = require('../models/user.model');
 const orderModel = require('../models/order.model');
 const passwordResetModel = require('../models/passwordReset.model');
+const reviewModel = require('../models/review.model');
+const { toOwnReview } = require('./review.service');
 const { isPhone, isStrongPassword } = require('../utils/validators');
 
 const BCRYPT_COST = 10;
@@ -147,6 +149,8 @@ async function listOrders(userId, query) {
 /** Các chuyến đã hoàn thành + tổng số chuyến. */
 async function listTrips(userId) {
   const rows = await orderModel.listCompletedByUser(userId);
+  // Đánh giá của chính khách cho từng chuyến (F15) – null = chưa đánh giá, hiện nút "Đánh giá chuyến đi"
+  const reviews = await reviewModel.findByOrderIds(rows.map((r) => r.id));
   return {
     tong_so_chuyen: rows.length,
     items: rows.map((r) => ({
@@ -162,6 +166,7 @@ async function listTrips(userId) {
       so_nguoi: Number(r.so_nguoi),
       ngay_di: r.ngay_di,
       ngay_ve: r.ngay_ve,
+      danh_gia: toOwnReview(reviews.get(r.id)),
     })),
   };
 }

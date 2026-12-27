@@ -1,9 +1,11 @@
-// Nghiệp vụ xem tour: tìm kiếm, lọc, phân trang, chi tiết tour + số chỗ trống (F01, F02, F03).
+// Nghiệp vụ xem tour: tìm kiếm, lọc, phân trang, chi tiết tour + số chỗ trống (F01, F02, F03),
+// kèm điểm đánh giá trung bình + số đánh giá đang hiện (F15, BR-11).
 // Không đọc req/res; SQL nằm trong src/models/.
 const tourModel = require('../models/tour.model');
 const departureModel = require('../models/departure.model');
 const itineraryModel = require('../models/itinerary.model');
 const tourImageModel = require('../models/tourImage.model');
+const reviewService = require('./review.service');
 
 // Giá trị hợp lệ (khớp ENUM trong docs/DATABASE.md) kèm nhãn tiếng Việt cho bộ lọc
 const LOAI_HINH = { trekking: 'Trekking', hiking: 'Hiking', camping: 'Cắm trại' };
@@ -141,7 +143,7 @@ function splitLines(text) {
 }
 
 // Ép các cột số (DECIMAL/SUM mysql2 trả về chuỗi) sang số
-function toCard(row, nearest) {
+function toCard(row, nearest, rating) {
   return {
     slug: row.slug,
     ten_tour: row.ten_tour,
@@ -158,6 +160,9 @@ function toCard(row, nearest) {
     noi_bat: Number(row.noi_bat),
     gia_tu: Number(row.gia_tu),
     dot_gan_nhat: nearest ? { ngay_di: nearest.ngay_di, so_cho_trong: nearest.so_cho_trong } : null,
+    // Chưa có đánh giá → diem_tb null, so_danh_gia 0 (trang không hiện số giả)
+    diem_tb: rating ? rating.diem_tb : null,
+    so_danh_gia: rating ? rating.so_danh_gia : 0,
   };
 }
 
@@ -170,7 +175,11 @@ async function listTours(query) {
   ]);
 
   // Lấy các đợt sắp tới của những tour trong trang này (1 câu SQL) để tìm đợt gần nhất còn chỗ
-  const departures = await departureModel.findUpcomingWithSeats(rows.map((r) => r.id));
+  const ids = rows.map((r) => r.id);
+  const [departures, ratings] = await Promise.all([
+    departureModel.findUpcomingWithSeats(ids),
+    reviewService.ratingsForTours(ids),
+  ]);
   const today = todayVN();
   const nearestByTour = new Map();
   for (const dep of departures) {
@@ -178,7 +187,7 @@ async function listTours(query) {
   }
 
   return {
-    tours: rows.map((r) => toCard(r, nearestByTour.get(r.id))),
+    tours: rows.map((r) => toCard(r, nearestByTour.get(r.id), ratings.get(r.id))),
     tong,
     trang: filters.page,
     moi_trang: filters.limit,
@@ -194,11 +203,13 @@ async function getTourDetail(slug) {
   const tour = await tourModel.findBySlug(slug);
   if (!tour) return null;
 
-  const [lichTrinh, anh, departures] = await Promise.all([
+  const [lichTrinh, anh, departures, ratings] = await Promise.all([
     itineraryModel.findByTourId(tour.id),
     tourImageModel.findByTourId(tour.id),
     departureModel.findUpcomingWithSeats([tour.id]),
+    reviewService.ratingsForTours([tour.id]),
   ]);
+  const rating = ratings.get(tour.id);
   const today = todayVN();
 
   return {
@@ -222,6 +233,8 @@ async function getTourDetail(slug) {
     khong_bao_gom: splitLines(tour.khong_bao_gom),
     chuan_bi: splitLines(tour.chuan_bi),
     anh_dai_dien: tour.anh_dai_dien,
+    diem_tb: rating ? rating.diem_tb : null,
+    so_danh_gia: rating ? rating.so_danh_gia : 0,
     lich_trinh: lichTrinh,
     anh,
     lich_khoi_hanh: departures.map((d) => ({

@@ -139,6 +139,19 @@ function el(tag, className, text) {
 }
 
 /** Hiện thông báo lỗi (alert Bootstrap) vào khung `container`, thay nội dung cũ. */
+/**
+ * Dòng điểm đánh giá trên thẻ tour (F15): "★ 4,8 (12 đánh giá)" theo .tour-rating của bản nháp.
+ * Tour chưa có đánh giá → trả về null (không hiện dòng nào). Điểm do server tính.
+ */
+function tourRating(tour, className = 'tour-rating') {
+  if (!tour || !(tour.so_danh_gia > 0)) return null;
+  const box = el('div', className);
+  const score = Number(tour.diem_tb).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  box.append(el('span', null, '★'), document.createTextNode(score + ' '), el('small', null, '(' + tour.so_danh_gia + ' đánh giá)'));
+  box.setAttribute('aria-label', 'Điểm đánh giá ' + score + ' trên 5, ' + tour.so_danh_gia + ' đánh giá');
+  return box;
+}
+
 function showAlert(container, message, type = 'danger') {
   if (!container) return;
   container.textContent = '';

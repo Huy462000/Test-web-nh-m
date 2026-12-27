@@ -47,6 +47,44 @@
     <div class="acc-orders" id="trips-list"></div>
    </section>
   </div>
+
+  <!-- Modal đánh giá chuyến đi (F15, BR-11): 5 sao dạng radio để dùng được bằng bàn phím -->
+  <div class="modal fade" id="review-modal" tabindex="-1" aria-labelledby="review-modal-title" aria-hidden="true">
+   <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="review-form" novalidate>
+     <div class="modal-header">
+      <h2 class="modal-title fs-5" id="review-modal-title">Đánh giá chuyến đi</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+     </div>
+     <div class="modal-body">
+      <div id="review-error" aria-live="polite"></div>
+      <p class="small mb-3" id="review-tour"></p>
+      <div class="acc-form acc-form-single">
+       <fieldset class="acc-stars-field">
+        <legend>Chấm điểm *</legend>
+        <div class="acc-stars" id="review-stars">
+         <input type="radio" name="so_sao" id="star-1" value="1"><label for="star-1" title="1 sao – Tệ">★<span class="visually-hidden">1 sao</span></label>
+         <input type="radio" name="so_sao" id="star-2" value="2"><label for="star-2" title="2 sao – Chưa tốt">★<span class="visually-hidden">2 sao</span></label>
+         <input type="radio" name="so_sao" id="star-3" value="3"><label for="star-3" title="3 sao – Bình thường">★<span class="visually-hidden">3 sao</span></label>
+         <input type="radio" name="so_sao" id="star-4" value="4"><label for="star-4" title="4 sao – Tốt">★<span class="visually-hidden">4 sao</span></label>
+         <input type="radio" name="so_sao" id="star-5" value="5"><label for="star-5" title="5 sao – Tuyệt vời">★<span class="visually-hidden">5 sao</span></label>
+        </div>
+        <span class="field-error" id="err-so_sao"></span>
+       </fieldset>
+       <label>Nhận xét (không bắt buộc)
+        <textarea id="review-content" name="noi_dung" rows="4" maxlength="1000"></textarea>
+        <span class="acc-hint">Tối đa 1.000 ký tự. Đánh giá gửi rồi thì không sửa được.</span>
+        <span class="field-error" id="err-noi_dung"></span>
+       </label>
+      </div>
+     </div>
+     <div class="modal-footer">
+      <button type="button" class="acc-btn acc-btn-outline" data-bs-dismiss="modal">Đóng</button>
+      <button type="submit" class="acc-btn" id="review-submit">Gửi đánh giá</button>
+     </div>
+    </form>
+   </div>
+  </div>
  </div>
 </main>
 

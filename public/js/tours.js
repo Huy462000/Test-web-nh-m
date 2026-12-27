@@ -177,7 +177,10 @@
     actions.appendChild(detail);
 
     body.append(top, title, el('p', 'catalog-location', tour.tinh + ' · ' + (LABELS.mien[tour.mien] || '')),
-      el('p', 'catalog-desc', tour.mo_ta_ngan), specs, stock, price, actions);
+      el('p', 'catalog-desc', tour.mo_ta_ngan), specs);
+    const rating = tourRating(tour, 'catalog-rating');
+    if (rating) body.appendChild(rating);
+    body.append(stock, price, actions);
     card.append(photo, body);
     col.appendChild(card);
     return col;

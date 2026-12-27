@@ -11,6 +11,7 @@ const consultationsRoutes = require('./consultations.routes');
 const usersRoutes = require('./users.routes');
 const reportsRoutes = require('./reports.routes');
 const requestsRoutes = require('./requests.routes');
+const reviewsRoutes = require('./reviews.routes');
 
 const router = express.Router();
 
@@ -21,6 +22,7 @@ router.use(ordersRoutes);     // /api/admin/orders/...
 router.use(consultationsRoutes); // /api/admin/consultations/...
 router.use(usersRoutes);      // /api/admin/users/... (chỉ quan_tri)
 router.use(requestsRoutes);   // /api/admin/requests/... (yêu cầu hủy/dời – F32)
+router.use(reviewsRoutes);    // /api/admin/reviews/... (đánh giá – F38, chỉ quan_tri)
 router.use(reportsRoutes);    // /api/admin/dashboard, /api/admin/reports/... (thống kê chỉ quan_tri)
 
 module.exports = router;

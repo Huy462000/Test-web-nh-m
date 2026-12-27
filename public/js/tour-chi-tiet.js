@@ -3,6 +3,8 @@
    - Gọi GET /api/tours/:slug rồi điền dữ liệu bằng el()/textContent (không dùng innerHTML).
    - Số chỗ trống và việc đợt nào đặt được (dat_duoc) do SERVER quyết định (BR-01);
      trang chỉ hiển thị. Tổng tiền ở khung đặt tour chỉ là tạm tính để xem trước.
+   - Đánh giá (F15, BR-11): điểm trung bình lấy từ API; danh sách tải theo trang qua
+     GET /api/tours/:slug/reviews?page= (nút "Xem thêm").
    ========================================================= */
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -62,6 +64,10 @@
       el('span', null, formatNumber(tour.quang_duong_km) + ' km'),
       el('span', null, 'Đỉnh cao nhất ' + formatNumber(tour.dinh_cao_nhat_m) + ' m')
     );
+    // Điểm đánh giá trên hero (giống detail-rating của bản nháp) – chỉ khi đã có đánh giá
+    if (tour.so_danh_gia > 0) {
+      meta.appendChild(el('span', 'rating', '★ ' + formatScore(tour.diem_tb) + ' (' + tour.so_danh_gia + ' đánh giá)'));
+    }
 
     $('stat-km').textContent = formatNumber(tour.quang_duong_km) + ' km';
     $('stat-up').textContent = formatNumber(tour.do_cao_tich_luy_m) + ' m';
@@ -315,6 +321,51 @@
     }
   }
 
+  // ---------- 3b. Đánh giá ----------
+  // 4.8 → "4,8" (dấu phẩy kiểu Việt Nam)
+  const formatScore = (n) => Number(n).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const starText = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+  let reviewPage = 0;
+
+  function reviewItem(r) {
+    const item = el('article', 't-card rv-item');
+    const head = el('div', 'rv-head');
+    const stars = el('span', 'rv-stars', starText(r.so_sao));
+    stars.setAttribute('aria-label', r.so_sao + ' trên 5 sao');
+    head.append(el('strong', null, r.ten_hien_thi), stars);
+    item.appendChild(head);
+    item.appendChild(el('small', 'rv-date', 'Đi ngày ' + formatDate(r.ngay_di) + ' · viết ngày ' + formatDate(r.ngay_tao)));
+    if (r.noi_dung) item.appendChild(el('p', 'rv-text', r.noi_dung));
+    return item;
+  }
+
+  function renderReviewSummary() {
+    const has = tour.so_danh_gia > 0;
+    $('rv-score').textContent = has ? formatScore(tour.diem_tb) : '–';
+    $('rv-stars').textContent = has ? starText(Math.round(tour.diem_tb)) : '☆☆☆☆☆';
+    $('rv-count').textContent = has ? tour.so_danh_gia + ' đánh giá' : 'Chưa có đánh giá';
+  }
+
+  async function loadReviews() {
+    const button = $('rv-more');
+    button.disabled = true;
+    try {
+      const data = await api('/api/tours/' + encodeURIComponent(tour.slug) + '/reviews?page=' + (reviewPage + 1));
+      reviewPage = data.page;
+      const list = $('rv-list');
+      if (reviewPage === 1 && !data.items.length) {
+        list.appendChild(el('p', 'rv-empty', 'Chưa có đánh giá nào cho tour này. Hãy là người đầu tiên chinh phục cung đường!'));
+      }
+      data.items.forEach((r) => list.appendChild(reviewItem(r)));
+      button.hidden = reviewPage >= data.total_pages;
+    } catch (error) {
+      showAlert($('rv-alert'), 'Không tải được đánh giá: ' + error.message);
+    } finally {
+      button.disabled = false;
+    }
+  }
+  $('rv-more').addEventListener('click', loadReviews);
+
   // ---------- 4. Tab đang xem (giữ hành vi của bản nháp) ----------
   function watchTabs() {
     const links = [...document.querySelectorAll('#tabs a')];
@@ -351,6 +402,8 @@
     renderInfo();
     renderDepartures();
     renderBookingBox();
+    renderReviewSummary();
+    loadReviews(); // không chờ: danh sách đánh giá tải sau, không làm chậm phần đặt tour
     // Nút "Cần tư vấn" mở trang tư vấn và chọn sẵn tour này (F07)
     $('consult-link').href = '/tu-van?tour=' + encodeURIComponent(tour.slug);
     $('state-loading').hidden = true;

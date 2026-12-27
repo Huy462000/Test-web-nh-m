@@ -10,7 +10,7 @@
 (function () {
   const ROLE_LABEL = { quan_tri: 'Quản trị hệ thống', dieu_hanh: 'Điều hành & tư vấn' };
 
-  // Mục thanh bên. adminOnly = chỉ hiện với Quản trị (REQUIREMENTS: F17, F24, F25).
+  // Mục thanh bên. adminOnly = chỉ hiện với Quản trị (REQUIREMENTS: F17, F24, F25, F38).
   // Ẩn mục chỉ để gọn giao diện – API vẫn tự chặn 403 với Điều hành.
   const NAV = [
     { key: 'tong-quan', href: '/quan-tri/', text: 'Tổng quan' },
@@ -23,6 +23,7 @@
     { title: 'Quản trị', adminOnly: true },
     { key: 'nguoi-dung', href: '/quan-tri/nguoi-dung', text: 'Người dùng', adminOnly: true },
     { key: 'thong-ke', href: '/quan-tri/thong-ke', text: 'Thống kê', adminOnly: true },
+    { key: 'danh-gia', href: '/quan-tri/danh-gia', text: 'Đánh giá', adminOnly: true }, // F38
   ];
 
   // Khung HTML cố định do nhóm viết (không chứa dữ liệu từ API) → được dùng innerHTML
@@ -147,6 +148,7 @@
       trang_thai_tu_van: { moi: 'Mới', dang_xu_ly: 'Đang xử lý', da_xu_ly: 'Đã xong' },
       trang_thai_yeu_cau: { cho_xu_ly: 'Chờ xử lý', dong_y: 'Đã đồng ý', tu_choi: 'Đã từ chối' },
       loai_yeu_cau: { huy: 'Hủy đơn', doi: 'Dời ngày' },
+      trang_thai_danh_gia: { hien: 'Đang hiện', an: 'Đã ẩn' },
       ket_qua_tt: { thanh_cong: 'Thành công', that_bai: 'Thất bại' },
     },
 

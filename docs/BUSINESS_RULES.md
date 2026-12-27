@@ -99,3 +99,12 @@ _Chi tiết chốt 2026-12-27 (F14, F32):_
 - **Email kết quả** gửi khách khi duyệt hủy, duyệt dời, từ chối, đã hoàn tiền (chưa cấu hình Gmail thì in ra terminal); gửi sau khi lưu xong, lỗi gửi không làm hỏng thao tác.
 - **Hủy cả đợt** khi đơn đang có yêu cầu chờ: đơn → `can_hoan_tien`, yêu cầu được đóng tự động.
 - **Hủy cả đợt** mà có đơn ở đợt khác đang xin dời **tới** đợt này: yêu cầu tự chuyển `tu_choi` với lý do "Đợt khởi hành mới đã bị hủy", đơn về `da_xac_nhan` (vẫn ở đợt cũ), gửi email báo khách (L31).
+
+## BR-11. Đánh giá sau chuyến đi _(thêm 2026-12-27 – F15, F38)_
+- Chỉ đơn `hoan_thanh` **của chính khách** mới được đánh giá; mỗi đơn **1 lần** (`danh_gia.don_dat_id` UNIQUE). Gửi rồi **không sửa, không xóa**.
+- Số sao nguyên 1–5 (bắt buộc); nhận xét không bắt buộc, tối đa 1.000 ký tự.
+- Khách gửi ở trang **Lịch sử tour** (`/lich-su-tour`); chi tiết đơn hoàn thành có nút dẫn tới đó.
+- Trang chi tiết tour và thẻ tour chỉ tính các đánh giá `hien`: điểm trung bình làm tròn 1 chữ số (hiển thị `4,8`) và số đánh giá. Tour chưa có đánh giá thì thẻ tour không hiện dòng điểm.
+- Tên người đánh giá hiện **rút gọn**: tên + chữ cái đầu của họ ("Nguyễn Văn An" → "An N."); không hiện email/SĐT.
+- **Ẩn/hiện (F38):** Quản trị (Phần 3 mở thêm Marketing). Ẩn bắt buộc lý do 5–255 ký tự; lưu lý do, lúc ẩn, người ẩn của **lần gần nhất**; hiện lại vẫn giữ các thông tin đó. Đánh giá bị ẩn không hiện ở trang khách và không tính điểm; chủ đánh giá vẫn thấy đánh giá của mình kèm lý do ẩn.
+- Không có đánh giá giả trong dữ liệu mẫu.

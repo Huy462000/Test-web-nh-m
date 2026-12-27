@@ -150,6 +150,21 @@
 .acc-page .alert{border-radius:10px;font-size:14px}
 .modal .acc-btn{min-width:110px}
 
+/* Đánh giá chuyến đi (F15) – trang Lịch sử tour */
+.acc-review{margin-top:12px;padding-top:12px;border-top:1px dashed #dce4dc}
+.acc-review-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px}
+.acc-review-stars{color:#d08a1c;font-size:16px;letter-spacing:1px}
+.acc-review-text{margin:6px 0 0;font-size:14px;color:#3a463d;white-space:pre-line}
+.acc-review-hidden{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#fff3d4;color:#7d5600;font-size:13px}
+.acc-stars-field{border:0;margin:0;padding:0;min-width:0}
+.acc-stars-field legend{font-size:13px;font-weight:700;margin-bottom:4px;float:none;width:auto}
+/* Sao xếp đúng thứ tự 1 → 5 (phím mũi tên đi đúng chiều nhìn thấy); lich-su-tour.js gắn .is-on để tô màu */
+.acc-stars{display:inline-flex;gap:2px}
+.acc-stars input{position:absolute;opacity:0;width:1px;height:1px}
+.acc-stars label{display:grid;place-items:center;width:44px;height:44px;font-size:32px;line-height:1;color:#cfd6cf;cursor:pointer}
+.acc-stars label.is-on{color:#e3a21a}
+.acc-stars input:focus-visible+label{outline:2px solid #345C32;outline-offset:2px;border-radius:6px}
+
 @media(max-width:600px){
  .acc-page{padding:24px 0 54px}
  .acc-tabs{gap:0}

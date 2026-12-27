@@ -280,7 +280,25 @@ ALTER TABLE tu_van
 | so_sao | TINYINT UNSIGNED | NOT NULL | 1–5 |
 | noi_dung | TEXT | NULL | |
 | trang_thai | ENUM('hien','an') | NOT NULL, DEFAULT 'hien' | |
+| ly_do_an | VARCHAR(255) | NULL | lý do lần ẩn gần nhất (F38, bắt buộc 5–255 ký tự khi ẩn); hiện lại vẫn giữ để tra cứu – khách thấy khi đánh giá đang ẩn (thêm 2026-12-27) |
+| an_luc | DATETIME | NULL | thời điểm lần ẩn gần nhất (thêm 2026-12-27) |
+| nguoi_an_id | INT UNSIGNED | NULL, FK → nguoi_dung.id, ON DELETE SET NULL | người ẩn lần gần nhất (thêm 2026-12-27) |
 | ngay_tao | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | |
+
+Chỉ mục (thêm 2026-12-27): (`trang_thai`, `ngay_tao`) – danh sách quản trị và đánh giá đang hiện.
+
+- Không có cột `tour_id`: tour lấy qua `don_dat → lich_khoi_hanh → tour` (đơn dời đợt vẫn cùng tour – BR-10).
+- Không sửa, không xóa đánh giá (quyết định 2026-12-27); chỉ ẩn/hiện. Seed **không** tạo đánh giá mẫu (không dùng đánh giá giả).
+
+Máy đã có CSDL cũ (chưa chạy lại `npm run db:reset`) thì chạy (thêm 2026-12-27):
+```sql
+ALTER TABLE danh_gia
+  ADD COLUMN ly_do_an VARCHAR(255) NULL AFTER trang_thai,
+  ADD COLUMN an_luc DATETIME NULL AFTER ly_do_an,
+  ADD COLUMN nguoi_an_id INT UNSIGNED NULL AFTER an_luc,
+  ADD KEY idx_danh_gia_trang_thai_ngay (trang_thai, ngay_tao),
+  ADD CONSTRAINT fk_danh_gia_nguoi_an FOREIGN KEY (nguoi_an_id) REFERENCES nguoi_dung (id) ON DELETE SET NULL;
+```
 
 ### 2.16. `sessions` – phiên đăng nhập (thêm 2026-12-24)
 Bảng do thư viện `express-mysql-session` đọc/ghi; code của nhóm **không** viết SQL vào bảng này. Tên bảng/cột tiếng Anh theo mặc định của thư viện (ngoại lệ quy ước đặt tên). Không có cột `id`.

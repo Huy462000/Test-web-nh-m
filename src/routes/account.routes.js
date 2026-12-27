@@ -16,5 +16,7 @@ router.get('/account/trips', requireLogin, accountController.listTrips);
 // Yêu cầu hủy/dời đơn đã thanh toán (F14, BR-10); POST đã qua checkOrigin
 router.get('/account/orders/:maDon/change-options', requireLogin, expireOrders, accountController.getChangeOptions);
 router.post('/account/orders/:maDon/change-request', requireLogin, accountController.submitChangeRequest);
+// Đánh giá chuyến đã hoàn thành (F15, BR-11)
+router.post('/account/orders/:maDon/review', requireLogin, accountController.submitReview);
 
 module.exports = router;

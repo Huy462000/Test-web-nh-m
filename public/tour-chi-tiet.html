@@ -38,7 +38,7 @@
   </div></div>
 
   <div class="tabs"><div class="wrap" id="tabs">
-   <a href="#tong-quan" class="on">Tổng quan</a><a href="#lich-trinh">Lịch trình</a><a href="#bao-gom">Bao gồm</a><a href="#lich-khoi-hanh">Lịch khởi hành</a><a href="#chinh-sach">Chính sách</a>
+   <a href="#tong-quan" class="on">Tổng quan</a><a href="#lich-trinh">Lịch trình</a><a href="#bao-gom">Bao gồm</a><a href="#lich-khoi-hanh">Lịch khởi hành</a><a href="#danh-gia">Đánh giá</a><a href="#chinh-sach">Chính sách</a>
   </div></div>
 
   <div class="wrap cols">
@@ -86,6 +86,18 @@
        </table>
        <p class="mt-2 mb-0" style="font-size:11px;color:var(--mu)">Trọn gói: có xe đưa đón. Tự túc: bạn tự di chuyển tới điểm tập trung. Giá tính theo người.</p>
       </div>
+     </section>
+
+     <!-- ĐÁNH GIÁ CỦA KHÁCH ĐÃ ĐI (F15, BR-11) – chỉ đánh giá đang hiện -->
+     <section class="t-section reveal" id="danh-gia">
+      <div class="eb">Đánh giá</div><h2>Khách đã đi nói gì</h2>
+      <div class="t-card rv-summary">
+       <div class="rv-score"><b id="rv-score">–</b><span class="rv-stars" id="rv-stars" aria-hidden="true"></span><small id="rv-count"></small></div>
+       <p class="rv-note mb-0">Chỉ khách đã hoàn thành chuyến đi mới đánh giá được, mỗi đơn một lần.</p>
+      </div>
+      <div id="rv-alert" aria-live="polite"></div>
+      <div class="rv-list" id="rv-list"></div>
+      <button class="btn line rv-more" type="button" id="rv-more" hidden>Xem thêm đánh giá</button>
      </section>
 
      <!-- CHÍNH SÁCH HỦY / DỜI (BR-10) -->

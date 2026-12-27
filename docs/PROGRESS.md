@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-27 (F14 + F32: yêu cầu hủy/dời và duyệt; trước đó: rà soát tiến độ 2026-12-26)
+Cập nhật lần cuối: 2026-12-27 (F15 + F38: đánh giá sau chuyến đi và ẩn đánh giá; trước đó: F14 + F32 yêu cầu hủy/dời)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -24,7 +24,7 @@ Cập nhật lần cuối: 2026-12-27 (F14 + F32: yêu cầu hủy/dời và duy
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Xong (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán; F14 yêu cầu hủy/dời đơn đã thanh toán xong 2026-12-27 – dùng đơn `da_xac_nhan` của dữ liệu mẫu, chưa cần VNPay) |
 | 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Xong (còn lỗi) (lần 1/2 xong 2026-12-26: khung quản trị, F20, F22, F26; lần 2/2 xong 2026-12-26: F23 đơn hàng, hủy cả đợt, F27 CSV người đi, F31 tư vấn, F17 đổi vai trò. F32 duyệt hủy/dời + ghi nhận hoàn tiền (số tiền, ngày) xong 2026-12-27. F17 tạo tài khoản nhân viên + mật khẩu tạm xong 2026-12-26. F21 làm một phần: không có trang danh mục riêng – cấp độ cố định theo BR-05, tỉnh/miền nhập trong form tour rồi tự hiện ở bộ lọc; chờ nhóm chốt) |
-| 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9; F11 bắt buộc tick + F42 ưu đãi khách cũ 5% đã xong từ Bước 6. Chưa làm: F15, F38, F34, F35, vai trò Marketing; F04 còn thiếu phần đánh giá) |
+| 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9; F11 bắt buộc tick + F42 ưu đãi khách cũ 5% đã xong từ Bước 6. F15 đánh giá sau chuyến + F38 ẩn/hiện đánh giá + phần đánh giá của F04 xong 2026-12-27. Chưa làm: F34, F35, vai trò Marketing) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 
@@ -63,6 +63,8 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L30 | Máy của từng thành viên cần thêm 2 cột `don_dat.so_tien_hoan`, `ngay_hoan_tien` (+ 2 chỉ mục `yeu_cau_huy_doi`): chạy lại `npm run db:reset` hoặc câu `ALTER TABLE` ở `docs/DATABASE.md` mục 2.7; thiếu thì xem đơn báo lỗi 500 | CSDL, F14, F32 | Mở (mỗi người tự làm) |
 | L31 | Yêu cầu dời của đơn khác đang chờ mà **đợt muốn dời tới** bị "Hủy cả đợt" thì vẫn ở `cho_xu_ly`; bấm Đồng ý sẽ báo lỗi 409 → nhân viên phải bấm Từ chối (chưa tự đóng) | F32 | Đã xử lý (2026-12-27: tự từ chối với lý do "Đợt khởi hành mới đã bị hủy", đơn về `da_xac_nhan`, email báo khách) |
 | L32 | Email kết quả hủy/dời/hoàn tiền chưa gửi thật (chưa cấu hình Gmail – in ra terminal); khi làm Bước 7/F41 kiểm tra lại với Gmail thật | F32, F41 | Mở |
+| L33 | Máy của từng thành viên cần thêm 3 cột `danh_gia.ly_do_an`, `an_luc`, `nguoi_an_id` (+ 1 chỉ mục, 1 khóa ngoại): chạy lại `npm run db:reset` hoặc câu `ALTER TABLE` ở `docs/DATABASE.md` mục 2.15; thiếu thì trang tour/lịch sử tour báo lỗi 500 | CSDL, F15, F38 | Mở (mỗi người tự làm) |
+| L34 | Quyền ẩn đánh giá (F38) hiện chỉ có Quản trị; vai trò Marketing làm ở Phần 3. Đánh giá không có bộ lọc từ ngữ tự động – nhân viên ẩn tay | F38 | Mở (Phần 3) |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
@@ -72,7 +74,7 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 2. ~~F14 + F32 – yêu cầu hủy/dời và duyệt~~: đã xong 2026-12-27 (đóng L24). Mỗi thành viên chạy ALTER `don_dat` (L30).
 3. F21 – nhóm chốt: giữ cách hiện tại hay làm trang quản lý địa điểm riêng (cần bảng mới).
 4. Rà soát + kiểm thử phần Bắt buộc: L21 (tạo tour, tải ảnh qua HTTP), L20 (chụp `tour.html`, `tour-sua.html`), `/ra-soat` bảo mật, L09 nếu kịp.
-5. F15 + F38 – đánh giá sau chuyến + ẩn đánh giá (bảng `danh_gia` đã có; hoàn thiện phần đánh giá của F04).
+5. ~~F15 + F38 – đánh giá sau chuyến + ẩn đánh giá~~: đã xong 2026-12-27. Mỗi thành viên chạy ALTER `danh_gia` (L33).
 6. Vai trò Marketing + F34 bài viết + F35 banner (cần thêm `marketing` vào `vai_tro` và bảng `bai_viet`, `banner` – đề xuất trước).
 
 - ~~Bước 2 – CSDL~~: đã xong 2026-12-24 (giá theo đợt đã ghi vào `docs/DATABASE.md` + BR-03).
@@ -89,6 +91,37 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
 
 ## 4. Nhật ký tính năng
+
+### 2026-12-27 – F15 + F38: đánh giá sau chuyến đi, ẩn/hiện đánh giá (phần đánh giá của F04)
+**Tính năng đã xong**
+- Khách có đơn "Hoàn thành" đánh giá ở `/lich-su-tour`: modal 5 sao (radio, dùng được bằng bàn phím) + nhận xét ≤ 1.000 ký tự. Mỗi đơn 1 lần, gửi rồi không sửa. Đã đánh giá thì hiện lại đánh giá của mình; bị ẩn thì ghi "đã bị ẩn" kèm lý do. Chi tiết đơn hoàn thành có nút "Đánh giá chuyến đi" dẫn về lịch sử tour.
+- Trang chi tiết tour: tab + section "Đánh giá" (`.reveal`) – điểm trung bình, số đánh giá, danh sách 5 đánh giá/lần + nút "Xem thêm"; chưa có thì ghi "Chưa có đánh giá…". Hero có dòng "★ 4,6 (5 đánh giá)" như `detail-rating` của bản nháp.
+- Thẻ tour ở `/tours` và trang chủ: dòng "★ 4,6 (5 đánh giá)" (kiểu `.tour-rating` của bản nháp), chỉ hiện khi tour đã có đánh giá.
+- Quản trị: trang `/quan-tri/danh-gia` – lọc trạng thái / số sao / tour, phân trang; "Ẩn" bắt buộc lý do 5–255 ký tự, "Hiện lại". Mục "Đánh giá" trên thanh bên chỉ hiện với Quản trị.
+
+**File đã tạo/sửa**
+- CSDL: `database/schema.sql` (`danh_gia` thêm `ly_do_an`, `an_luc`, `nguoi_an_id`, chỉ mục `(trang_thai, ngay_tao)`, khóa ngoại `nguoi_an_id`).
+- Tạo: `src/models/review.model.js`, `src/services/review.service.js`, `src/services/admin/review.service.js`, `src/controllers/admin/review.controller.js`, `src/routes/admin/reviews.routes.js`, `public/quan-tri/danh-gia.html`, `public/js/quan-tri/danh-gia.js`, `tests/review.service.test.js`, `scripts/test-review-db.js`.
+- Sửa: `src/services/tour.service.js` (thẻ + chi tiết có `diem_tb`, `so_danh_gia`), `src/controllers/tour.controller.js`, `src/routes/tours.routes.js` (`GET /api/tours/:slug/reviews`), `src/services/account.service.js` (`/trips` kèm `danh_gia`), `src/controllers/account.controller.js`, `src/routes/account.routes.js` (`POST /api/account/orders/:maDon/review`), `src/models/order.model.js` (`listCompletedByUser` lấy thêm `d.id`), `src/routes/admin/index.routes.js`.
+- Giao diện: `public/lich-su-tour.html` + `js/lich-su-tour.js`, `public/don-hang-chi-tiet.html` + `.js`, `public/tour-chi-tiet.html` + `js/tour-chi-tiet.js` + `css/tour-chi-tiet.css`, `public/js/tours.js` + `css/tours.css`, `public/js/home.js`, `public/js/api.js` (hàm `tourRating()` dùng chung cho thẻ tour), `public/css/account.css`, `public/css/admin.css`, `public/js/quan-tri/layout.js` (mục menu + nhãn trạng thái đánh giá).
+- Tài liệu: `docs/DATABASE.md` (2.15 + câu ALTER), `docs/BUSINESS_RULES.md` (BR-11 mới), `docs/ARCHITECTURE.md`, file này.
+
+**Quyết định quan trọng (nhóm chốt 2026-12-27)**
+- Không cho sửa/xóa đánh giá; chỉ ẩn/hiện. Thêm 3 cột lưu lần ẩn gần nhất (giống khóa tài khoản F24), hiện lại vẫn giữ để tra cứu.
+- Quyền F38: Quản trị + Marketing (Marketing làm ở Phần 3; hiện tại API chỉ cho `quan_tri`, Điều hành → 403).
+- Tên người đánh giá rút gọn "An N."; không lộ email/SĐT. Không tạo đánh giá giả trong seed.
+- Đơn được khóa (`FOR UPDATE`) khi tạo đánh giá + UNIQUE `don_dat_id` → bấm 2 lần cùng lúc không tạo 2 đánh giá.
+
+**Kiểm thử đã chạy**
+- `npm test`: 80/80 đạt (thêm 6 test hàm thuần đánh giá).
+- `node scripts/test-review-db.js`: 34/34 đạt (đơn chưa hoàn thành → 409, đơn người khác → 404, lần 2 → 409, điểm 4,5 → ẩn → 5,0 → hiện lại 4,5; HTTP: chưa đăng nhập 401, khách/điều hành vào `/api/admin/reviews` 403, quản trị 200).
+- Các script cũ `test-booking-db`, `test-account-db`, `test-admin-db`, `test-change-request-db` vẫn đạt.
+- Chụp Chrome headless ở 375/768/1280: `/tour-chi-tiet`, `/tours`, `/`, `/lich-su-tour` (+ modal), `/quan-tri/danh-gia` – không cuộn ngang. Đã sửa màu sao ở bảng quản trị bị CSS bảng đè thành đen.
+- Ô chọn sao: sao xếp đúng thứ tự 1 → 5 trong HTML, màu do JS gắn class `.is-on` (trước đây xếp ngược nên phím ←/→ đi ngược chiều nhìn thấy). Đã thử bằng Chrome headless: chọn 1 sao, → → ra 3 sao, ← về 2 sao.
+
+**Lỗi còn tồn:** L33 (ALTER `danh_gia` trên máy cũ), L34 (Marketing chưa có quyền).
+
+**Việc tiếp theo:** Phần 3 – vai trò Marketing + F34 bài viết + F35 banner (đề xuất bảng trước).
 
 <!-- Mẫu cho mỗi lần cập nhật (chép khối dưới, đặt lên trên cùng):
 

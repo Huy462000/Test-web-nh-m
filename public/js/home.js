@@ -92,7 +92,10 @@
     const detail = el('a', 'tour-detail-link', 'Xem chi tiết');
     detail.href = href;
 
-    body.append(h3, el('p', 'tour-location', tour.tinh), facts, el('div', 'tour-next', next), price, detail);
+    body.append(h3, el('p', 'tour-location', tour.tinh), facts);
+    const rating = tourRating(tour); // chỉ hiện khi tour đã có đánh giá (F15)
+    if (rating) body.appendChild(rating);
+    body.append(el('div', 'tour-next', next), price, detail);
     card.append(photo, body);
     col.appendChild(card);
     return col;

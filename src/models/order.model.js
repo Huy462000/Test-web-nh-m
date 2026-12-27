@@ -137,7 +137,7 @@ async function listByUser(userId, { trangThai = null, limit, offset }) {
 /** Các đơn 'hoan_thanh' của 1 người (lịch sử tour – BR-06), chuyến gần nhất trước. */
 async function listCompletedByUser(userId, conn = pool) {
   const [rows] = await conn.execute(
-    `SELECT d.ma_don, d.so_nguoi,
+    `SELECT d.id, d.ma_don, d.so_nguoi,
             DATE_FORMAT(lk.ngay_di, '%Y-%m-%d') AS ngay_di,
             DATE_FORMAT(lk.ngay_ve, '%Y-%m-%d') AS ngay_ve,
             t.slug, t.ten_tour, t.tinh, t.cap_do, t.thoi_luong, t.quang_duong_km, t.do_cao_tich_luy_m, t.anh_dai_dien

@@ -110,6 +110,7 @@
     // Nút cho đơn đang chờ thanh toán
     $('pending-actions').hidden = !order.co_the_huy;
     $('request-actions').hidden = !order.co_the_yeu_cau;
+    $('review-actions').hidden = order.trang_thai !== 'hoan_thanh';
     $('continue-link').href = '/xac-nhan-don?ma_don=' + encodeURIComponent(order.ma_don);
 
     const alertBox = $('order-alert');

@@ -317,10 +317,15 @@ CREATE TABLE danh_gia (
   so_sao     TINYINT UNSIGNED NOT NULL,      -- 1–5 (kiểm tra ở service)
   noi_dung   TEXT NULL,
   trang_thai ENUM('hien','an') NOT NULL DEFAULT 'hien',
+  ly_do_an    VARCHAR(255) NULL,             -- lý do lần ẩn gần nhất (F38); hiện lại vẫn giữ
+  an_luc      DATETIME NULL,                 -- lúc ẩn gần nhất
+  nguoi_an_id INT UNSIGNED NULL,             -- người ẩn gần nhất
   ngay_tao   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_danh_gia_don (don_dat_id),   -- mỗi đơn 1 đánh giá
-  CONSTRAINT fk_danh_gia_don FOREIGN KEY (don_dat_id) REFERENCES don_dat (id)
+  KEY idx_danh_gia_trang_thai_ngay (trang_thai, ngay_tao),
+  CONSTRAINT fk_danh_gia_don FOREIGN KEY (don_dat_id) REFERENCES don_dat (id),
+  CONSTRAINT fk_danh_gia_nguoi_an FOREIGN KEY (nguoi_an_id) REFERENCES nguoi_dung (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------

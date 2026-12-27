@@ -1,10 +1,12 @@
 // API tài khoản khách (mọi route đã qua requireLogin – chỉ đọc/ghi dữ liệu của chính người đang đăng nhập):
 //   GET/PUT /api/account/profile, PUT /api/account/password,
 //   GET /api/account/orders, GET /api/account/orders/:maDon, GET /api/account/trips,
-//   GET /api/account/orders/:maDon/change-options, POST /api/account/orders/:maDon/change-request (F14)
+//   GET /api/account/orders/:maDon/change-options, POST /api/account/orders/:maDon/change-request (F14),
+//   POST /api/account/orders/:maDon/review (F15)
 const accountService = require('../services/account.service');
 const bookingService = require('../services/booking.service');
 const changeRequestService = require('../services/changeRequest.service');
+const reviewService = require('../services/review.service');
 const { sendOk, sendError } = require('../utils/response');
 
 // Lỗi nghiệp vụ (có status 4xx) → trả JSON lỗi; lỗi khác (CSDL…) → errorHandler trả 500
@@ -82,6 +84,16 @@ async function submitChangeRequest(req, res) {
   }
 }
 
+// POST /api/account/orders/:maDon/review  { so_sao, noi_dung } – đánh giá chuyến đã hoàn thành (F15)
+async function submitReview(req, res) {
+  try {
+    return sendOk(res, await reviewService.createReview(req.params.maDon, currentUserId(req), req.body), 201);
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
 module.exports = {
+  submitReview,
   getProfile, updateProfile, changePassword, listOrders, getOrder, listTrips, getChangeOptions, submitChangeRequest,
 };
