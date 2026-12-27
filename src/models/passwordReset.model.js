@@ -35,4 +35,13 @@ async function invalidateAllOfUser(userId, conn = pool) {
   await conn.execute('UPDATE dat_lai_mat_khau SET da_dung = 1 WHERE nguoi_dung_id = ? AND da_dung = 0', [userId]);
 }
 
-module.exports = { create, findValidByHash, markUsed, invalidateAllOfUser };
+/** Số link đặt lại mật khẩu đã tạo cho 1 tài khoản trong `minutes` phút gần nhất (giới hạn theo email – L09). */
+async function countRecentOfUser(userId, minutes, conn = pool) {
+  const [rows] = await conn.execute(
+    'SELECT COUNT(*) AS n FROM dat_lai_mat_khau WHERE nguoi_dung_id = ? AND ngay_tao > DATE_SUB(NOW(), INTERVAL ? MINUTE)',
+    [userId, minutes]
+  );
+  return Number(rows[0].n);
+}
+
+module.exports = { create, findValidByHash, markUsed, invalidateAllOfUser, countRecentOfUser };

@@ -34,7 +34,11 @@ const sessionMiddleware = session({
   cookie: {
     httpOnly: true,       // JavaScript ở trình duyệt không đọc được cookie
     sameSite: 'lax',      // trang web khác gửi POST sang sẽ không kèm cookie (chống CSRF)
-    secure: !env.isDev,   // chỉ gửi qua HTTPS khi chạy thật
+    // 'auto' (cập nhật 2026-12-27 – L36): request là HTTPS thì cookie có cờ Secure (chỉ gửi qua HTTPS);
+    // request http (localhost) thì không có cờ → đăng nhập vẫn chạy. Trước đây `secure: !isDev`:
+    // NODE_ENV=production mà chạy http thì cookie không được gửi → không đăng nhập được.
+    // Sau ngrok/proxy HTTPS: đặt TRUST_PROXY=1 trong .env để server biết request gốc là HTTPS (app.js).
+    secure: 'auto',
     // Hết hạn sau 7 ngày kể từ lần phiên được ghi gần nhất (đăng nhập, sửa giỏ…); đóng trình duyệt vẫn giữ.
     // Không bật rolling để mỗi lần gọi API không phải gửi lại cookie và ghi CSDL.
     maxAge: SESSION_MAX_AGE_MS,

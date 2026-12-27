@@ -46,3 +46,7 @@ footer{background:#345C32;color:#EAF8EF;padding:36px 0 20px;font-size:12px}foote
 .tour-detail-link{min-height:44px}
 .featured-status{color:#748075;font-size:13px}
 .level-section{padding-top:10px}
+
+/* Chấm chuyển slide: giữ hình 8px nhưng vùng bấm lớn hơn (~36px) cho ngón tay (Phần 4, 2026-12-27) */
+.promo-dots button{position:relative}
+.promo-dots button::before{content:"";position:absolute;inset:-14px -3px}

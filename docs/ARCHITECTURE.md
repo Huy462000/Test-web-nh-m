@@ -54,6 +54,8 @@ Ecommerce-Trekking-N2/
 ├── scripts/                 công cụ chạy tay, không thuộc ứng dụng (được viết SQL trực tiếp)
 │   ├── db-schema.js         chạy database/schema.sql
 │   ├── seed.js              chèn dữ liệu mẫu, mã hóa mật khẩu demo bằng bcrypt (npm run db:seed)
+│   ├── test-*-db.js         kiểm thử chạy tay với MySQL thật (booking, account, admin, change-request, review, content)
+│   ├── test-e2e-http.js     kiểm thử qua HTTP như trình duyệt: tạo tour + tải ảnh, đặt tour đầu–cuối, Origin/JSON, header, giới hạn quên mật khẩu (thêm 2026-12-27)
 │   └── seed-data/           nội dung tour, trang bị, tài khoản demo (dữ liệu giả); content.js – bài viết + banner mẫu (thêm 2026-12-27)
 ├── src/
 │   ├── server.js            điểm khởi động: require app.js rồi app.listen(PORT)
@@ -93,7 +95,11 @@ Ecommerce-Trekking-N2/
 │   │   ├── expireOrders.js       chuyển đơn quá hạn sang 'het_han' (xem BR-01)
 │   │   ├── upload.js             multer: jpg/png/webp, tối đa 2 MB, tên ngẫu nhiên, kiểm tra byte đầu file, lưu public/uploads/tours/ (đã làm 2026-12-26);
 │   │   │                         2026-12-27: makeImageUpload(thư mục) → uploadTourImage, uploadPostImage (uploads/posts/), uploadBannerImage (uploads/banners/)
-│   │   ├── limitConsultation.js  chống spam form tư vấn: tối đa 3 lần/10 phút theo session và IP → 429 (thêm 2026-12-26)
+│   │   ├── limitConsultation.js  chống spam form tư vấn: tối đa 3 lần/10 phút theo session và IP → 429 (thêm 2026-12-26; 2026-12-27: dùng rateLimit.js)
+│   │   ├── rateLimit.js          makeRateLimiter({ name, max, windowMs }) → { check, record }: đếm theo session + IP trong bộ nhớ (thêm 2026-12-27);
+│   │   │                         dùng cho tư vấn, "Quên mật khẩu" (5 lần/15 phút – L09), đăng nhập sai (20 lần/15 phút – L38)
+│   │   ├── securityHeaders.js    mọi phản hồi: X-Content-Type-Options nosniff, X-Frame-Options DENY + CSP frame-ancestors 'none',
+│   │   │                         Referrer-Policy; app.js tắt X-Powered-By (thêm 2026-12-27 sau rà soát)
 │   │   ├── refreshSessionUser.js mỗi request /api có đăng nhập: đọc lại trang_thai + vai_tro; bị khóa → bỏ phiên (đăng xuất ngay) (thêm 2026-12-26)
 │   │   ├── requirePasswordChange.js còn mật khẩu tạm (phai_doi_mat_khau) → chặn /api/admin, /api/account, /api/bookings, /api/payment (403), trừ PUT /api/account/password (F17, thêm 2026-12-26)
 │   │   └── errorHandler.js       404/500: JSON cho /api, file 404.html/500.html cho trang
@@ -207,7 +213,7 @@ Ecommerce-Trekking-N2/
 
 ## 6. Bảo mật
 - Mật khẩu: `bcrypt` (cost 10). Đăng nhập thành công thì tạo lại session (`req.session.regenerate`).
-- Session: `express-session`, lưu trong bảng `sessions` của MySQL bằng `express-mysql-session` (cập nhật 2026-12-24 – khởi động lại server không bị đăng xuất; phiên hết hạn sau 7 ngày kể từ lần ghi gần nhất – cookie có `maxAge` 7 ngày nên đóng trình duyệt vẫn giữ đăng nhập và giỏ hàng (cập nhật 2026-12-26, trước đây 1 ngày và cookie mất khi đóng trình duyệt); chỉ gắn cho `/api`, file tĩnh không đọc phiên), cookie `httpOnly`, `sameSite: 'lax'`, `secure` khi chạy HTTPS; `SESSION_SECRET` lấy từ `.env`. Trình duyệt gửi cookie tự động khi gọi `fetch` cùng địa chỉ (`credentials: 'same-origin'`).
+- Session: `express-session`, lưu trong bảng `sessions` của MySQL bằng `express-mysql-session` (cập nhật 2026-12-24 – khởi động lại server không bị đăng xuất; phiên hết hạn sau 7 ngày kể từ lần ghi gần nhất – cookie có `maxAge` 7 ngày nên đóng trình duyệt vẫn giữ đăng nhập và giỏ hàng (cập nhật 2026-12-26, trước đây 1 ngày và cookie mất khi đóng trình duyệt); chỉ gắn cho `/api`, file tĩnh không đọc phiên), cookie `httpOnly`, `sameSite: 'lax'`, `secure: 'auto'` (cập nhật 2026-12-27 – L36: có cờ Secure khi request là HTTPS, http localhost vẫn đăng nhập được; chạy sau ngrok/proxy HTTPS thì đặt `TRUST_PROXY=1` trong `.env` để `app.set('trust proxy', …)` nhận ra HTTPS và IP thật – mặc định tắt); `SESSION_SECRET` lấy từ `.env`. Trình duyệt gửi cookie tự động khi gọi `fetch` cùng địa chỉ (`credentials: 'same-origin'`).
 - **Chống CSRF – cách A (không dùng CSRF token):**
   - *Lý do:* giao diện và API cùng một địa chỉ, chỉ đăng nhập bằng cookie session. Ba lớp dưới đây đủ chặn trang web lạ gửi yêu cầu thay người dùng, mà không cần sinh/gửi token ở mọi form → code đơn giản hơn cho nhóm.
     1. `sameSite: 'lax'`: trình duyệt **không gửi cookie** khi trang web khác gửi POST/PUT/DELETE hoặc gọi `fetch` sang Trekaholic.
@@ -224,6 +230,9 @@ Ecommerce-Trekking-N2/
 - Đường dẫn chuyển về sau đăng nhập (`?next=`) chỉ chấp nhận đường dẫn nội bộ bắt đầu bằng `/` và không bắt đầu bằng `//` (BR-09).
 - Upload: chỉ jpg/png/webp, tối đa 2 MB, đổi tên file ngẫu nhiên.
 - Bí mật (mật khẩu CSDL, khóa VNPay, mật khẩu Gmail) chỉ nằm trong `.env`, không bao giờ xuất hiện trong `public/`.
+
+- **Header bảo mật** _(thêm 2026-12-27)_: `securityHeaders.js` gắn cho mọi phản hồi – chống nhúng iframe (clickjacking), chống trình duyệt đoán kiểu file, chỉ gửi tên miền trong Referer; không bật CSP đầy đủ vì trang dùng CDN Bootstrap/Google Fonts.
+- **Giới hạn số lần gửi** _(thêm 2026-12-27)_: form tư vấn (3 lần/10 phút), "Quên mật khẩu" (5 lần/15 phút theo IP/phiên + 3 link/60 phút theo tài khoản) và đăng nhập sai (20 lần/15 phút theo IP/phiên – L38) – xem BR-09.
 
 ## 7. Thanh toán VNPay (tóm tắt luồng)
 ```text

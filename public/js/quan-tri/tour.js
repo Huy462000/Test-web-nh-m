@@ -75,7 +75,7 @@
     img.loading = 'lazy';
     imgTd.appendChild(img);
 
-    const nameTd = el('td');
+    const nameTd = el('td', 'ad-clip'); // rộng tối thiểu 140px, điện thoại không bị bóp còn 1 chữ/dòng
     nameTd.appendChild(el('div', 'fw-semibold', t.ten_tour));
     nameTd.appendChild(el('div', 'ad-muted', `${t.tinh} · ${LABELS.mien[t.mien] || ''} · ${LABELS.loai_hinh[t.loai_hinh] || ''}${t.noi_bat ? ' · Nổi bật' : ''}`));
 

@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-27 (vai trò Marketing + F34 bài viết + F35 banner; trước đó: F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
+Cập nhật lần cuối: 2026-12-27 (Phần 4 – rà soát và hoàn thiện; trước đó: vai trò Marketing + F34 bài viết + F35 banner, F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -24,7 +24,7 @@ Cập nhật lần cuối: 2026-12-27 (vai trò Marketing + F34 bài viết + F3
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Xong (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán; F14 yêu cầu hủy/dời đơn đã thanh toán xong 2026-12-27 – dùng đơn `da_xac_nhan` của dữ liệu mẫu, chưa cần VNPay) |
 | 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Xong (còn lỗi) (lần 1/2 xong 2026-12-26: khung quản trị, F20, F22, F26; lần 2/2 xong 2026-12-26: F23 đơn hàng, hủy cả đợt, F27 CSV người đi, F31 tư vấn, F17 đổi vai trò. F32 duyệt hủy/dời + ghi nhận hoàn tiền (số tiền, ngày) xong 2026-12-27. F17 tạo tài khoản nhân viên + mật khẩu tạm xong 2026-12-26. F21 làm một phần: không có trang danh mục riêng – cấp độ cố định theo BR-05, tỉnh/miền nhập trong form tour rồi tự hiện ở bộ lọc; chờ nhóm chốt) |
-| 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9; F11 bắt buộc tick + F42 ưu đãi khách cũ 5% đã xong từ Bước 6. F15 đánh giá sau chuyến + F38 ẩn/hiện đánh giá + phần đánh giá của F04 xong 2026-12-27. Vai trò Marketing + F34 bài viết + F35 banner xong 2026-12-27. Còn: rà soát, kiểm thử tổng – Phần 4) |
+| 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9; F11 bắt buộc tick + F42 ưu đãi khách cũ 5% đã xong từ Bước 6. F15 đánh giá sau chuyến + F38 ẩn/hiện đánh giá + phần đánh giá của F04 xong 2026-12-27. Vai trò Marketing + F34 bài viết + F35 banner xong 2026-12-27. Phần 4 – rà soát bảo mật, L09, kiểm thử HTTP, chụp mọi trang xong 2026-12-27. Còn: Phần 5 tài liệu, Bước 7) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 
@@ -39,7 +39,7 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L06 | Chưa có middleware `expireOrders` (BR-01): đơn `cho_thanh_toan` quá hạn chưa được chuyển sang `het_han`. Số chỗ trống vẫn đúng vì câu BR-01 đã bỏ qua đơn hết hạn. Làm cùng `changeOrderStatus` ở Bước 6 – đã làm 2026-12-26 (`src/middlewares/expireOrders.js`) | F02, F40 | Đã xử lý |
 | L07 | Nút "Đặt tour" ở trang chi tiết đang tắt (chưa có giỏ hàng); tổng tiền ở khung đặt tour chỉ là tạm tính – đã bật nút 2026-12-26 (vào giỏ hàng; tổng chính thức do server tính) | F09, F39 | Đã xử lý |
 | L08 | Menu đã đăng nhập có link `/tai-khoan`, `/don-hang`, `/lich-su-tour` nhưng các trang này chưa có → 404 – đã làm 3 trang + `/don-hang-chi-tiet` (2026-12-26) | F08, F13 | Đã xử lý |
-| L09 | Chưa giới hạn số lần gửi "Quên mật khẩu" theo IP/email (cần thư viện hoặc bảng mới – đề xuất sau) | F06 | Mở |
+| L09 | Chưa giới hạn số lần gửi "Quên mật khẩu" theo IP/email (cần thư viện hoặc bảng mới – đề xuất sau) | F06 | Đã xử lý (2026-12-27: 5 lần/15 phút theo IP/phiên → 429; 3 link/60 phút theo tài khoản, đếm bằng bảng `dat_lai_mat_khau` sẵn có; không thêm thư viện/bảng) |
 | L10 | `npm audit` còn 2 cảnh báo mức moderate của `minimatch` trong `nodemon` (chỉ dùng khi phát triển, có từ trước). Sửa bằng `npm audit fix --force` sẽ hạ cấp nodemon → chưa làm | Khung dự án | Mở |
 | L11 | Máy của từng thành viên: bảng `sessions` được thư viện tự tạo khi chạy server; nên chạy lại `npm run db:reset` khi tiện để bảng tạo đúng theo `database/schema.sql` | CSDL | Mở (mỗi người tự làm) |
 | L12 | Nút "Thanh toán qua VNPay" ở `/xac-nhan-don` đang tắt; khách chưa tự hủy được đơn chờ thanh toán (chỉ chờ hết 15 phút) – phần tự hủy đã làm 2026-12-26 (nút "Hủy đơn" ở `/don-hang-chi-tiet`) | F12, F13 | Mở (còn nút VNPay – Bước 7) |
@@ -50,8 +50,8 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L17 | Chưa có trang quản trị xem yêu cầu tư vấn (F31) – yêu cầu đã lưu vào `tu_van` nhưng nhân viên chỉ xem được trong CSDL. `/quan-tri/` đang là trang tạm – đã thay trang tạm bằng khung quản trị thật (2026-12-26), mục Tư vấn còn "Đang xây dựng" | F07, F31 | Đã xử lý (2026-12-26: trang `/quan-tri/tu-van`) |
 | L18 | Máy của từng thành viên cần thêm cột `tu_van.ngay_du_kien`: chạy lại `npm run db:reset` (hoặc `ALTER TABLE tu_van ADD COLUMN ngay_du_kien DATE NULL AFTER so_nguoi_du_kien`); thiếu cột thì gửi tư vấn báo lỗi 500 | CSDL, F07 | Mở (mỗi người tự làm) |
 | L19 | Số liệu ở trang Giới thiệu (30 tour, 3 miền…) và bài viết tin tức là nội dung tĩnh viết tay; đổi dữ liệu tour thì phải sửa tay. Bài viết sẽ lấy từ CSDL khi làm F34 | F04 | Mở một phần (2026-12-27: bài viết đã lấy từ CSDL – F34; còn số liệu trang Giới thiệu) |
-| L20 | Chưa chụp ảnh màn hình trang quản trị ở 375/768/1280px (Claude không có trình duyệt) – thành viên tự chụp và kiểm tra. Cập nhật 2026-12-26: Claude đã chụp bằng Chrome headless 7 trang quản trị × 3 độ rộng × 2 vai trò, không còn cuộn ngang (đã sửa nút Đăng xuất tràn ở 375px). Chưa chụp tour.html, tour-sua.html; thành viên nên xem lại trên điện thoại thật | Bước 9 | Mở (một phần) |
-| L21 | Chưa kiểm tra qua HTTP các trường hợp cần đăng nhập ở `/api/admin` (khach1 → 403, dieu_hanh tạo tour → 403, tải ảnh) do mật khẩu demo khác README (L13); đã kiểm tra bằng script gọi service. Cập nhật 2026-12-26: `scripts/test-admin-db.js` đăng nhập qua HTTP được (khach2 → 403, dieu_hanh → 403 ở người dùng/thống kê/hủy đợt); còn tạo tour + tải ảnh qua HTTP chưa thử | Bước 9 | Mở (một phần) |
+| L20 | Chưa chụp ảnh màn hình trang quản trị ở 375/768/1280px (Claude không có trình duyệt) – thành viên tự chụp và kiểm tra. Cập nhật 2026-12-26: Claude đã chụp bằng Chrome headless 7 trang quản trị × 3 độ rộng × 2 vai trò, không còn cuộn ngang (đã sửa nút Đăng xuất tràn ở 375px). Chưa chụp tour.html, tour-sua.html; thành viên nên xem lại trên điện thoại thật | Bước 9 | Đã xử lý (2026-12-27: chụp đủ 38 trang khách + quản trị × 3 độ rộng, không cuộn ngang; sửa cột tên tour bị bóp ở `/quan-tri/tour` 375px. Vẫn nên thử trên điện thoại thật) |
+| L21 | Chưa kiểm tra qua HTTP các trường hợp cần đăng nhập ở `/api/admin` (khach1 → 403, dieu_hanh tạo tour → 403, tải ảnh) do mật khẩu demo khác README (L13); đã kiểm tra bằng script gọi service. Cập nhật 2026-12-26: `scripts/test-admin-db.js` đăng nhập qua HTTP được (khach2 → 403, dieu_hanh → 403 ở người dùng/thống kê/hủy đợt); còn tạo tour + tải ảnh qua HTTP chưa thử | Bước 9 | Đã xử lý (2026-12-27: `scripts/test-e2e-http.js` – tạo tour, tải ảnh thật/giả/quá cỡ, phân quyền, đặt tour đầu–cuối qua HTTP) |
 | L22 | Máy của từng thành viên cần đổi bảng `tu_van` (thêm trạng thái `dang_xu_ly`, cột `ghi_chu_noi_bo`): chạy lại `npm run db:reset` hoặc câu `ALTER TABLE` ở `docs/DATABASE.md` mục 2.13; thiếu thì trang Tư vấn báo lỗi 500 | CSDL, F31 | Mở (mỗi người tự làm) |
 | L23 | Bước 7 (VNPay) cần lưu ý: đơn `cho_thanh_toan` bị "Hủy cả đợt" chuyển `da_huy`, nhưng khách có thể đang ở trang VNPay và trả tiền sau đó. BR-02 chưa có bước `da_huy → can_hoan_tien` → IPN phải xử lý trường hợp này (đề xuất thêm bước vào BR-02 khi làm Bước 7) | F12, hủy cả đợt | Mở |
 | L24 | F32 (duyệt yêu cầu hủy/dời) chưa làm vì khách chưa gửi được yêu cầu (F14); chi tiết đơn `yeu_cau_huy_doi` chỉ hiện ghi chú | F14, F32 | Đã xử lý (2026-12-27) |
@@ -66,6 +66,9 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L33 | Máy của từng thành viên cần thêm 3 cột `danh_gia.ly_do_an`, `an_luc`, `nguoi_an_id` (+ 1 chỉ mục, 1 khóa ngoại): chạy lại `npm run db:reset` hoặc câu `ALTER TABLE` ở `docs/DATABASE.md` mục 2.15; thiếu thì trang tour/lịch sử tour báo lỗi 500 | CSDL, F15, F38 | Mở (mỗi người tự làm) |
 | L34 | Quyền ẩn đánh giá (F38) hiện chỉ có Quản trị; vai trò Marketing làm ở Phần 3. Đánh giá không có bộ lọc từ ngữ tự động – nhân viên ẩn tay | F38 | Đã xử lý phần quyền (2026-12-27: Marketing ẩn/hiện được); bộ lọc từ ngữ – không làm |
 | L35 | Máy của từng thành viên cần thêm `marketing` vào `nguoi_dung.vai_tro` và 2 bảng `bai_viet`, `banner`: nên chạy `npm run db:reset` (có luôn bài viết, banner, tài khoản mẫu) hoặc câu ALTER/CREATE ở `docs/DATABASE.md` mục 2.18; thiếu thì trang chủ dùng slide mặc định, `/tin-tuc` báo lỗi. Ảnh bài viết/banner tải lên nằm trong `public/uploads/` (không đưa lên GitHub) | CSDL, F34, F35 | Mở (mỗi người tự làm) |
+| L36 | Chưa có `app.set('trust proxy', …)`: chạy sau ngrok/HTTPS với `NODE_ENV=production` thì cookie `secure` không được đặt, và mọi khách chung 1 IP ở bộ giới hạn (L16). Đề xuất biến `TRUST_PROXY` trong `.env` | Bảo mật, F07, F06 | Đã xử lý (2026-12-27: biến `TRUST_PROXY` – mặc định tắt, không nhận `true`; cookie `secure: 'auto'` – http localhost vẫn đăng nhập được kể cả `NODE_ENV=production`, HTTPS qua proxy đã tin thì có cờ Secure) |
+| L37 | Chưa cấu hình Gmail thì `mail.service.js` in **nội dung** email (kể cả link đặt lại mật khẩu) ra terminal – kể cả khi `NODE_ENV=production` | F06, F41 | Mở (rà soát 2026-12-27 – nhóm chưa chọn sửa; làm cùng Bước 7/F41) |
+| L38 | Đăng nhập chỉ khóa theo tài khoản (BR-09), chưa giới hạn theo IP (1 máy thử được nhiều tài khoản); có thể dùng lại `rateLimit.js` | F06 | Đã xử lý (2026-12-27: mỗi IP/phiên tối đa 20 lần đăng nhập **sai** / 15 phút → 429, dùng lại `rateLimit.js`; đăng nhập đúng không bị tính) |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
@@ -74,8 +77,8 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - ~~Phần 1 – F14 + F32 yêu cầu hủy/dời, duyệt, ghi nhận hoàn tiền (+ L31)~~: đã xong 2026-12-27.
 - ~~Phần 2 – F15 + F38 đánh giá sau chuyến đi, ẩn/hiện đánh giá~~: đã xong 2026-12-27.
 - ~~Phần 3 – vai trò Marketing + F34 bài viết + F35 banner trang chủ~~: đã xong 2026-12-27.
-- **Phần 4 – rà soát và hoàn thiện (tiếp theo):** rà soát `/ra-soat` (phân quyền mọi API, kiểm tra dữ liệu vào, tham số SQL, upload, thông báo lỗi, session/cookie); sửa L09 (giới hạn "Quên mật khẩu") nếu không cần thư viện mới; kiểm thử HTTP (tạo tour + tải ảnh – L21, đặt tour đầu–cuối, hủy/dời, đánh giá, quản trị); chụp mọi trang ở 375/768/1280 kể cả `tour.html`, `tour-sua.html` (L20) và sửa lỗi bố cục; liệt kê nội dung giữ chỗ (ảnh tour, liên hệ ở footer, số liệu trang Giới thiệu).
-- **Phần 5 – tài liệu:** README.md (giới thiệu, công nghệ, cài đặt từ đầu với Node + XAMPP + `.env` + `db:reset`, tài khoản demo theo vai trò, cấu trúc thư mục, chức năng, giới hạn); cập nhật PROGRESS.md (bảng tổng quan đầy đủ), ARCHITECTURE.md, DATABASE.md, BUSINESS_RULES.md; tạo `docs/DEMO_SCRIPT.md` (kịch bản demo 10 phút theo vai trò).
+- ~~**Phần 4 – rà soát và hoàn thiện:** rà soát `/ra-soat` (phân quyền mọi API, kiểm tra dữ liệu vào, tham số SQL, upload, thông báo lỗi, session/cookie); sửa L09 (giới hạn "Quên mật khẩu") nếu không cần thư viện mới; kiểm thử HTTP (tạo tour + tải ảnh – L21, đặt tour đầu–cuối, hủy/dời, đánh giá, quản trị); chụp mọi trang ở 375/768/1280 kể cả `tour.html`, `tour-sua.html` (L20) và sửa lỗi bố cục; liệt kê nội dung giữ chỗ (ảnh tour, liên hệ ở footer, số liệu trang Giới thiệu).~~ Đã xong 2026-12-27.
+- **Phần 5 – tài liệu (tiếp theo, chờ nhóm xác nhận Phần 4):** README.md (giới thiệu, công nghệ, cài đặt từ đầu với Node + XAMPP + `.env` + `db:reset`, tài khoản demo theo vai trò, cấu trúc thư mục, chức năng, giới hạn); cập nhật PROGRESS.md (bảng tổng quan đầy đủ), ARCHITECTURE.md, DATABASE.md, BUSINESS_RULES.md; tạo `docs/DEMO_SCRIPT.md` (kịch bản demo 10 phút theo vai trò).
 
 **Thứ tự đề xuất (rà soát 2026-12-26):**
 1. Bước 7 – F12 VNPay Sandbox + F41 email xác nhận (chặn F14, F32, F15). Đề xuất thêm bước `da_huy → can_hoan_tien` vào BR-02 cho L23; xong thì đổi doanh thu F25 sang ngày thanh toán (L26).
@@ -100,6 +103,57 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
 
 ## 4. Nhật ký tính năng
+
+### 2026-12-27 – Phần 4: rà soát bảo mật, L09, kiểm thử HTTP, chụp mọi trang
+**Tính năng đã xong**
+- Rà soát `/ra-soat` toàn bộ `src/` + `public/js/` (không chỉ phần thay đổi): **không có lỗi Nghiêm trọng**. Đã kiểm: mọi `/api/admin` có `requireLogin` + đúng vai trò (Marketing chỉ nội dung, BR-12); đơn, yêu cầu hủy/dời, đánh giá lọc theo `nguoi_dung_id`; SQL đều dùng `?` (chỗ ghép chuỗi chỉ là hằng số / danh sách trắng `ORDER BY`); `innerHTML` chỉ với khung HTML cố định; ảnh/link banner chỉ đường dẫn nội bộ; upload kiểm tra byte đầu file và xóa file khi lỗi; `checkOrigin` phủ mọi POST/PUT/PATCH/DELETE; đăng nhập tạo lại phiên; `?next=` an toàn; giá tính lại ở server; `.env`, `node_modules/`, `public/uploads/` không bị commit; `npm audit --omit=dev` 0 lỗ hổng.
+- Nhóm chọn sửa 2 mục "Nên sửa": (1) **header bảo mật** – `X-Content-Type-Options: nosniff`, chặn nhúng iframe (`X-Frame-Options: DENY` + `frame-ancestors 'none'`), `Referrer-Policy`, tắt `X-Powered-By`; (2) **chống dò email ở "Quên mật khẩu"** – email gửi chạy nền nên email có thật không trả lời chậm hơn.
+- **L09:** "Quên mật khẩu" mỗi IP/phiên tối đa 5 lần/15 phút → 429; mỗi tài khoản tối đa 3 link/60 phút (lần sau không gửi nhưng vẫn trả câu chung). Bộ giới hạn tách thành `rateLimit.js` dùng chung với form tư vấn (hành vi tư vấn giữ nguyên 3 lần/10 phút).
+- **Kiểm thử HTTP (L21):** script mới `scripts/test-e2e-http.js` – 44 mục đạt (sau khi sửa thêm L36, L38: 52 mục).
+- **Chụp màn hình (L20):** 38 trang (15 trang khách công khai, 8 trang cần đăng nhập khách, 15 trang quản trị gồm `tour.html`, `tour-sua.html` cả sửa lẫn thêm mới) × 375/768/1280 = 114 ảnh bằng Chrome headless + DevTools Protocol, đo `scrollWidth`: **không trang nào cuộn ngang, không lỗi JavaScript**. So `/tours` với `Frontend-draft/tours.html` ở 1280px: bố cục, màu, font, khoảng cách khớp.
+- Đồng bộ giao diện: cột tên tour ở `/quan-tri/tour` (375px) bị bóp còn 1 chữ/dòng → thêm `.ad-clip` (rộng tối thiểu 140px, bảng cuộn trong khung); chấm chuyển slide trang chủ cao 8px → vùng bấm ~36px (hình giữ nguyên); tiêu đề `404.html`, `500.html` dùng dấu "|" như các trang khác. `.reveal` có ở mọi section trang khách (gắn ở section hoặc khối con); tiền đều qua `formatVND`.
+
+**File đã tạo/sửa**
+- Tạo: `src/middlewares/rateLimit.js`, `src/middlewares/securityHeaders.js`, `scripts/test-e2e-http.js`.
+- Sửa backend: `src/app.js` (header + tắt X-Powered-By), `src/middlewares/limitConsultation.js` (dùng rateLimit.js), `src/routes/auth.routes.js`, `src/controllers/auth.controller.js` (`forgotLimiter`), `src/services/auth.service.js` (`canSendResetLink`, gửi mail chạy nền), `src/models/passwordReset.model.js` (`countRecentOfUser`), `src/config/env.js` (`resetMaxPerUser`, `resetWindowMinutes`).
+- Sửa giao diện: `public/js/quan-tri/tour.js`, `public/css/home.css`, `public/404.html`, `public/500.html`.
+- Test: `tests/auth.service.test.js` (+3 test: bộ giới hạn theo phiên/IP, ngưỡng 3 link, header bảo mật).
+- Tài liệu: `docs/BUSINESS_RULES.md` (BR-09), `docs/ARCHITECTURE.md` (mục 3, 6), file này.
+
+**Quyết định quan trọng**
+- L09 làm **không cần thư viện và bảng mới**: đếm theo IP/phiên trong bộ nhớ (như form tư vấn), đếm theo tài khoản bằng cột `dat_lai_mat_khau.ngay_tao` có sẵn. Quá giới hạn theo tài khoản **không báo lỗi** (tránh lộ email có tồn tại); quá giới hạn theo IP mới báo 429.
+- Không bật Content-Security-Policy đầy đủ (trang dùng CDN Bootstrap/Google Fonts và style nội tuyến) – chỉ `frame-ancestors`.
+- Các mục rà soát nhóm **chưa chọn sửa** (Góp ý): `trust proxy` khi chạy sau ngrok/HTTPS (L36); production chưa cấu hình Gmail vẫn in nội dung email ra terminal (L37); đăng nhập chưa giới hạn theo IP (L38); thiếu `NODE_ENV` thì mặc định development → lỗi 500 kèm `detail` – sẽ ghi trong README (Phần 5).
+- Điểm khác so với `Frontend-draft/` là cố ý (đã chốt trước): lưới 3 cột, ảnh giữ chỗ SVG, không % giảm giá / yêu thích / so sánh / đánh giá giả / cờ, menu thêm Tin tức – Tư vấn – Chính sách.
+
+**Kiểm thử đã chạy**
+- `npm test`: 93/93 đạt (thêm 3).
+- `node scripts/test-e2e-http.js`: tất cả đạt – Điều hành/khách/Marketing tạo tour → 403; tạo tour → 201, cấp độ tự tính (bỏ qua `cap_do` gửi lên); ảnh JPG thật (thư viện + đại diện) → 201, tên file ngẫu nhiên; file .txt đổi đuôi .jpg / ảnh > 2 MB / GIF / loại ảnh sai → 400 (không để lại file); khach2 thêm giỏ → tổng tiền do server tính (bỏ qua `tong_tien` gửi lên) → chưa tick miễn trừ 400 → đặt 201 → khach1 thấy 0 chỗ, thêm giỏ 409, xem/hủy đơn khach2 404 → khach2 tự hủy → chỗ mở lại; xóa tour có đơn 409, ẩn → không hiện ở danh sách, chi tiết 404; thiếu Origin / Origin lạ 403; gửi form thường 400; header bảo mật ở `/`, `/quan-tri/`, `/api/health`; quên mật khẩu 4 lần cùng email → 3 link, cùng 1 câu trả lời, email không tồn tại cùng câu trả lời, lần 6 → 429.
+- `test-booking-db` (21), `test-account-db` (23), `test-admin-db` (70), `test-change-request-db` (43, gồm hủy/dời qua HTTP), `test-review-db` (34, gồm đánh giá qua HTTP), `test-content-db` (54): đều đạt.
+- Chạy xong đã `npm run db:reset` lại dữ liệu mẫu.
+
+**Nội dung mẫu cần thay trước khi dùng thật** (không sửa trong Phần 4)
+| Nội dung | Ở đâu | Ghi chú |
+|---|---|---|
+| Ảnh 30 tour + 4 bài viết | `public/images/tours/{trekking,hiking,camping}.svg` (seed `scripts/seed-data/`) | Ảnh giữ chỗ tự vẽ, có chữ "TREKKING/CAMPING" (L05). Thay bằng ảnh tự chụp/có giấy phép, tải ở trang quản trị |
+| 3 ảnh phong cảnh (hero, banner mẫu) | `public/images/lao-than.jpg`, `fansipan-dinh.jpg`, `ta-nang-phan-dung.jpg` | `CREDITS.md`: chưa rõ nguồn, chỉ dùng cho demo |
+| SĐT, email, địa chỉ liên hệ | footer `public/js/layout.js` dòng 70, `public/tu-van.html` dòng 117–118 | Đang là `0900 000 000`, `lienhe@trekaholic.local`, "TP. Hồ Chí Minh" |
+| Số liệu trang Giới thiệu | `public/gioi-thieu.html` dòng 31–34 | "30 cung đường", "3 miền"… viết tay (L19) |
+| Nội dung chính sách, FAQ, giới thiệu | `chinh-sach.html`, `cau-hoi-thuong-gap.html`, `gioi-thieu.html` | Claude tự viết – nhóm cần đọc duyệt (nhất là chính sách hủy/dời, bảo mật) |
+| Bài viết, banner mẫu | `scripts/seed-data/content.js` | Sửa ở trang quản trị sau khi `db:reset` |
+| Tài khoản demo + mật khẩu | `.env` `DEMO_PASSWORD`, `@trekaholic.local` | Chỉ dùng trên máy; đổi/xóa khi chạy thật |
+| Logo | `public/images/logo.jpg` | Logo của nhóm (60×60) – giữ nguyên |
+
+**Lỗi còn tồn:** L09, L20, L21 đã xử lý. Thêm L36–L38 (Góp ý chưa sửa) – sau đó nhóm yêu cầu sửa L36, L38 (xem mục "Sửa thêm L36, L38" bên dưới); L37 để lại. L05, L19 vẫn mở (nội dung mẫu). Bước 7 (VNPay, F41) chưa làm, nút VNPay vẫn tắt.
+
+**Sửa thêm L36, L38 (cùng ngày, theo yêu cầu nhóm; L37 để lại làm cùng Bước 7/F41)**
+- L36 – chạy qua ngrok/HTTPS: biến mới `TRUST_PROXY` (`.env.example`; mặc định trống = không tin proxy; `1` = tin 1 lớp proxy như ngrok trên cùng máy; `true` bị đổi thành `1` vì tin mọi proxy thì khách giả được IP). `app.set('trust proxy', …)` trong `src/app.js`. Cookie phiên đổi `secure: !isDev` → `secure: 'auto'` (`src/config/session.js`): request http → không có cờ Secure (localhost vẫn đăng nhập được, kể cả `NODE_ENV=production` – trước đây trường hợp này **không đăng nhập được**); request HTTPS (trực tiếp, hoặc qua proxy đã tin) → có Secure. Chạy qua ngrok nhớ đổi cả `APP_URL` thành địa chỉ ngrok (API kiểm tra Origin theo `APP_URL`).
+- L38 – `POST /api/auth/login` mỗi IP/phiên tối đa 20 lần **sai** / 15 phút → 429 "Bạn đăng nhập sai quá nhiều lần…" (`loginLimiter` trong `auth.controller.js`, dùng lại `rateLimit.js`). Chỉ đếm lần sai; khóa từng tài khoản sau 5 lần sai (BR-09) giữ nguyên.
+- File: `src/config/env.js` (`parseTrustProxy`, `trustProxy`), `src/app.js`, `src/config/session.js`, `src/controllers/auth.controller.js`, `src/routes/auth.routes.js`, `.env.example`, `tests/auth.service.test.js` (+1 test), `scripts/test-e2e-http.js` (+8 mục), `docs/BUSINESS_RULES.md` (BR-09), `docs/ARCHITECTURE.md` (mục 6).
+- Kiểm thử: `npm test` 94/94; `test-e2e-http.js` 52 mục đạt – http → cookie không Secure; chưa tin proxy thì `X-Forwarded-Proto: https` giả bị bỏ qua; tin proxy + HTTPS → Secure; 20 lần sai (tài khoản không tồn tại) vẫn 401, lần 21 → 429, phiên mới cùng IP mật khẩu đúng vẫn 429, giả `X-Forwarded-For` khi chưa tin proxy vẫn 429, không tài khoản thật nào bị tính sai. Chạy thật `NODE_ENV=production node src/server.js` trên `http://localhost:3000`: đăng nhập 200, `/api/auth/me` 200. 6 script cũ vẫn đạt; chạy xong `npm run db:reset`.
+- Mỗi thành viên: thêm dòng `TRUST_PROXY=` vào `.env` của mình (để trống khi chạy localhost; đặt `1` khi demo qua ngrok).
+
+**Việc tiếp theo:** Phần 5 – README, cập nhật tài liệu, `docs/DEMO_SCRIPT.md` (chờ nhóm xác nhận Phần 4).
 
 ### 2026-12-27 – Vai trò Marketing + F34 bài viết + F35 banner trang chủ
 **Tính năng đã xong**

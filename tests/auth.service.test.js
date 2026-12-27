@@ -86,3 +86,67 @@ test('requireRole: sai vai trò → 403, đúng vai trò → đi tiếp', () => 
   // Gõ sai tên vai trò ("admin") → báo lỗi ngay khi khai báo route
   assert.throws(() => requireRole('admin'));
 });
+
+/* ---- L09: giới hạn "Quên mật khẩu" (thêm 2026-12-27) ---- */
+const { makeRateLimiter } = require('../src/middlewares/rateLimit');
+const { canSendResetLink } = require('../src/services/auth.service');
+const securityHeaders = require('../src/middlewares/securityHeaders');
+
+// Gọi middleware giới hạn với 1 request giả (session + ip)
+function runLimiter(limiter, req) {
+  const res = { statusCode: 200, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } };
+  let passed = false;
+  limiter.check(req, res, () => { passed = true; });
+  return { passed, status: res.statusCode };
+}
+
+test('rateLimit: quá số lần theo phiên hoặc theo IP → 429', () => {
+  const limiter = makeRateLimiter({ name: 'testTimes', max: 2, windowMs: 60 * 1000 });
+  const a = { session: {}, ip: '10.0.0.1' };
+  assert.equal(runLimiter(limiter, a).passed, true);
+  limiter.record(a);
+  limiter.record(a);
+  assert.equal(runLimiter(limiter, a).status, 429);
+
+  // Phiên mới (bot xóa cookie) nhưng cùng IP → vẫn bị chặn
+  assert.equal(runLimiter(limiter, { session: {}, ip: '10.0.0.1' }).status, 429);
+  // IP khác, phiên khác → được gửi
+  assert.equal(runLimiter(limiter, { session: {}, ip: '10.0.0.2' }).passed, true);
+
+  // Hai bộ giới hạn khác nhau không đếm chung
+  const other = makeRateLimiter({ name: 'otherTimes', max: 2, windowMs: 60 * 1000 });
+  assert.equal(runLimiter(other, a).passed, true);
+});
+
+test('Quên mật khẩu: mỗi tài khoản tối đa 3 link / 60 phút', () => {
+  assert.equal(canSendResetLink(0), true);
+  assert.equal(canSendResetLink(2), true);
+  assert.equal(canSendResetLink(3), false); // lần thứ 4 không tạo link mới
+  assert.equal(canSendResetLink(1, 1), false);
+});
+
+test('Header bảo mật: nosniff, chặn iframe, Referrer-Policy', () => {
+  const headers = {};
+  const res = { set(obj) { Object.assign(headers, obj); } };
+  let passed = false;
+  securityHeaders({}, res, () => { passed = true; });
+  assert.equal(passed, true);
+  assert.equal(headers['X-Content-Type-Options'], 'nosniff');
+  assert.equal(headers['X-Frame-Options'], 'DENY');
+  assert.match(headers['Content-Security-Policy'], /frame-ancestors 'none'/);
+  assert.equal(headers['Referrer-Policy'], 'strict-origin-when-cross-origin');
+});
+
+/* ---- L36: đọc TRUST_PROXY (thêm 2026-12-27) ---- */
+const { parseTrustProxy } = require('../src/config/env');
+
+test('TRUST_PROXY: mặc định không tin proxy; số lớp proxy; không nhận "true"', () => {
+  assert.equal(parseTrustProxy(undefined), false);
+  assert.equal(parseTrustProxy(''), false);
+  assert.equal(parseTrustProxy('0'), false);
+  assert.equal(parseTrustProxy('false'), false);
+  assert.equal(parseTrustProxy('1'), 1);
+  assert.equal(parseTrustProxy(' 2 '), 2);
+  assert.equal(parseTrustProxy('loopback'), 'loopback');
+  assert.equal(parseTrustProxy('true'), 1); // tin mọi proxy không an toàn → coi như 1 lớp
+});

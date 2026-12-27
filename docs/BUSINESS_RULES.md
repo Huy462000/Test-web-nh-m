@@ -76,8 +76,10 @@ Dạng `TRK-XXXXXXXX`: 8 ký tự gồm chữ in hoa và số, sinh ngẫu nhiê
 
 ## BR-09. Đăng nhập và tài khoản
 - Đăng nhập bằng email hoặc số điện thoại. Sai 5 lần liên tiếp thì khóa đăng nhập 15 phút.
+- Thêm giới hạn theo máy _(2026-12-27 – L38)_: mỗi IP/phiên tối đa **20 lần đăng nhập sai / 15 phút** (quá → 429), chặn 1 máy thử mật khẩu trên nhiều tài khoản; đăng nhập đúng không bị tính.
 - Tài khoản có `trang_thai = 'khoa'` không đăng nhập được.
 - Link đặt lại mật khẩu hết hạn sau 30 phút và chỉ dùng được 1 lần.
+- Giới hạn "Quên mật khẩu" _(thêm 2026-12-27 – L09)_: mỗi IP/phiên tối đa **5 lần / 15 phút** (quá → 429); mỗi tài khoản tối đa **3 link / 60 phút** – quá thì không gửi thêm nhưng vẫn trả câu thông báo chung (không lộ email có tồn tại). Email gửi chạy nền để thời gian phản hồi như nhau. Bộ đếm theo IP nằm trong bộ nhớ server (mất khi khởi động lại – L16).
 - Sau khi đăng nhập, chỉ chuyển về đường dẫn nội bộ (bắt đầu bằng `/`), không chuyển ra trang ngoài.
 - Tài khoản nhân viên do Quản trị tạo (F17) nhận mật khẩu tạm 12 ký tự do hệ thống sinh, chỉ hiện 1 lần; lần đăng nhập đầu phải đổi mật khẩu trước khi dùng các chức năng cần đăng nhập. Khóa tài khoản phải ghi lý do (giữ lần khóa gần nhất). _(thêm 2026-12-26)_
 

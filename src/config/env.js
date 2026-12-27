@@ -18,9 +18,30 @@ if (!sessionSecret) {
   }
 }
 
+/**
+ * Đọc TRUST_PROXY (L36, thêm 2026-12-27): server chạy SAU proxy (ngrok, Nginx, host có HTTPS) thì
+ * Express phải "tin" proxy để biết IP thật của khách (X-Forwarded-For) và request gốc là HTTPS (X-Forwarded-Proto).
+ *   - bỏ trống / 0 / false → không tin proxy (chạy thẳng localhost) – mặc định
+ *   - số nguyên (vd. 1)     → tin 1 lớp proxy gần nhất (ngrok chạy trên cùng máy: dùng 1)
+ *   - chữ khác              → giữ nguyên cho Express (vd. "loopback", "10.0.0.0/8")
+ * Không nhận "true" (tin MỌI proxy): khách tự gửi X-Forwarded-For giả là vượt được giới hạn số lần → coi như 1.
+ */
+function parseTrustProxy(value) {
+  const v = String(value === undefined || value === null ? '' : value).trim().toLowerCase();
+  if (v === '' || v === '0' || v === 'false') return false;
+  if (/^\d+$/.test(v)) return Number(v);
+  if (v === 'true') {
+    console.warn('[Cảnh báo] TRUST_PROXY=true không an toàn – đang dùng TRUST_PROXY=1 (tin 1 lớp proxy).');
+    return 1;
+  }
+  return v;
+}
+
 module.exports = {
   nodeEnv,
   isDev,
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+  parseTrustProxy, // xuất thêm để test
   port: Number(process.env.PORT) || 3000,
   appUrl: process.env.APP_URL || 'http://localhost:3000',
   sessionSecret,
@@ -46,6 +67,9 @@ module.exports = {
   loginMaxFail: 5,
   loginLockMinutes: 15,
   resetMinutes: 30,
+  // Giới hạn "Quên mật khẩu" (L09, thêm 2026-12-27): mỗi tài khoản tối đa 3 link trong 60 phút
+  resetMaxPerUser: 3,
+  resetWindowMinutes: 60,
   // Mật khẩu chung của các tài khoản demo – chỉ scripts/seed.js dùng (giá trị ghi trong README)
   demoPassword: process.env.DEMO_PASSWORD || '',
 };

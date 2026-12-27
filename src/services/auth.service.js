@@ -129,33 +129,47 @@ async function login(body = {}) {
 
 /* ---------------- Quên / đặt lại mật khẩu (F06, BR-09) ---------------- */
 
+/** Tài khoản còn được nhận thêm link đặt lại mật khẩu không (giới hạn theo email – L09). */
+function canSendResetLink(recentCount, max = env.resetMaxPerUser) {
+  return recentCount < max;
+}
+
 /**
  * Gửi link đặt lại mật khẩu. Luôn trả CÙNG một câu thông báo dù email có tồn tại hay không.
+ * Chống dò email (cập nhật 2026-12-27):
+ *  - Mỗi tài khoản tối đa 3 link / 60 phút; quá thì KHÔNG gửi thêm nhưng vẫn trả câu thông báo chung.
+ *  - Email được gửi chạy nền (không chờ), để email có thật không trả lời chậm hơn email không tồn tại.
+ * Giới hạn theo IP/phiên (5 lần / 15 phút → 429) nằm ở route (rateLimit.js).
  */
 async function requestPasswordReset(body = {}) {
   const email = clean(body.email).toLowerCase();
   if (!isEmail(email)) throw appError(400, 'Email không hợp lệ', { email: 'Email không hợp lệ' });
 
   const user = await userModel.findByEmail(email);
-  if (user && user.trang_thai === 'hoat_dong') {
-    // Token ngẫu nhiên 32 byte; CSDL chỉ lưu SHA-256 của token
-    const token = crypto.randomBytes(32).toString('hex');
-    await passwordResetModel.invalidateAllOfUser(user.id); // link cũ (nếu có) hết hiệu lực
-    await passwordResetModel.create(user.id, hashToken(token), env.resetMinutes);
+  if (!user || user.trang_thai !== 'hoat_dong') return MSG_FORGOT_SENT;
 
-    const link = `${env.appUrl}/dat-lai-mat-khau?token=${token}`;
-    await mailService.sendMail({
-      to: user.email,
-      subject: 'Trekaholic – Đặt lại mật khẩu',
-      text: `Chào ${user.ho_ten},\n\nBạn (hoặc ai đó) vừa yêu cầu đặt lại mật khẩu tài khoản Trekaholic.\n`
-        + `Mở link sau để đặt mật khẩu mới (hiệu lực ${env.resetMinutes} phút, chỉ dùng được 1 lần):\n${link}\n\n`
-        + 'Nếu bạn không yêu cầu, hãy bỏ qua email này.',
-      html: `<p>Chào ${escapeHtml(user.ho_ten)},</p>`
-        + '<p>Bạn (hoặc ai đó) vừa yêu cầu đặt lại mật khẩu tài khoản Trekaholic.</p>'
-        + `<p><a href="${link}">Bấm vào đây để đặt mật khẩu mới</a> (hiệu lực ${env.resetMinutes} phút, chỉ dùng được 1 lần).</p>`
-        + '<p>Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>',
-    });
-  }
+  const recentCount = await passwordResetModel.countRecentOfUser(user.id, env.resetWindowMinutes);
+  if (!canSendResetLink(recentCount)) return MSG_FORGOT_SENT; // đã gửi đủ số link, không gửi thêm
+
+  // Token ngẫu nhiên 32 byte; CSDL chỉ lưu SHA-256 của token
+  const token = crypto.randomBytes(32).toString('hex');
+  await passwordResetModel.invalidateAllOfUser(user.id); // link cũ (nếu có) hết hiệu lực
+  await passwordResetModel.create(user.id, hashToken(token), env.resetMinutes);
+
+  const link = `${env.appUrl}/dat-lai-mat-khau?token=${token}`;
+  // Không dùng await: sendMail tự bắt lỗi gửi (trả false), .catch() chỉ để chắc không có lỗi bị bỏ sót
+  mailService.sendMail({
+    to: user.email,
+    subject: 'Trekaholic – Đặt lại mật khẩu',
+    text: `Chào ${user.ho_ten},\n\nBạn (hoặc ai đó) vừa yêu cầu đặt lại mật khẩu tài khoản Trekaholic.\n`
+      + `Mở link sau để đặt mật khẩu mới (hiệu lực ${env.resetMinutes} phút, chỉ dùng được 1 lần):\n${link}\n\n`
+      + 'Nếu bạn không yêu cầu, hãy bỏ qua email này.',
+    html: `<p>Chào ${escapeHtml(user.ho_ten)},</p>`
+      + '<p>Bạn (hoặc ai đó) vừa yêu cầu đặt lại mật khẩu tài khoản Trekaholic.</p>'
+      + `<p><a href="${link}">Bấm vào đây để đặt mật khẩu mới</a> (hiệu lực ${env.resetMinutes} phút, chỉ dùng được 1 lần).</p>`
+      + '<p>Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>',
+  }).catch((err) => console.error('[Lỗi gửi email đặt lại mật khẩu]', err.message));
+
   return MSG_FORGOT_SENT;
 }
 
@@ -210,5 +224,5 @@ function escapeHtml(text) {
 module.exports = {
   register, login, requestPasswordReset, resetPassword, getSessionUser,
   // xuất thêm để test
-  validateRegister, hashToken, escapeHtml, toSessionUser,
+  validateRegister, hashToken, escapeHtml, toSessionUser, canSendResetLink,
 };
