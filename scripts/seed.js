@@ -1,6 +1,6 @@
 // Chèn dữ liệu mẫu (GIẢ) vào database trekaholic.
 // Cách chạy: npm run db:seed   (hoặc npm run db:reset để tạo lại bảng rồi seed)
-// - Xóa sạch dữ liệu cũ trong 15 bảng của trekaholic rồi chèn lại (chạy lại bao nhiêu lần cũng được).
+// - Xóa sạch dữ liệu cũ trong 17 bảng nghiệp vụ của trekaholic rồi chèn lại (chạy lại bao nhiêu lần cũng được).
 // - Mật khẩu demo lấy từ DEMO_PASSWORD trong .env, mã hóa bằng bcrypt trước khi lưu.
 // - Ngày khởi hành tính theo ngày chạy script nên luôn nằm ở tương lai.
 // Đây là công cụ chạy tay (không thuộc ứng dụng) nên được viết SQL trực tiếp tại đây.
@@ -11,9 +11,10 @@ const { generateBookingCode } = require('../src/utils/bookingCode');
 const { levelOf } = require('../src/utils/level'); // BR-05 dùng chung với trang quản trị
 const { tours, defaults } = require('./seed-data/tours');
 const { gear, users, consultations } = require('./seed-data/others');
+const { posts, banners } = require('./seed-data/content');
 
 const TABLES = [
-  'danh_gia', 'dat_lai_mat_khau', 'tu_van', 'nhat_ky_don', 'yeu_cau_huy_doi', 'thanh_toan',
+  'banner', 'bai_viet', 'danh_gia', 'dat_lai_mat_khau', 'tu_van', 'nhat_ky_don', 'yeu_cau_huy_doi', 'thanh_toan',
   'don_trang_bi', 'nguoi_di', 'don_dat', 'trang_bi', 'lich_khoi_hanh', 'anh_tour',
   'lich_trinh', 'tour', 'nguoi_dung',
 ];
@@ -222,15 +223,33 @@ async function main() {
       );
     }
 
+    // 9. Bài viết + banner (F34, F35) – nội dung nhóm tự viết, đang hiện / đang bật
+    for (let i = 0; i < posts.length; i++) {
+      const p = posts[i];
+      await conn.execute(
+        `INSERT INTO bai_viet (slug, tieu_de, chuyen_muc, tom_tat, noi_dung, anh_dai_dien, trang_thai, nguoi_tao_id, ngay_tao)
+         VALUES (?, ?, ?, ?, ?, ?, 'hien', ?, ?)`,
+        [p.slug, p.tieu_de, p.chuyen_muc, p.tom_tat, p.noi_dung, p.anh_dai_dien, userIds.marketing,
+          toDateTime(addDays(now, i - 10))]
+      );
+    }
+    for (const b of banners) {
+      await conn.execute(
+        `INSERT INTO banner (tieu_de, phu_de, mo_ta, anh, lien_ket, chu_nut, thu_tu, trang_thai)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'bat')`,
+        [b.tieu_de, b.phu_de, b.mo_ta, b.anh, b.lien_ket, b.chu_nut, b.thu_tu]
+      );
+    }
+
     await conn.commit();
 
-    // 9. In số dòng mỗi bảng
+    // 10. In số dòng mỗi bảng
     console.log('Đã chèn dữ liệu mẫu vào database "trekaholic":');
     for (const table of [...TABLES].reverse()) {
       const [rows] = await conn.query(`SELECT COUNT(*) AS n FROM \`${table}\``);
       console.log(`  ${table.padEnd(18)} ${rows[0].n}`);
     }
-    console.log('Tài khoản demo: admin@, dieuhanh@, khach1@, khach2@trekaholic.local (mật khẩu = DEMO_PASSWORD).');
+    console.log('Tài khoản demo: admin@, dieuhanh@, marketing@, khach1@, khach2@trekaholic.local (mật khẩu = DEMO_PASSWORD).');
   } catch (err) {
     await conn.rollback().catch(() => {});
     throw err;

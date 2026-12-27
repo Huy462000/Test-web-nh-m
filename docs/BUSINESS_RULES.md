@@ -106,5 +106,21 @@ _Chi tiết chốt 2026-12-27 (F14, F32):_
 - Khách gửi ở trang **Lịch sử tour** (`/lich-su-tour`); chi tiết đơn hoàn thành có nút dẫn tới đó.
 - Trang chi tiết tour và thẻ tour chỉ tính các đánh giá `hien`: điểm trung bình làm tròn 1 chữ số (hiển thị `4,8`) và số đánh giá. Tour chưa có đánh giá thì thẻ tour không hiện dòng điểm.
 - Tên người đánh giá hiện **rút gọn**: tên + chữ cái đầu của họ ("Nguyễn Văn An" → "An N."); không hiện email/SĐT.
-- **Ẩn/hiện (F38):** Quản trị (Phần 3 mở thêm Marketing). Ẩn bắt buộc lý do 5–255 ký tự; lưu lý do, lúc ẩn, người ẩn của **lần gần nhất**; hiện lại vẫn giữ các thông tin đó. Đánh giá bị ẩn không hiện ở trang khách và không tính điểm; chủ đánh giá vẫn thấy đánh giá của mình kèm lý do ẩn.
+- **Ẩn/hiện (F38):** Quản trị và Marketing (BR-12). Ẩn bắt buộc lý do 5–255 ký tự; lưu lý do, lúc ẩn, người ẩn của **lần gần nhất**; hiện lại vẫn giữ các thông tin đó. Đánh giá bị ẩn không hiện ở trang khách và không tính điểm; chủ đánh giá vẫn thấy đánh giá của mình kèm lý do ẩn.
 - Không có đánh giá giả trong dữ liệu mẫu.
+
+## BR-12. Vai trò Marketing, bài viết, banner _(thêm 2026-12-27 – F34, F35, F38)_
+- **Vai trò `marketing`** (tài khoản do Quản trị tạo – F17, mật khẩu tạm như nhân viên khác): chỉ vào được **Bài viết, Banner trang chủ, Đánh giá**. Mọi API vận hành khác (`/api/admin/tours`, `orders`, `departures`, `requests`, `consultations`, `users`, `dashboard`, `reports`) → 403. Điều hành không vào được 3 mục nội dung. Quản trị vào được tất cả.
+- **Bài viết (F34):**
+  - Tiêu đề 10–200, chuyên mục 2–50, tóm tắt 20–300, nội dung 50–20.000 ký tự. Đường dẫn: chữ thường không dấu, số, gạch ngang; bỏ trống → tự tạo từ tiêu đề (trùng thì thêm `-2`, `-3`…); tự nhập trùng → báo lỗi. Sửa mà bỏ trống đường dẫn thì giữ đường dẫn cũ.
+  - Nội dung là văn bản thường, **không HTML**: dòng trống = đoạn mới, `## ` = tiêu đề nhỏ, `- ` = gạch đầu dòng. Trang khách dựng bằng `textContent`.
+  - Bài mới ở trạng thái **ẩn** (nháp); đăng bằng "Hiện". Bài ẩn không hiện ở `/tin-tuc` và trang đọc bài báo không tìm thấy. **Không xóa bài**, chỉ ẩn.
+  - Khách đọc bài ở trang riêng `/tin-tuc-chi-tiet?slug=`, 6 bài/trang ở danh sách, mới nhất trước.
+- **Banner (F35):**
+  - Tiêu đề 5–120, dòng nhỏ ≤ 60, mô tả ≤ 255, chữ trên nút 2–40 (mặc định "Xem thêm"), thứ tự 0–999.
+  - Liên kết **chỉ trong website**: bắt đầu bằng `/`, không bắt đầu bằng `//`, không có khoảng trắng hay `\`.
+  - Banner mới ở trạng thái **tắt**; chỉ bật được khi đã có ảnh. Thời gian hiển thị `hien_tu`–`hien_den` (bỏ trống = không giới hạn; kết thúc phải sau bắt đầu).
+  - Trang chủ hiện tối đa **5** banner đang bật, có ảnh và trong thời gian hiển thị, thứ tự nhỏ trước. Không có banner nào → dùng 3 slide giới thiệu mặc định.
+  - Banner được **xóa hẳn** (kèm file ảnh đã tải lên). Tối đa 20 banner.
+- Ảnh bài viết/banner: như ảnh tour (jpg/png/webp, ≤ 2 MB, tên ngẫu nhiên, kiểm tra byte đầu file); thay ảnh thì xóa file cũ đã tải lên (ảnh mẫu `/images/...` giữ nguyên).
+

@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-27 (F15 + F38: đánh giá sau chuyến đi và ẩn đánh giá; trước đó: F14 + F32 yêu cầu hủy/dời)
+Cập nhật lần cuối: 2026-12-27 (vai trò Marketing + F34 bài viết + F35 banner; trước đó: F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -24,7 +24,7 @@ Cập nhật lần cuối: 2026-12-27 (F15 + F38: đánh giá sau chuyến đi v
 | 7. VNPay, email xác nhận | F12, F41 | Chưa làm |
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Xong (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán; F14 yêu cầu hủy/dời đơn đã thanh toán xong 2026-12-27 – dùng đơn `da_xac_nhan` của dữ liệu mẫu, chưa cần VNPay) |
 | 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Xong (còn lỗi) (lần 1/2 xong 2026-12-26: khung quản trị, F20, F22, F26; lần 2/2 xong 2026-12-26: F23 đơn hàng, hủy cả đợt, F27 CSV người đi, F31 tư vấn, F17 đổi vai trò. F32 duyệt hủy/dời + ghi nhận hoàn tiền (số tiền, ngày) xong 2026-12-27. F17 tạo tài khoản nhân viên + mật khẩu tạm xong 2026-12-26. F21 làm một phần: không có trang danh mục riêng – cấp độ cố định theo BR-05, tỉnh/miền nhập trong form tour rồi tự hiện ở bộ lọc; chờ nhóm chốt) |
-| 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9; F11 bắt buộc tick + F42 ưu đãi khách cũ 5% đã xong từ Bước 6. F15 đánh giá sau chuyến + F38 ẩn/hiện đánh giá + phần đánh giá của F04 xong 2026-12-27. Chưa làm: F34, F35, vai trò Marketing) |
+| 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9; F11 bắt buộc tick + F42 ưu đãi khách cũ 5% đã xong từ Bước 6. F15 đánh giá sau chuyến + F38 ẩn/hiện đánh giá + phần đánh giá của F04 xong 2026-12-27. Vai trò Marketing + F34 bài viết + F35 banner xong 2026-12-27. Còn: rà soát, kiểm thử tổng – Phần 4) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 
@@ -49,7 +49,7 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L16 | Giới hạn gửi tư vấn theo IP lưu trong bộ nhớ server: khởi động lại server thì mất đếm; chạy sau proxy/ngrok mà chưa bật `app.set('trust proxy', …)` thì mọi khách chung 1 IP (có thể bị chặn nhầm) | F07 | Mở |
 | L17 | Chưa có trang quản trị xem yêu cầu tư vấn (F31) – yêu cầu đã lưu vào `tu_van` nhưng nhân viên chỉ xem được trong CSDL. `/quan-tri/` đang là trang tạm – đã thay trang tạm bằng khung quản trị thật (2026-12-26), mục Tư vấn còn "Đang xây dựng" | F07, F31 | Đã xử lý (2026-12-26: trang `/quan-tri/tu-van`) |
 | L18 | Máy của từng thành viên cần thêm cột `tu_van.ngay_du_kien`: chạy lại `npm run db:reset` (hoặc `ALTER TABLE tu_van ADD COLUMN ngay_du_kien DATE NULL AFTER so_nguoi_du_kien`); thiếu cột thì gửi tư vấn báo lỗi 500 | CSDL, F07 | Mở (mỗi người tự làm) |
-| L19 | Số liệu ở trang Giới thiệu (30 tour, 3 miền…) và bài viết tin tức là nội dung tĩnh viết tay; đổi dữ liệu tour thì phải sửa tay. Bài viết sẽ lấy từ CSDL khi làm F34 | F04 | Mở |
+| L19 | Số liệu ở trang Giới thiệu (30 tour, 3 miền…) và bài viết tin tức là nội dung tĩnh viết tay; đổi dữ liệu tour thì phải sửa tay. Bài viết sẽ lấy từ CSDL khi làm F34 | F04 | Mở một phần (2026-12-27: bài viết đã lấy từ CSDL – F34; còn số liệu trang Giới thiệu) |
 | L20 | Chưa chụp ảnh màn hình trang quản trị ở 375/768/1280px (Claude không có trình duyệt) – thành viên tự chụp và kiểm tra. Cập nhật 2026-12-26: Claude đã chụp bằng Chrome headless 7 trang quản trị × 3 độ rộng × 2 vai trò, không còn cuộn ngang (đã sửa nút Đăng xuất tràn ở 375px). Chưa chụp tour.html, tour-sua.html; thành viên nên xem lại trên điện thoại thật | Bước 9 | Mở (một phần) |
 | L21 | Chưa kiểm tra qua HTTP các trường hợp cần đăng nhập ở `/api/admin` (khach1 → 403, dieu_hanh tạo tour → 403, tải ảnh) do mật khẩu demo khác README (L13); đã kiểm tra bằng script gọi service. Cập nhật 2026-12-26: `scripts/test-admin-db.js` đăng nhập qua HTTP được (khach2 → 403, dieu_hanh → 403 ở người dùng/thống kê/hủy đợt); còn tạo tour + tải ảnh qua HTTP chưa thử | Bước 9 | Mở (một phần) |
 | L22 | Máy của từng thành viên cần đổi bảng `tu_van` (thêm trạng thái `dang_xu_ly`, cột `ghi_chu_noi_bo`): chạy lại `npm run db:reset` hoặc câu `ALTER TABLE` ở `docs/DATABASE.md` mục 2.13; thiếu thì trang Tư vấn báo lỗi 500 | CSDL, F31 | Mở (mỗi người tự làm) |
@@ -64,10 +64,18 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 | L31 | Yêu cầu dời của đơn khác đang chờ mà **đợt muốn dời tới** bị "Hủy cả đợt" thì vẫn ở `cho_xu_ly`; bấm Đồng ý sẽ báo lỗi 409 → nhân viên phải bấm Từ chối (chưa tự đóng) | F32 | Đã xử lý (2026-12-27: tự từ chối với lý do "Đợt khởi hành mới đã bị hủy", đơn về `da_xac_nhan`, email báo khách) |
 | L32 | Email kết quả hủy/dời/hoàn tiền chưa gửi thật (chưa cấu hình Gmail – in ra terminal); khi làm Bước 7/F41 kiểm tra lại với Gmail thật | F32, F41 | Mở |
 | L33 | Máy của từng thành viên cần thêm 3 cột `danh_gia.ly_do_an`, `an_luc`, `nguoi_an_id` (+ 1 chỉ mục, 1 khóa ngoại): chạy lại `npm run db:reset` hoặc câu `ALTER TABLE` ở `docs/DATABASE.md` mục 2.15; thiếu thì trang tour/lịch sử tour báo lỗi 500 | CSDL, F15, F38 | Mở (mỗi người tự làm) |
-| L34 | Quyền ẩn đánh giá (F38) hiện chỉ có Quản trị; vai trò Marketing làm ở Phần 3. Đánh giá không có bộ lọc từ ngữ tự động – nhân viên ẩn tay | F38 | Mở (Phần 3) |
+| L34 | Quyền ẩn đánh giá (F38) hiện chỉ có Quản trị; vai trò Marketing làm ở Phần 3. Đánh giá không có bộ lọc từ ngữ tự động – nhân viên ẩn tay | F38 | Đã xử lý phần quyền (2026-12-27: Marketing ẩn/hiện được); bộ lọc từ ngữ – không làm |
+| L35 | Máy của từng thành viên cần thêm `marketing` vào `nguoi_dung.vai_tro` và 2 bảng `bai_viet`, `banner`: nên chạy `npm run db:reset` (có luôn bài viết, banner, tài khoản mẫu) hoặc câu ALTER/CREATE ở `docs/DATABASE.md` mục 2.18; thiếu thì trang chủ dùng slide mặc định, `/tin-tuc` báo lỗi. Ảnh bài viết/banner tải lên nằm trong `public/uploads/` (không đưa lên GitHub) | CSDL, F34, F35 | Mở (mỗi người tự làm) |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
 
 ## 3. Việc tiếp theo
+
+**Kế hoạch hoàn thiện (cập nhật 2026-12-27):** Bước 7 (VNPay F12, email xác nhận F41) để sau, nút VNPay giữ trạng thái tắt.
+- ~~Phần 1 – F14 + F32 yêu cầu hủy/dời, duyệt, ghi nhận hoàn tiền (+ L31)~~: đã xong 2026-12-27.
+- ~~Phần 2 – F15 + F38 đánh giá sau chuyến đi, ẩn/hiện đánh giá~~: đã xong 2026-12-27.
+- ~~Phần 3 – vai trò Marketing + F34 bài viết + F35 banner trang chủ~~: đã xong 2026-12-27.
+- **Phần 4 – rà soát và hoàn thiện (tiếp theo):** rà soát `/ra-soat` (phân quyền mọi API, kiểm tra dữ liệu vào, tham số SQL, upload, thông báo lỗi, session/cookie); sửa L09 (giới hạn "Quên mật khẩu") nếu không cần thư viện mới; kiểm thử HTTP (tạo tour + tải ảnh – L21, đặt tour đầu–cuối, hủy/dời, đánh giá, quản trị); chụp mọi trang ở 375/768/1280 kể cả `tour.html`, `tour-sua.html` (L20) và sửa lỗi bố cục; liệt kê nội dung giữ chỗ (ảnh tour, liên hệ ở footer, số liệu trang Giới thiệu).
+- **Phần 5 – tài liệu:** README.md (giới thiệu, công nghệ, cài đặt từ đầu với Node + XAMPP + `.env` + `db:reset`, tài khoản demo theo vai trò, cấu trúc thư mục, chức năng, giới hạn); cập nhật PROGRESS.md (bảng tổng quan đầy đủ), ARCHITECTURE.md, DATABASE.md, BUSINESS_RULES.md; tạo `docs/DEMO_SCRIPT.md` (kịch bản demo 10 phút theo vai trò).
 
 **Thứ tự đề xuất (rà soát 2026-12-26):**
 1. Bước 7 – F12 VNPay Sandbox + F41 email xác nhận (chặn F14, F32, F15). Đề xuất thêm bước `da_huy → can_hoan_tien` vào BR-02 cho L23; xong thì đổi doanh thu F25 sang ngày thanh toán (L26).
@@ -75,7 +83,8 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 3. F21 – nhóm chốt: giữ cách hiện tại hay làm trang quản lý địa điểm riêng (cần bảng mới).
 4. Rà soát + kiểm thử phần Bắt buộc: L21 (tạo tour, tải ảnh qua HTTP), L20 (chụp `tour.html`, `tour-sua.html`), `/ra-soat` bảo mật, L09 nếu kịp.
 5. ~~F15 + F38 – đánh giá sau chuyến + ẩn đánh giá~~: đã xong 2026-12-27. Mỗi thành viên chạy ALTER `danh_gia` (L33).
-6. Vai trò Marketing + F34 bài viết + F35 banner (cần thêm `marketing` vào `vai_tro` và bảng `bai_viet`, `banner` – đề xuất trước).
+6. ~~Vai trò Marketing + F34 bài viết + F35 banner~~: đã xong 2026-12-27 (đóng L34). Mỗi thành viên chạy `npm run db:reset` (L35).
+7. Phần 4 – rà soát (`/ra-soat`), L09, kiểm thử HTTP, chụp mọi trang; Phần 5 – README, DEMO_SCRIPT.
 
 - ~~Bước 2 – CSDL~~: đã xong 2026-12-24 (giá theo đợt đã ghi vào `docs/DATABASE.md` + BR-03).
 - ~~Bước 4~~: đã xong 2026-12-24 (API tour, `tours.html`, `tour-chi-tiet.html`, tour nổi bật trang chủ).
@@ -91,6 +100,39 @@ Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 - Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
 
 ## 4. Nhật ký tính năng
+
+### 2026-12-27 – Vai trò Marketing + F34 bài viết + F35 banner trang chủ
+**Tính năng đã xong**
+- Vai trò `marketing`: Quản trị tạo tài khoản ở `/quan-tri/nguoi-dung` (mật khẩu tạm như F17). Marketing chỉ thấy nhóm menu "Nội dung" (Bài viết, Banner, Đánh giá); mở trang vận hành thì thấy "Trang này không dành cho vai trò Marketing"; API vận hành trả 403. Điều hành không vào được 3 mục nội dung. Tài khoản mẫu `marketing@trekaholic.local`.
+- F34: `/tin-tuc` lấy bài từ CSDL (6 bài/trang, mới nhất trước); trang đọc bài riêng `/tin-tuc-chi-tiet?slug=` (ảnh, tóm tắt, nội dung, 3 bài khác; bài ẩn/không có → "Không tìm thấy bài viết"). Quản trị `/quan-tri/bai-viet` (lọc, tìm, phân trang) + `/quan-tri/bai-viet-sua` (thêm/sửa, xem trước nội dung, tải ảnh, Hiện/Ẩn). 4 bài viết cũ của `tin-tuc.html` chuyển thành dữ liệu mẫu.
+- F35: slider trang chủ lấy banner từ `/api/banners` (tối đa 5 banner đang bật, có ảnh, trong thời gian hiển thị); không có banner → giữ 3 slide mặc định. Quản trị `/quan-tri/banner`: thẻ banner kèm trạng thái hiển thị (Đang hiện / Tắt / Thiếu ảnh / Chưa tới giờ / Hết hạn), form thêm/sửa trong modal, tải ảnh, bật/tắt, xóa. 3 slide cũ chuyển thành banner mẫu.
+- F38: Marketing được ẩn/hiện đánh giá (đóng L34); bộ lọc tour ở trang đánh giá dùng API riêng `/api/admin/reviews/tour-options`.
+
+**File đã tạo/sửa**
+- CSDL + seed: `database/schema.sql` (vai_tro thêm `marketing`, bảng `bai_viet`, `banner` – 18 bảng), `scripts/db-schema.js`, `scripts/seed.js`, `scripts/seed-data/others.js` (tài khoản marketing), tạo `scripts/seed-data/content.js`.
+- Tạo backend: `src/models/post.model.js`, `banner.model.js`; `src/services/post.service.js`, `banner.service.js`, `admin/post.service.js`, `admin/banner.service.js`; `src/controllers/content.controller.js`, `admin/post.controller.js`, `admin/banner.controller.js`; `src/routes/content.routes.js`, `admin/posts.routes.js`, `admin/banners.routes.js`.
+- Sửa backend: `src/routes/index.routes.js`, `admin/index.routes.js` (nhóm nội dung trước chốt `quan_tri`/`dieu_hanh`), `admin/reviews.routes.js`, `src/controllers/admin/review.controller.js`, `user.controller.js`, `src/services/admin/user.service.js`, `src/middlewares/requireRole.js`, `upload.js` (hàm tạo upload theo thư mục), `src/utils/uploads.js` (3 thư mục tours/posts/banners).
+- Tạo giao diện: `public/tin-tuc-chi-tiet.html`, `js/tin-tuc.js`, `js/tin-tuc-chi-tiet.js`, `js/post-content.js`, `quan-tri/bai-viet.html`, `bai-viet-sua.html`, `banner.html`, `js/quan-tri/bai-viet.js`, `bai-viet-sua.js`, `banner.js`.
+- Sửa giao diện: `public/tin-tuc.html`, `index.html`, `js/slider.js`, `js/layout.js`, `js/doi-mat-khau.js`, `js/quan-tri/layout.js` (menu theo vai trò, trang từ chối, `Admin.upload`), `quan-tri/nguoi-dung.html`, `css/pages.css`, `css/admin.css`.
+- Test: tạo `tests/content.service.test.js`, `scripts/test-content-db.js`.
+- Tài liệu: `docs/DATABASE.md` (2.1, 2.17, 2.18, mục 4), `docs/BUSINESS_RULES.md` (BR-12, BR-11), `docs/ARCHITECTURE.md`, file này.
+
+**Quyết định quan trọng (nhóm chốt 2026-12-27)**
+- Nội dung bài = văn bản thường + quy ước (dòng trống = đoạn, `## ` = tiêu đề nhỏ, `- ` = gạch đầu dòng), không lưu HTML; trang khách dựng bằng `textContent`.
+- Đọc bài ở trang riêng `/tin-tuc-chi-tiet`. Bài mới là nháp (ẩn); bài chỉ ẩn, không xóa. Banner được xóa hẳn (kèm file ảnh).
+- Link banner chỉ trong website (bắt đầu `/`, không `//`, không khoảng trắng/`\`); banner chỉ bật được khi có ảnh; tối đa 20 banner, trang chủ hiện 5.
+- Quyền: Marketing = Bài viết + Banner + Đánh giá; Quản trị vào tất cả.
+
+**Kiểm thử đã chạy**
+- `npm run db:reset`: 18 bảng; 5 tài khoản, 4 bài viết, 3 banner.
+- `npm test`: 90/90 đạt (thêm 10 test: quy ước nội dung, slug, link nội bộ, ngày giờ, trạng thái hiển thị banner).
+- `node scripts/test-content-db.js`: tất cả đạt (marketing vào tours/orders/dashboard → 403, điều hành vào posts/banners → 403, bài nháp không hiện ở trang khách, slug trùng → 409, upload sai loại → 400, bật banner thiếu ảnh → 409, xóa banner xóa luôn file, quản trị tạo được tài khoản marketing).
+- Script cũ `test-booking-db`, `test-account-db`, `test-admin-db`, `test-change-request-db`, `test-review-db` vẫn đạt.
+- Chụp Chrome headless 375/768/1280: trang chủ (slider từ CSDL giống hệt 3 slide cũ), `/tin-tuc`, trang đọc bài, bài không tồn tại, `/quan-tri/bai-viet`, `bai-viet-sua` (sửa + thêm mới), `/quan-tri/banner` (+ modal), Marketing mở trang đơn hàng, Điều hành mở trang bài viết – không cuộn ngang.
+
+**Lỗi còn tồn:** L35 (máy cũ cần ALTER `vai_tro` + tạo 2 bảng mới), L05 (ảnh bài viết mẫu dùng ảnh giữ chỗ SVG, hero bài viết hiện chữ "CAMPING"), L19 (số liệu trang Giới thiệu vẫn tĩnh).
+
+**Việc tiếp theo:** Phần 4 – rà soát bảo mật, L09, kiểm thử HTTP, chụp toàn bộ trang.
 
 ### 2026-12-27 – F15 + F38: đánh giá sau chuyến đi, ẩn/hiện đánh giá (phần đánh giá của F04)
 **Tính năng đã xong**

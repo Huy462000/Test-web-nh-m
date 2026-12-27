@@ -8,23 +8,32 @@
    <body data-page="..."> để tô đậm mục đang mở trên thanh bên.
    ========================================================= */
 (function () {
-  const ROLE_LABEL = { quan_tri: 'Quản trị hệ thống', dieu_hanh: 'Điều hành & tư vấn' };
+  const ROLE_LABEL = { quan_tri: 'Quản trị hệ thống', dieu_hanh: 'Điều hành & tư vấn', marketing: 'Marketing' };
+  const STAFF = ['quan_tri', 'dieu_hanh', 'marketing']; // vai trò nhân viên được vào khu quản trị
 
-  // Mục thanh bên. adminOnly = chỉ hiện với Quản trị (REQUIREMENTS: F17, F24, F25, F38).
-  // Ẩn mục chỉ để gọn giao diện – API vẫn tự chặn 403 với Điều hành.
+  // Vai trò thấy từng nhóm mục (REQUIREMENTS mục 3; Marketing thêm 2026-12-27):
+  const OPS = ['quan_tri', 'dieu_hanh'];       // vận hành
+  const CONTENT = ['quan_tri', 'marketing'];   // nội dung: bài viết F34, banner F35, đánh giá F38
+  const ADMIN = ['quan_tri'];                  // chỉ Quản trị: F17, F24, F25
+  // Ẩn mục / chặn trang chỉ để gọn giao diện – quyền thật do API kiểm tra (403).
   const NAV = [
-    { key: 'tong-quan', href: '/quan-tri/', text: 'Tổng quan' },
-    { title: 'Vận hành' },
-    { key: 'tour', href: '/quan-tri/tour', text: 'Tour' },
-    { key: 'lich-khoi-hanh', href: '/quan-tri/lich-khoi-hanh', text: 'Đợt khởi hành' },
-    { key: 'don-hang', href: '/quan-tri/don-hang', text: 'Đơn hàng' },
-    { key: 'yeu-cau', href: '/quan-tri/yeu-cau', text: 'Yêu cầu hủy/dời' },
-    { key: 'tu-van', href: '/quan-tri/tu-van', text: 'Tư vấn' },
-    { title: 'Quản trị', adminOnly: true },
-    { key: 'nguoi-dung', href: '/quan-tri/nguoi-dung', text: 'Người dùng', adminOnly: true },
-    { key: 'thong-ke', href: '/quan-tri/thong-ke', text: 'Thống kê', adminOnly: true },
-    { key: 'danh-gia', href: '/quan-tri/danh-gia', text: 'Đánh giá', adminOnly: true }, // F38
+    { key: 'tong-quan', href: '/quan-tri/', text: 'Tổng quan', roles: OPS },
+    { title: 'Vận hành', roles: OPS },
+    { key: 'tour', href: '/quan-tri/tour', text: 'Tour', roles: OPS },
+    { key: 'lich-khoi-hanh', href: '/quan-tri/lich-khoi-hanh', text: 'Đợt khởi hành', roles: OPS },
+    { key: 'don-hang', href: '/quan-tri/don-hang', text: 'Đơn hàng', roles: OPS },
+    { key: 'yeu-cau', href: '/quan-tri/yeu-cau', text: 'Yêu cầu hủy/dời', roles: OPS },
+    { key: 'tu-van', href: '/quan-tri/tu-van', text: 'Tư vấn', roles: OPS },
+    { title: 'Nội dung', roles: CONTENT },
+    { key: 'bai-viet', href: '/quan-tri/bai-viet', text: 'Bài viết', roles: CONTENT },
+    { key: 'banner', href: '/quan-tri/banner', text: 'Banner trang chủ', roles: CONTENT },
+    { key: 'danh-gia', href: '/quan-tri/danh-gia', text: 'Đánh giá', roles: CONTENT },
+    { title: 'Quản trị', roles: ADMIN },
+    { key: 'nguoi-dung', href: '/quan-tri/nguoi-dung', text: 'Người dùng', roles: ADMIN },
+    { key: 'thong-ke', href: '/quan-tri/thong-ke', text: 'Thống kê', roles: ADMIN },
   ];
+  // Trang đầu tiên của mỗi vai trò khi vào /quan-tri/
+  const HOME_OF = { quan_tri: '/quan-tri/', dieu_hanh: '/quan-tri/', marketing: '/quan-tri/bai-viet' };
 
   // Khung HTML cố định do nhóm viết (không chứa dữ liệu từ API) → được dùng innerHTML
   const TOP_HTML = `
@@ -104,7 +113,7 @@
     side.appendChild(head);
 
     const list = el('ul', 'ad-nav');
-    NAV.filter((item) => !item.adminOnly || user.vai_tro === 'quan_tri').forEach((item) => {
+    NAV.filter((item) => item.roles.includes(user.vai_tro)).forEach((item) => {
       if (item.title) {
         list.appendChild(el('li', 'ad-nav-title', item.title));
         return;
@@ -121,19 +130,21 @@
     side.appendChild(body);
   }
 
-  // Là khách: không hiện nội dung, chỉ báo không có quyền
-  function showDenied(user) {
+  // Không có quyền: khách → về trang chủ; nhân viên mở trang không thuộc vai trò mình → về trang đầu của vai trò
+  function showDenied(user, isStaff) {
     const main = document.getElementById('ad-main');
     main.textContent = '';
     const box = el('div', 'ad-denied ad-card');
     box.appendChild(el('h1', 'h4 fw-bold', 'Bạn không có quyền truy cập'));
-    box.appendChild(el('p', 'text-secondary', `Tài khoản ${user.ho_ten} là tài khoản khách hàng. Trang quản trị chỉ dành cho nhân viên Trekaholic.`));
-    const back = el('a', 'btn btn-primary', 'Về trang chủ');
-    back.href = '/';
+    box.appendChild(el('p', 'text-secondary', isStaff
+      ? `Trang này không dành cho vai trò "${ROLE_LABEL[user.vai_tro]}". Hãy chọn mục khác trên thanh menu.`
+      : `Tài khoản ${user.ho_ten} là tài khoản khách hàng. Trang quản trị chỉ dành cho nhân viên Trekaholic.`));
+    const back = el('a', 'btn btn-primary', isStaff ? 'Về trang của tôi' : 'Về trang chủ');
+    back.href = isStaff ? HOME_OF[user.vai_tro] : '/';
     box.appendChild(back);
     main.appendChild(box);
     main.hidden = false;
-    document.getElementById('ad-side').hidden = true;
+    if (!isStaff) document.getElementById('ad-side').hidden = true;
   }
 
   /* ---------- Hàm dùng chung cho các trang quản trị ---------- */
@@ -143,7 +154,7 @@
 
     // Nhãn tiếng Việt riêng của trang quản trị (nhãn chung nằm trong LABELS ở api.js)
     LABELS: {
-      vai_tro: { khach: 'Khách hàng', dieu_hanh: 'Điều hành & tư vấn', quan_tri: 'Quản trị hệ thống' },
+      vai_tro: { khach: 'Khách hàng', dieu_hanh: 'Điều hành & tư vấn', marketing: 'Marketing', quan_tri: 'Quản trị hệ thống' },
       trang_thai_tk: { hoat_dong: 'Hoạt động', khoa: 'Đã khóa' },
       trang_thai_tu_van: { moi: 'Mới', dang_xu_ly: 'Đang xử lý', da_xu_ly: 'Đã xong' },
       trang_thai_yeu_cau: { cho_xu_ly: 'Chờ xử lý', dong_y: 'Đã đồng ý', tu_choi: 'Đã từ chối' },
@@ -314,6 +325,23 @@
     },
 
     /** Hiện lỗi theo từng ô form (errors từ API: { ten_o: 'câu lỗi' }). Ô có id = prefix + tên ô. */
+    /**
+     * Tải 1 ảnh (ô "anh", multipart) lên url. Kiểm tra sơ bộ loại + dung lượng cho tiện người dùng;
+     * server kiểm tra lại. Thành công → data của API; lỗi → ném Error có message tiếng Việt.
+     * Dùng cho ảnh bài viết (F34), banner (F35).
+     */
+    async upload(url, file) {
+      if (!file) throw new Error('Vui lòng chọn ảnh');
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Chỉ nhận ảnh JPG, PNG hoặc WEBP');
+      if (file.size > 2 * 1024 * 1024) throw new Error('Ảnh quá lớn, tối đa 2 MB');
+      const fd = new FormData();
+      fd.append('anh', file);
+      const res = await fetch(url, { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json || !json.success) throw new Error((json && json.message) || 'Không tải được ảnh');
+      return json.data;
+    },
+
     showFieldErrors(form, errors, prefix = '') {
       form.querySelectorAll('.is-invalid').forEach((i) => i.classList.remove('is-invalid'));
       form.querySelectorAll('.invalid-feedback[data-auto]').forEach((n) => n.remove());
@@ -337,9 +365,20 @@
     if (redirectIfMustChangePassword(user)) return new Promise(() => {});
     Admin.user = user;
     buildTopBar(user);
-    if (user.vai_tro !== 'quan_tri' && user.vai_tro !== 'dieu_hanh') {
-      showDenied(user);
+    if (!STAFF.includes(user.vai_tro)) {
+      showDenied(user, false);
       return new Promise(() => {}); // dừng: trang không tải dữ liệu
+    }
+    // Trang này có dành cho vai trò của người dùng không (theo NAV)?
+    const page = NAV.find((item) => item.key === document.body.dataset.page);
+    if (page && !page.roles.includes(user.vai_tro)) {
+      if (page.key === 'tong-quan') { // Marketing vào /quan-tri/ → sang trang Bài viết
+        location.replace(HOME_OF[user.vai_tro]);
+        return new Promise(() => {});
+      }
+      buildSideBar(user);
+      showDenied(user, true);
+      return new Promise(() => {});
     }
     buildSideBar(user);
     document.body.classList.add('role-' + user.vai_tro);

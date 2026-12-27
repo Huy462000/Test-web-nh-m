@@ -105,7 +105,7 @@
       const items = user
         ? [['/tai-khoan', 'Hồ sơ cá nhân'], ['/don-hang', 'Đơn hàng của tôi'], ['/lich-su-tour', 'Lịch sử tour']]
         : [['/dang-nhap' + nextQuery, 'Đăng nhập'], ['/dang-ky' + nextQuery, 'Đăng ký']];
-      if (user && (user.vai_tro === 'quan_tri' || user.vai_tro === 'dieu_hanh')) {
+      if (user && ['quan_tri', 'dieu_hanh', 'marketing'].includes(user.vai_tro)) {
         items.push(['/quan-tri/', 'Trang quản trị']);
       }
       items.forEach(([href, text]) => {

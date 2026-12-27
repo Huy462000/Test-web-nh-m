@@ -50,11 +50,11 @@ Ecommerce-Trekking-N2/
 │   └── commands/            tinh-nang.md, sua-loi.md, ra-soat.md
 ├── docs/                    ARCHITECTURE.md, DATABASE.md, BUSINESS_RULES.md, business-workflow.md, ...
 ├── database/
-│   └── schema.sql           tạo database + 16 bảng: 15 bảng nghiệp vụ + sessions (npm run db:schema)
+│   └── schema.sql           tạo database + 18 bảng: 17 bảng nghiệp vụ + sessions (npm run db:schema) (cập nhật 2026-12-27: thêm bai_viet, banner)
 ├── scripts/                 công cụ chạy tay, không thuộc ứng dụng (được viết SQL trực tiếp)
 │   ├── db-schema.js         chạy database/schema.sql
 │   ├── seed.js              chèn dữ liệu mẫu, mã hóa mật khẩu demo bằng bcrypt (npm run db:seed)
-│   └── seed-data/           nội dung tour, trang bị, tài khoản demo (dữ liệu giả)
+│   └── seed-data/           nội dung tour, trang bị, tài khoản demo (dữ liệu giả); content.js – bài viết + banner mẫu (thêm 2026-12-27)
 ├── src/
 │   ├── server.js            điểm khởi động: require app.js rồi app.listen(PORT)
 │   ├── app.js               cấu hình Express: express.static(public), JSON, session, router /api, xử lý 404/lỗi
@@ -72,6 +72,7 @@ Ecommerce-Trekking-N2/
 │   │   ├── payment.routes.js     POST /api/payment/:maDon (tạo URL VNPay), GET /api/payment/vnpay-return, GET /api/payment/vnpay-ipn
 │   │   ├── account.routes.js     GET/PUT /api/account/profile, PUT /api/account/password, GET /api/account/orders (?trang_thai=&page=), /orders/:maDon, /trips (thay cho /history – cập nhật 2026-12-26), GET /orders/:maDon/change-options + POST /orders/:maDon/change-request (F14 – đã làm 2026-12-27), POST /orders/:maDon/review (F15 – thêm 2026-12-27)
 │   │   ├── pages.routes.js       POST /api/consultations (gửi tư vấn)
+│   │   ├── content.routes.js     GET /api/posts (?page=), /api/posts/:slug, /api/banners – công khai (F34, F35, thêm 2026-12-27)
 │   │   ├── consultation.routes.js GET /api/consultations/tours (tour cho ô chọn), POST /api/consultations (thay cho pages.routes.js – cập nhật 2026-12-26)
 │   │   └── admin/                /api/admin/... : dashboard, tours, departures, orders, requests, consultations, users, gear
 │   │                             (đã có 2026-12-26: index.routes.js – requireLogin + requireRole('quan_tri','dieu_hanh'); tours.routes.js; departures.routes.js)
@@ -80,13 +81,18 @@ Ecommerce-Trekking-N2/
 │   │                             (F17 – 2026-12-26: users.routes.js thêm POST /users – tạo tài khoản nhân viên, trả mật khẩu tạm 1 lần, Cache-Control: no-store)
 │   │                             (F32 – 2026-12-27: requests.routes.js – GET /requests, /requests/:id, POST /requests/:id/approve, /requests/:id/reject;
 │   │                              cả quan_tri và dieu_hanh. PATCH /orders/:maDon/status với da_hoan_tien nhận thêm so_tien_hoan, ngay_hoan_tien)
-│   │                             (F38 – 2026-12-27: reviews.routes.js – GET /reviews, PATCH /reviews/:id; chỉ quan_tri, Phần 3 thêm marketing)
+│   │                             (F38 – 2026-12-27: reviews.routes.js – GET /reviews, /reviews/tour-options, PATCH /reviews/:id; quan_tri + marketing)
+│   │                             (F34, F35 – 2026-12-27: posts.routes.js – GET/POST /posts, GET/PUT /posts/:id, PATCH /posts/:id/status, POST /posts/:id/image;
+│   │                              banners.routes.js – như posts + DELETE /banners/:id. Cả hai quan_tri + marketing.
+│   │                              index.routes.js đổi thứ tự: requireLogin → router nội dung (mỗi route requireRole('quan_tri','marketing'))
+│   │                              → requireRole('quan_tri','dieu_hanh') cho phần vận hành còn lại → Marketing gọi API vận hành bị 403)
 │   ├── middlewares/
 │   │   ├── checkOrigin.js        API ghi dữ liệu: chỉ nhận JSON + Origin đúng (thay CSRF token, xem mục 6)
 │   │   ├── requireLogin.js       chưa đăng nhập → 401 JSON
-│   │   ├── requireRole.js        requireRole('quan_tri'), requireRole('quan_tri','dieu_hanh'); sai vai trò → 403 JSON
+│   │   ├── requireRole.js        requireRole('quan_tri'), requireRole('quan_tri','dieu_hanh'), requireRole('quan_tri','marketing'); sai vai trò → 403 JSON
 │   │   ├── expireOrders.js       chuyển đơn quá hạn sang 'het_han' (xem BR-01)
-│   │   ├── upload.js             multer: jpg/png/webp, tối đa 2 MB, tên ngẫu nhiên, kiểm tra byte đầu file, lưu public/uploads/tours/ (đã làm 2026-12-26)
+│   │   ├── upload.js             multer: jpg/png/webp, tối đa 2 MB, tên ngẫu nhiên, kiểm tra byte đầu file, lưu public/uploads/tours/ (đã làm 2026-12-26);
+│   │   │                         2026-12-27: makeImageUpload(thư mục) → uploadTourImage, uploadPostImage (uploads/posts/), uploadBannerImage (uploads/banners/)
 │   │   ├── limitConsultation.js  chống spam form tư vấn: tối đa 3 lần/10 phút theo session và IP → 429 (thêm 2026-12-26)
 │   │   ├── refreshSessionUser.js mỗi request /api có đăng nhập: đọc lại trang_thai + vai_tro; bị khóa → bỏ phiên (đăng xuất ngay) (thêm 2026-12-26)
 │   │   ├── requirePasswordChange.js còn mật khẩu tạm (phai_doi_mat_khau) → chặn /api/admin, /api/account, /api/bookings, /api/payment (403), trừ PUT /api/account/password (F17, thêm 2026-12-26)
@@ -97,7 +103,9 @@ Ecommerce-Trekking-N2/
 │   │   ├── consultation.controller.js   tư vấn F07 + ô bẫy honeypot (thay cho page.controller.js – cập nhật 2026-12-26)
 │   │   └── admin/                một controller cho mỗi mục quản trị (đã có: tour.controller.js, departure.controller.js;
 │   │                              lần 2: order, consultation, user, report.controller.js + wrap.js bọc lỗi 4xx → JSON;
-│   │                              F32 – 2026-12-27: changeRequest.controller.js; F38 – 2026-12-27: review.controller.js)
+│   │                              F32 – 2026-12-27: changeRequest.controller.js; F38 – 2026-12-27: review.controller.js;
+│   │                              F34, F35 – 2026-12-27: post.controller.js, banner.controller.js)
+│   │   ├── content.controller.js  bài viết + banner công khai (F34, F35, thêm 2026-12-27)
 │   ├── services/
 │   │   ├── tour.service.js       tìm kiếm, lọc, phân trang, chi tiết tour + số chỗ trống
 │   │   ├── auth.service.js       đăng ký, đăng nhập, khóa khi sai nhiều lần, đặt lại mật khẩu
@@ -106,13 +114,16 @@ Ecommerce-Trekking-N2/
 │   │   ├── account.service.js    hồ sơ, đổi mật khẩu, danh sách đơn, lịch sử tour (F08, F13, BR-06) (thêm 2026-12-26)
 │   │   ├── changeRequest.service.js khách gửi yêu cầu hủy/dời: đợt dời được, kiểm tra BR-10, khóa đợt → đơn (F14, thêm 2026-12-27)
 │   │   ├── review.service.js     khách đánh giá đơn hoàn thành, điểm trung bình, danh sách công khai, tên rút gọn (F15, BR-11, thêm 2026-12-27)
+│   │   ├── post.service.js       bài viết đang hiện: danh sách, đọc bài + bài khác (F34, BR-12, thêm 2026-12-27)
+│   │   ├── banner.service.js     banner đang hiện ở trang chủ, kiểm tra liên kết nội bộ (F35, BR-12, thêm 2026-12-27)
 │   │   ├── payment.service.js    tạo URL VNPay, kiểm tra chữ ký, xử lý IPN
 │   │   ├── mail.service.js       gửi email bằng Nodemailer
 │   │   └── admin/                nghiệp vụ trang quản trị (đã có: tour.service.js – F20, BR-05; departure.service.js – F22, F26 + hủy cả đợt, CSV F27;
 │   │                              lần 2: order.service.js – F23, consultation.service.js – F31, user.service.js – F17/F24, report.service.js – F25,
 │   │                              helpers.js – hàm dùng chung: appError, phân trang, lọc ngày, transaction;
 │   │                              F32 – 2026-12-27: changeRequest.service.js – duyệt hủy/dời, từ chối, email kết quả;
-│   │                              F38 – 2026-12-27: review.service.js – lọc, ẩn có lý do / hiện lại)
+│   │                              F38 – 2026-12-27: review.service.js – lọc, ẩn có lý do / hiện lại;
+│   │                              F34, F35 – 2026-12-27: post.service.js – thêm/sửa/ẩn, slug; banner.service.js – thêm/sửa/bật/tắt/xóa, hẹn giờ)
 │   ├── models/
 │   │   ├── user.model.js, tour.model.js, itinerary.model.js, tourImage.model.js,
 │   │   ├── departure.model.js, gear.model.js, order.model.js, traveler.model.js,
@@ -121,6 +132,7 @@ Ecommerce-Trekking-N2/
 │   │   └── report.model.js       SQL thống kê F25 (chỉ đọc) (thêm 2026-12-26)
 │   │                             (changeRequest.model.js đã tạo 2026-12-27: SQL bảng yeu_cau_huy_doi, đóng yêu cầu chờ khi hủy cả đợt)
 │   │                             (review.model.js đã tạo 2026-12-27: SQL bảng danh_gia – tạo, điểm trung bình theo tour, danh sách công khai/quản trị, ẩn/hiện)
+│   │                             (post.model.js, banner.model.js đã tạo 2026-12-27: SQL bảng bai_viet, banner)
 │   └── utils/
 │       ├── response.js           sendOk(res, data, status), sendError(res, status, message)
 │       ├── money.js              formatVND(3290000) → "3.290.000đ" (dùng cho email) (đã làm 2026-12-26)
@@ -128,7 +140,7 @@ Ecommerce-Trekking-N2/
 │       ├── bookingCode.js        sinh mã TRK-XXXXXXXX
 │       ├── slug.js               tạo slug không dấu
 │       ├── level.js              levelOf(km, độ cao) theo BR-05 (dùng chung seed + quản trị) (thêm 2026-12-26)
-│       ├── uploads.js            thư mục ảnh tải lên + removeUploadedFile() (thêm 2026-12-26)
+│       ├── uploads.js            thư mục ảnh tải lên + removeUploadedFile() (thêm 2026-12-26; 2026-12-27: dùng chung tours/posts/banners)
 │       └── validators.js         kiểm tra email, số điện thoại, mật khẩu
 ├── public/                       giao diện – Express phục vụ nguyên file (extensions: ['html'])
 │   ├── index.html, tours.html, 404.html, 500.html
@@ -136,13 +148,16 @@ Ecommerce-Trekking-N2/
 │   ├── doi-mat-khau.html         đổi mật khẩu tạm ở lần đăng nhập đầu của nhân viên (F17, thêm 2026-12-26; dùng auth.css)
 │   ├── gio-hang.html, dat-tour.html, xac-nhan-don.html (thay cho thanh-toan.html – cập nhật 2026-12-26), ket-qua-thanh-toan.html,
 │   ├── tai-khoan.html, don-hang.html, don-hang-chi-tiet.html (thay cho chi-tiet-don.html – cập nhật 2026-12-26), lich-su-tour.html,
-│   ├── tu-van.html, chinh-sach.html, cau-hoi-thuong-gap.html, gioi-thieu.html, tin-tuc.html (thêm 2026-12-26: bài viết mẫu dạng tĩnh)
+│   ├── tu-van.html, chinh-sach.html, cau-hoi-thuong-gap.html, gioi-thieu.html, tin-tuc.html (thêm 2026-12-26: bài viết mẫu dạng tĩnh; 2026-12-27: lấy từ /api/posts),
+│   ├── tin-tuc-chi-tiet.html     đọc 1 bài viết ?slug= (F34, thêm 2026-12-27)
 │   ├── quan-tri/                 các trang quản trị (index.html, tour.html, lich-khoi-hanh.html, don-dat.html…)
 │   │                             (đã có 2026-12-26: index.html, tour.html, tour-sua.html, lich-khoi-hanh.html; CSS riêng css/admin.css,
 │   │                              JS trong js/quan-tri/: layout.js (khung + kiểm tra vai trò), tong-quan.js, tour.js, tour-sua.js, lich-khoi-hanh.js)
 │   │                             (lần 2 – 2026-12-26: don-hang.html, don-hang-chi-tiet.html, tu-van.html, nguoi-dung.html, thong-ke.html + JS cùng tên)
 │   │                             (F32 – 2026-12-27: yeu-cau.html + js/quan-tri/yeu-cau.js – yêu cầu hủy/dời)
 │   │                             (F38 – 2026-12-27: danh-gia.html + js/quan-tri/danh-gia.js – ẩn/hiện đánh giá)
+│   │                             (F34, F35 – 2026-12-27: bai-viet.html, bai-viet-sua.html, banner.html + JS cùng tên; layout.js: mỗi mục menu có
+│   │                              danh sách vai trò, Marketing chỉ thấy nhóm Nội dung, vào /quan-tri/ thì chuyển sang Bài viết; Admin.upload())
 │   ├── css/
 │   │   ├── style.css             biến màu, font, nút, hero, footer, hiệu ứng .reveal
 │   │   ├── header.css            header + menu điện thoại
@@ -156,7 +171,8 @@ Ecommerce-Trekking-N2/
 │   │   ├── api.js                hàm api() bọc fetch, requireLogin(), formatVND()
 │   │   ├── layout.js             chèn header/footer dùng chung, menu, ô tìm kiếm
 │   │   ├── reveal.js             hiệu ứng xuất hiện khi cuộn (IntersectionObserver)
-│   │   ├── slider.js             slider trang chủ
+│   │   ├── post-content.js       dựng nội dung bài viết (đoạn, ## tiêu đề, - danh sách) bằng textContent (F34, thêm 2026-12-27)
+│   │   ├── slider.js             slider trang chủ (2026-12-27: lấy banner từ /api/banners, không có thì giữ 3 slide mặc định)
 │   │   ├── auth-common.js        hàm dùng chung cho 4 trang tài khoản (next an toàn, lỗi từng ô, hiện/ẩn mật khẩu) (thêm 2026-12-24)
 │   │   └── <trang>.js            mỗi trang một file: home.js, tours.js, tour-chi-tiet.js, gio-hang.js…
 │   ├── images/                   logo, ảnh giao diện, ảnh tour mẫu (rõ nguồn)

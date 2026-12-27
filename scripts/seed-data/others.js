@@ -15,6 +15,7 @@ const gear = [
 const users = [
   { key: 'admin', ho_ten: 'Quản trị Trekaholic', email: 'admin@trekaholic.local', so_dien_thoai: '0900000001', vai_tro: 'quan_tri', lien_he_khan_cap: null },
   { key: 'dieuhanh', ho_ten: 'Điều hành Trekaholic', email: 'dieuhanh@trekaholic.local', so_dien_thoai: '0900000002', vai_tro: 'dieu_hanh', lien_he_khan_cap: null },
+  { key: 'marketing', ho_ten: 'Marketing Trekaholic', email: 'marketing@trekaholic.local', so_dien_thoai: '0900000003', vai_tro: 'marketing', lien_he_khan_cap: null },
   { key: 'khach1', ho_ten: 'Nguyễn Văn An', email: 'khach1@trekaholic.local', so_dien_thoai: '0900000011', vai_tro: 'khach', lien_he_khan_cap: 'Nguyễn Thị Bình – 0900000111' },
   { key: 'khach2', ho_ten: 'Trần Thị Cúc', email: 'khach2@trekaholic.local', so_dien_thoai: '0900000012', vai_tro: 'khach', lien_he_khan_cap: 'Trần Văn Dũng – 0900000112' },
 ];

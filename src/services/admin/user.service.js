@@ -1,7 +1,7 @@
 // Nghiệp vụ quản lý người dùng ở trang quản trị – CHỈ Quản trị
 // (F17 tạo tài khoản nhân viên + đổi vai trò, F24 khóa tài khoản).
 // Quy tắc:
-//   - Tài khoản nhân viên mới (dieu_hanh / quan_tri) nhận MẬT KHẨU TẠM do hệ thống sinh, chỉ trả về 1 lần
+//   - Tài khoản nhân viên mới (dieu_hanh / quan_tri / marketing) nhận MẬT KHẨU TẠM do hệ thống sinh, chỉ trả về 1 lần
 //     (không lưu bản rõ, không ghi log, không gửi email). Lần đăng nhập đầu phải đổi mật khẩu
 //     (middleware requirePasswordChange chặn các API khác cho tới khi đổi).
 //   - Khóa tài khoản bắt buộc có lý do (5–255 ký tự); lưu lý do, thời điểm, người khóa của lần gần nhất.
@@ -21,7 +21,7 @@ const {
 
 const BCRYPT_COST = 10;
 // Vai trò được tạo ở form "Tạo tài khoản nhân viên" (khách tự đăng ký ở trang /dang-ky)
-const STAFF_ROLES = ['dieu_hanh', 'quan_tri'];
+const STAFF_ROLES = ['dieu_hanh', 'quan_tri', 'marketing'];
 const LOCK_REASON_MIN = 5;
 const LOCK_REASON_MAX = 255;
 
@@ -31,7 +31,7 @@ const TEMP_DIGITS = '23456789';
 const TEMP_LENGTH = 12;
 
 const PER_PAGE = 20;
-const ROLES = ['khach', 'dieu_hanh', 'quan_tri'];
+const ROLES = ['khach', 'dieu_hanh', 'quan_tri', 'marketing'];
 const STATUSES = ['hoat_dong', 'khoa'];
 
 function parseListQuery(query = {}) {
@@ -100,7 +100,7 @@ function validateStaff(body = {}) {
   if (data.hoTen.length < 2 || data.hoTen.length > 100) errors.ho_ten = 'Họ tên cần từ 2 đến 100 ký tự';
   if (!isEmail(data.email)) errors.email = 'Email không hợp lệ';
   if (!isPhone(data.soDienThoai)) errors.so_dien_thoai = 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0';
-  if (!STAFF_ROLES.includes(data.vaiTro)) errors.vai_tro = 'Chỉ tạo được tài khoản Điều hành hoặc Quản trị';
+  if (!STAFF_ROLES.includes(data.vaiTro)) errors.vai_tro = 'Chỉ tạo được tài khoản Điều hành, Marketing hoặc Quản trị';
   return { data, errors };
 }
 
@@ -168,7 +168,7 @@ async function setUserStatus(idParam, body = {}, actorId) {
   });
 }
 
-/** Đổi vai trò (khach / dieu_hanh / quan_tri). */
+/** Đổi vai trò (khach / dieu_hanh / quan_tri / marketing). */
 async function setUserRole(idParam, body = {}, actorId) {
   const id = parseId(idParam);
   const vaiTro = body && body.vai_tro;

@@ -13,6 +13,7 @@
   function nextUrl(user) {
     const next = getSafeNext();
     if (next !== '/') return next;
+    if (user.vai_tro === 'marketing') return '/quan-tri/bai-viet';
     return user.vai_tro === 'quan_tri' || user.vai_tro === 'dieu_hanh' ? '/quan-tri/' : '/';
   }
 

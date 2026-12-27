@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner trang chủ | Quản trị Trekaholic</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<!-- Trang quản trị: khung (thanh trên, thanh bên, kiểm tra quyền) do /js/quan-tri/layout.js chèn vào.
+     Không dùng hiệu ứng .reveal (CLAUDE.md). Mọi dữ liệu từ API hiển thị bằng textContent. -->
+<body class="admin" data-page="banner">
+<header class="ad-top" id="ad-top"></header>
+<div class="ad-shell">
+<nav id="ad-side" tabindex="-1" aria-label="Menu quản trị"></nav>
+<main class="ad-main" id="ad-main" hidden>
+<div id="ad-alert" aria-live="polite"></div>
+<div class="ad-head"><h1>Banner trang chủ</h1><button class="btn btn-primary" type="button" id="add-button">+ Thêm banner</button></div>
+<p class="ad-muted" id="banner-note"></p>
+<div class="row g-3" id="banner-list"><div class="col-12 ad-muted">Đang tải…</div></div>
+
+<div class="modal fade" id="bn-modal" tabindex="-1" aria-labelledby="bn-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" id="bn-form" novalidate>
+      <div class="modal-header"><h2 class="modal-title fs-5" id="bn-modal-title">Thêm banner</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body">
+        <div id="bn-form-alert"></div>
+        <div class="row g-3">
+          <div class="col-12 col-md-5"><label class="form-label" for="b-phu_de">Dòng nhỏ phía trên <span class="ad-muted">(tối đa 60)</span></label>
+            <input class="form-control" id="b-phu_de" maxlength="60" placeholder="Chọn đúng sức mình"></div>
+          <div class="col-12 col-md-7"><label class="form-label" for="b-tieu_de">Tiêu đề * <span class="ad-muted">(5–120)</span></label>
+            <input class="form-control" id="b-tieu_de" maxlength="120" required></div>
+          <div class="col-12"><label class="form-label" for="b-mo_ta">Mô tả <span class="ad-muted">(tối đa 255)</span></label>
+            <textarea class="form-control" id="b-mo_ta" rows="2" maxlength="255"></textarea></div>
+          <div class="col-12 col-md-7"><label class="form-label" for="b-lien_ket">Liên kết khi bấm nút *</label>
+            <input class="form-control" id="b-lien_ket" maxlength="255" placeholder="/tours?cap_do=de" required>
+            <div class="form-text">Chỉ đường dẫn trong website, bắt đầu bằng "/".</div></div>
+          <div class="col-8 col-md-3"><label class="form-label" for="b-chu_nut">Chữ trên nút</label>
+            <input class="form-control" id="b-chu_nut" maxlength="40" placeholder="Xem thêm"></div>
+          <div class="col-4 col-md-2"><label class="form-label" for="b-thu_tu">Thứ tự</label>
+            <input class="form-control" id="b-thu_tu" type="number" min="0" max="999" value="0"></div>
+          <div class="col-12 col-md-6"><label class="form-label" for="b-hien_tu">Hiện từ <span class="ad-muted">(bỏ trống = ngay)</span></label>
+            <input class="form-control" id="b-hien_tu" type="datetime-local"></div>
+          <div class="col-12 col-md-6"><label class="form-label" for="b-hien_den">Hiện đến <span class="ad-muted">(bỏ trống = không hạn)</span></label>
+            <input class="form-control" id="b-hien_den" type="datetime-local"></div>
+        </div>
+        <p class="ad-muted small mt-3 mb-0" id="bn-image-hint">Lưu banner xong thì tải ảnh ở thẻ banner (nên dùng ảnh ngang khoảng 1600×600). Banner chỉ bật được khi đã có ảnh.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button type="submit" class="btn btn-primary" id="bn-save">Lưu banner</button>
+      </div>
+    </form>
+  </div>
+</div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/quan-tri/layout.js"></script>
+<script src="/js/quan-tri/banner.js"></script>
+</body>
+</html>

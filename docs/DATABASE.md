@@ -14,6 +14,7 @@
 erDiagram
     nguoi_dung ||--o{ don_dat : "đặt"
     nguoi_dung ||--o{ dat_lai_mat_khau : "yêu cầu"
+    nguoi_dung ||--o{ bai_viet : "viết"
     tour ||--o{ lich_trinh : "có"
     tour ||--o{ anh_tour : "có"
     tour ||--o{ lich_khoi_hanh : "mở"
@@ -38,7 +39,7 @@ erDiagram
 | email | VARCHAR(150) | NOT NULL, UNIQUE | |
 | so_dien_thoai | VARCHAR(15) | NOT NULL, UNIQUE | |
 | mat_khau | VARCHAR(255) | NOT NULL | chuỗi bcrypt |
-| vai_tro | ENUM('khach','dieu_hanh','quan_tri') | NOT NULL, DEFAULT 'khach' | |
+| vai_tro | ENUM('khach','dieu_hanh','quan_tri','marketing') | NOT NULL, DEFAULT 'khach' | thêm `marketing` 2026-12-27 (F34, F35, F38) |
 | lien_he_khan_cap | VARCHAR(150) | NULL | họ tên + SĐT người thân |
 | trang_thai | ENUM('hoat_dong','khoa') | NOT NULL, DEFAULT 'hoat_dong' | |
 | so_lan_sai | TINYINT UNSIGNED | NOT NULL, DEFAULT 0 | BR-09 |
@@ -313,6 +314,48 @@ Bảng do thư viện `express-mysql-session` đọc/ghi; code của nhóm **kh�
 - Máy chưa chạy lại `npm run db:schema` thì thư viện tự tạo bảng khi server khởi động (cùng cấu trúc).
 - `npm run db:seed` xóa sạch bảng này (id người dùng được đánh lại nên phiên cũ có thể trỏ nhầm người).
 
+### 2.17. `bai_viet` – bài viết kinh nghiệm (F34, thêm 2026-12-27)
+| Cột | Kiểu | Ràng buộc | Ghi chú |
+|---|---|---|---|
+| id | INT UNSIGNED | PK | |
+| slug | VARCHAR(160) | NOT NULL, UNIQUE | URL `/tin-tuc-chi-tiet?slug=...`; bỏ trống thì tự tạo từ tiêu đề, trùng thêm "-2" |
+| tieu_de | VARCHAR(200) | NOT NULL | 10–200 ký tự |
+| chuyen_muc | VARCHAR(50) | NOT NULL | chữ tự do: "Chuẩn bị", "An toàn"… |
+| tom_tat | VARCHAR(300) | NOT NULL | hiện trên thẻ bài |
+| noi_dung | TEXT | NOT NULL | văn bản thường theo quy ước BR-12 (không lưu HTML) |
+| anh_dai_dien | VARCHAR(255) | NULL | `/uploads/posts/...` hoặc ảnh mẫu `/images/...` |
+| trang_thai | ENUM('hien','an') | NOT NULL, DEFAULT 'an' | bài mới là nháp (ẩn) |
+| nguoi_tao_id | INT UNSIGNED | NULL, FK → nguoi_dung.id, ON DELETE SET NULL | |
+| ngay_tao | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | ngày hiện trên trang khách |
+| ngay_cap_nhat | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | |
+
+Chỉ mục: (`trang_thai`, `ngay_tao`). Không xóa bài, chỉ ẩn/hiện (quyết định 2026-12-27).
+
+### 2.18. `banner` – slide trang chủ (F35, thêm 2026-12-27)
+| Cột | Kiểu | Ràng buộc | Ghi chú |
+|---|---|---|---|
+| id | INT UNSIGNED | PK | |
+| tieu_de | VARCHAR(120) | NOT NULL | 5–120 ký tự |
+| phu_de | VARCHAR(60) | NULL | dòng nhỏ phía trên tiêu đề |
+| mo_ta | VARCHAR(255) | NULL | |
+| anh | VARCHAR(255) | NULL | `/uploads/banners/...` hoặc `/images/...`; chưa có ảnh thì không bật được |
+| lien_ket | VARCHAR(255) | NOT NULL | chỉ đường dẫn nội bộ: bắt đầu "/" và không bắt đầu "//" |
+| chu_nut | VARCHAR(40) | NOT NULL, DEFAULT 'Xem thêm' | |
+| thu_tu | SMALLINT UNSIGNED | NOT NULL, DEFAULT 0 | nhỏ hiện trước |
+| trang_thai | ENUM('bat','tat') | NOT NULL, DEFAULT 'tat' | |
+| hien_tu | DATETIME | NULL | NULL = hiện ngay |
+| hien_den | DATETIME | NULL | NULL = không hết hạn; phải sau `hien_tu` |
+| ngay_tao | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | |
+
+Chỉ mục: (`trang_thai`, `thu_tu`). Banner được **xóa hẳn** (không bảng nào tham chiếu), xóa kèm file ảnh đã tải lên.
+
+Máy đã có CSDL cũ (chưa chạy lại `npm run db:reset`) thì chạy (thêm 2026-12-27) – nên chạy `npm run db:reset` để có luôn bài viết, banner và tài khoản mẫu:
+```sql
+ALTER TABLE nguoi_dung
+  MODIFY vai_tro ENUM('khach','dieu_hanh','quan_tri','marketing') NOT NULL DEFAULT 'khach';
+-- rồi chạy 2 câu CREATE TABLE bai_viet, banner trong database/schema.sql (mục 2.17, 2.18)
+```
+
 ## 3. Câu truy vấn tính chỗ trống (BR-01)
 ```sql
 SELECT lk.so_cho - COALESCE(SUM(
@@ -336,12 +379,15 @@ GROUP BY lk.id, lk.so_cho;
 - **Tài khoản demo** (mật khẩu băm bằng bcrypt, chỉ dùng trên máy):
   - `admin@trekaholic.local` – vai trò `quan_tri`
   - `dieuhanh@trekaholic.local` – vai trò `dieu_hanh`
+  - `marketing@trekaholic.local` – vai trò `marketing` (thêm 2026-12-27)
   - `khach1@trekaholic.local`, `khach2@trekaholic.local` – vai trò `khach`
 - **Vài đơn mẫu** ở các trạng thái khác nhau, trong đó `khach1` có 1 đơn `hoan_thanh` để thử lịch sử tour và ưu đãi khách cũ.
 - 3 đơn `da_xac_nhan` (mỗi đơn có 1 dòng `thanh_toan` thành công): khach1 – Tà Năng, khach2 – Bà Đen (11 người), khach2 – Bidoup 2 người (thêm 2026-12-27, tour có nhiều đợt để thử hủy/dời F14). Không có yêu cầu hủy/dời mẫu – tạo bằng thao tác thật khi demo.
+- **4 bài viết** (đang hiện) và **3 banner** (đang bật) – nội dung trước đây viết cứng trong `tin-tuc.html` và slider `index.html`, chuyển vào `scripts/seed-data/content.js` (thêm 2026-12-27).
 - Dữ liệu cá nhân trong seed là dữ liệu giả.
 
 ## 5. Ghi chú
 - Phiên đăng nhập (`express-session`) dùng bộ nhớ mặc định khi phát triển; nếu cần giữ phiên sau khi khởi động lại server thì đề xuất thêm bảng `sessions` trước khi làm.
   _(Cập nhật 2026-12-24: nhóm đã đồng ý – phiên lưu trong bảng `sessions`, xem mục 2.16.)_
 - Chức năng Marketing (bài viết, banner) thuộc mức "Nên có"; khi làm sẽ thêm bảng `bai_viet`, `banner` và cập nhật file này.
+  _(Cập nhật 2026-12-27: đã thêm – mục 2.17, 2.18; vai trò `marketing` ở mục 2.1.)_

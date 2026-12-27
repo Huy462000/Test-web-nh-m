@@ -1,6 +1,6 @@
 -- =====================================================================
--- Trekaholic – tạo database và 16 bảng theo docs/DATABASE.md
---   (15 bảng nghiệp vụ + bảng sessions lưu phiên đăng nhập)
+-- Trekaholic – tạo database và 18 bảng theo docs/DATABASE.md
+--   (17 bảng nghiệp vụ + bảng sessions lưu phiên đăng nhập)
 -- Tương thích MariaDB 10.4 (XAMPP) và MySQL 8.
 -- Chạy bằng: npm run db:schema
 -- CHÚ Ý: file này XÓA và tạo lại các bảng của database trekaholic
@@ -19,6 +19,8 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS banner;
+DROP TABLE IF EXISTS bai_viet;
 DROP TABLE IF EXISTS danh_gia;
 DROP TABLE IF EXISTS dat_lai_mat_khau;
 DROP TABLE IF EXISTS tu_van;
@@ -46,7 +48,7 @@ CREATE TABLE nguoi_dung (
   email            VARCHAR(150) NOT NULL,
   so_dien_thoai    VARCHAR(15)  NOT NULL,
   mat_khau         VARCHAR(255) NOT NULL,                 -- chuỗi bcrypt
-  vai_tro          ENUM('khach','dieu_hanh','quan_tri') NOT NULL DEFAULT 'khach',
+  vai_tro          ENUM('khach','dieu_hanh','quan_tri','marketing') NOT NULL DEFAULT 'khach',
   lien_he_khan_cap VARCHAR(150) NULL,
   trang_thai       ENUM('hoat_dong','khoa') NOT NULL DEFAULT 'hoat_dong',
   so_lan_sai       TINYINT UNSIGNED NOT NULL DEFAULT 0,   -- BR-09
@@ -339,3 +341,48 @@ CREATE TABLE sessions (
   data       MEDIUMTEXT COLLATE utf8mb4_bin NULL,         -- nội dung req.session dạng JSON (user, cart)
   PRIMARY KEY (session_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ---------------------------------------------------------------------
+-- 2.17. bai_viet – bài viết kinh nghiệm (F34, thêm 2026-12-27)
+-- noi_dung: văn bản thường; dòng trống = đoạn mới, "- " = gạch đầu dòng, "## " = tiêu đề nhỏ.
+-- Không xóa bài, chỉ ẩn/hiện. Bài mới mặc định 'an' (nháp).
+-- ---------------------------------------------------------------------
+CREATE TABLE bai_viet (
+  id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  slug          VARCHAR(160) NOT NULL,
+  tieu_de       VARCHAR(200) NOT NULL,
+  chuyen_muc    VARCHAR(50) NOT NULL,
+  tom_tat       VARCHAR(300) NOT NULL,
+  noi_dung      TEXT NOT NULL,
+  anh_dai_dien  VARCHAR(255) NULL,
+  trang_thai    ENUM('hien','an') NOT NULL DEFAULT 'an',
+  nguoi_tao_id  INT UNSIGNED NULL,
+  ngay_tao      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ngay_cap_nhat DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_bai_viet_slug (slug),
+  KEY idx_bai_viet_trang_thai_ngay (trang_thai, ngay_tao),
+  CONSTRAINT fk_bai_viet_nguoi_tao FOREIGN KEY (nguoi_tao_id) REFERENCES nguoi_dung (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- 2.18. banner – slide trang chủ (F35, thêm 2026-12-27)
+-- Trang chủ chỉ hiện banner 'bat', đã có ảnh và đang trong khoảng hien_tu..hien_den (NULL = không giới hạn).
+-- lien_ket chỉ nhận đường dẫn nội bộ ("/...", không "//"). Banner được xóa hẳn.
+-- ---------------------------------------------------------------------
+CREATE TABLE banner (
+  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  tieu_de    VARCHAR(120) NOT NULL,
+  phu_de     VARCHAR(60) NULL,
+  mo_ta      VARCHAR(255) NULL,
+  anh        VARCHAR(255) NULL,
+  lien_ket   VARCHAR(255) NOT NULL,
+  chu_nut    VARCHAR(40) NOT NULL DEFAULT 'Xem thêm',
+  thu_tu     SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  trang_thai ENUM('bat','tat') NOT NULL DEFAULT 'tat',
+  hien_tu    DATETIME NULL,
+  hien_den   DATETIME NULL,
+  ngay_tao   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_banner_trang_thai_thu_tu (trang_thai, thu_tu)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

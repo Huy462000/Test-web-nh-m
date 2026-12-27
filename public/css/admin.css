@@ -144,3 +144,13 @@ body.admin{font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:14px;back
 .ad-temp-pw{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:16px;letter-spacing:.06em}
 /* Sao đánh giá (F38) */
 .ad-table td.ad-stars{color:#dc8b23;letter-spacing:1px}
+
+/* Nội dung Marketing (F34, F35 – thêm 2026-12-27) */
+.ad-thumb{width:64px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--ad-ln);background:#eef0ed}
+.ad-mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.ad-post-preview{font-size:14px;line-height:1.7;max-height:520px;overflow:auto;overflow-wrap:anywhere}
+.ad-post-preview h2{font-size:16px;font-weight:800;margin:14px 0 6px}
+.ad-post-preview ul{padding-left:20px}
+.ad-banner{display:flex;flex-direction:column}
+.ad-banner-img{aspect-ratio:16/6;border-radius:10px;background:#eef0ed center/cover no-repeat;display:grid;place-items:center;border:1px solid var(--ad-ln)}
+.ad-banner .btn{min-height:38px}

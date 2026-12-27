@@ -1,6 +1,7 @@
 // API quản lý đánh giá (F38) – /api/admin/reviews/...
 // Người ẩn lấy từ phiên đăng nhập, không lấy từ trình duyệt.
 const reviewService = require('../../services/admin/review.service');
+const tourService = require('../../services/admin/tour.service');
 const { sendOk } = require('../../utils/response');
 const wrap = require('./wrap');
 
@@ -12,4 +13,7 @@ const setVisibility = wrap(async (req, res) => sendOk(
   res, await reviewService.setVisibility(req.params.id, req.body, req.session.user.id)
 ));
 
-module.exports = { list, setVisibility };
+// GET /api/admin/reviews/tour-options – danh sách tour cho ô lọc (Marketing không vào được /api/admin/tours)
+const tourOptions = wrap(async (req, res) => sendOk(res, await tourService.listTourOptions()));
+
+module.exports = { list, setVisibility, tourOptions };

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài viết | Trekaholic</title>
+<meta name="description" content="Kinh nghiệm trekking, hiking và cắm trại do Trekaholic biên soạn.">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/pages.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<!-- Trang đọc 1 bài viết (F34): GET /api/posts/:slug. Nội dung dựng bằng post-content.js (textContent). -->
+<main>
+ <div class="wrap state-box" id="post-loading"><p>Đang tải bài viết…</p></div>
+ <div class="wrap state-box" id="post-error" hidden>
+  <h1 id="post-error-title">Không tìm thấy bài viết</h1>
+  <p id="post-error-message">Bài viết có thể đã được gỡ hoặc đường dẫn không đúng.</p>
+  <a class="btn" href="/tin-tuc">Xem các bài viết khác</a>
+ </div>
+
+ <div id="post-content" hidden>
+  <section class="page-hero post-hero reveal" id="post-hero"><div class="wrap">
+   <div class="bc"><a href="/">Trang chủ</a> › <a href="/tin-tuc">Tin tức</a> › <span id="post-bc"></span></div>
+   <span class="post-tag post-tag-light" id="post-tag"></span>
+   <h1 id="post-title"></h1>
+   <p id="post-meta"></p>
+  </div></section>
+
+  <section class="page-section reveal"><div class="wrap">
+   <article class="post-article">
+    <p class="post-lead" id="post-lead"></p>
+    <div class="post-text" id="post-text"></div>
+    <a class="post-back" href="/tin-tuc">‹ Về danh sách bài viết</a>
+   </article>
+  </div></section>
+
+  <section class="page-section reveal" id="post-related-box" hidden><div class="wrap">
+   <h2 class="post-related-title">Đọc tiếp</h2>
+   <div class="row g-4" id="post-related"></div>
+   <div class="page-cta">
+    <div><h2>Áp dụng ngay cho chuyến tiếp theo</h2><p>Chọn tour theo cấp độ, địa điểm và ngày khởi hành.</p></div>
+    <a class="btn" href="/tours">Xem các tour</a>
+   </div>
+  </div></section>
+ </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/reveal.js"></script>
+<script src="/js/post-content.js"></script>
+<script src="/js/tin-tuc-chi-tiet.js"></script>
+</body>
+</html>
