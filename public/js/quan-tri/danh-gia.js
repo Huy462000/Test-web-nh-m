@@ -100,7 +100,7 @@
   // Ô chọn tour: lỗi thì vẫn dùng được các bộ lọc khác
   async function loadTourOptions() {
     try {
-      const tours = await api('/api/admin/tours/options');
+      const tours = await api('/api/admin/reviews/tour-options'); // API riêng, Marketing dùng được
       const select = $('f-tour_id');
       tours.forEach((t) => {
         const opt = el('option', '', t.ten_tour);
