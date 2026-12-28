@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-28 (Giao diện theo Frontend-final – xong Đợt 2/6, đã so sánh với bản Final, tiếp theo Đợt 3; trước đó: Phần 5 – tài liệu; trước đó: Phần 4 – rà soát và hoàn thiện; trước đó: vai trò Marketing + F34 bài viết + F35 banner, F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
+Cập nhật lần cuối: 2026-12-28 (Giao diện theo Frontend-final – xong Đợt 3/6, tiếp theo Đợt 4; trước đó: Phần 5 – tài liệu; trước đó: Phần 4 – rà soát và hoàn thiện; trước đó: vai trò Marketing + F34 bài viết + F35 banner, F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -25,7 +25,7 @@ Cập nhật lần cuối: 2026-12-28 (Giao diện theo Frontend-final – xong 
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Xong (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán; F14 yêu cầu hủy/dời đơn đã thanh toán xong 2026-12-27 – dùng đơn `da_xac_nhan` của dữ liệu mẫu, chưa cần VNPay) |
 | 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Xong (còn lỗi) (lần 1/2 xong 2026-12-26: khung quản trị, F20, F22, F26; lần 2/2 xong 2026-12-26: F23 đơn hàng, hủy cả đợt, F27 CSV người đi, F31 tư vấn, F17 đổi vai trò. F32 duyệt hủy/dời + ghi nhận hoàn tiền (số tiền, ngày) xong 2026-12-27. F17 tạo tài khoản nhân viên + mật khẩu tạm xong 2026-12-26. F21 làm một phần: không có trang danh mục riêng – cấp độ cố định theo BR-05, tỉnh/miền nhập trong form tour rồi tự hiện ở bộ lọc; chờ nhóm chốt) |
 | 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9; F11 bắt buộc tick + F42 ưu đãi khách cũ 5% đã xong từ Bước 6. F15 đánh giá sau chuyến + F38 ẩn/hiện đánh giá + phần đánh giá của F04 xong 2026-12-27. Vai trò Marketing + F34 bài viết + F35 banner xong 2026-12-27. Phần 4 – rà soát bảo mật, L09, kiểm thử HTTP, chụp mọi trang xong 2026-12-27. Còn: Phần 5 tài liệu, Bước 7) |
-| Cập nhật giao diện theo `Frontend-final/` (6 đợt + 5b, thêm 2026-12-28) | – | Đang làm (xong Đợt 1, 2; còn Đợt 3, 4, 5, 5b, 6; 13 điểm lệch chờ nhóm chọn sửa – L39) |
+| Cập nhật giao diện theo `Frontend-final/` (6 đợt + 5b, thêm 2026-12-28) | – | Đang làm (xong Đợt 1, 2, 3; còn Đợt 4, 5, 5b, 6; 13 điểm lệch chờ nhóm chọn sửa – L39) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 
@@ -123,7 +123,7 @@ Còn lại mức Bắt buộc: **F12, F41** (Bước 7) và F21 (một phần).
 
 **Cập nhật giao diện theo `Frontend-final/` (2026-12-28) – làm từng đợt, xong mỗi đợt thì dừng chờ nhóm xem:**
 - ~~Đợt 1 – CSS chung, header, footer~~, ~~Đợt 2 – trang chủ, danh sách, chi tiết tour~~: đã xong 2026-12-28.
-- **Tiếp theo: Đợt 3** – đăng nhập, đăng ký, quên / đặt lại / đổi mật khẩu, hồ sơ. Các điểm lệch của Đợt 1–2 (L39) sửa khi nhóm chọn mục.
+- ~~Đợt 3 – đăng nhập, đăng ký, quên / đặt lại / đổi mật khẩu, hồ sơ~~: đã xong 2026-12-28. Các điểm lệch của Đợt 1–2 (L39) sửa khi nhóm chọn mục.
 - Đợt 4 – giỏ hàng, đặt tour, đơn hàng (gồm A8–A10). Đợt 5 – trang thông tin, tư vấn, tin tức. Đợt 5b – trang Cung đường (mới). Đợt 6 – màu trang quản trị.
 
 **Kế hoạch hoàn thiện (cập nhật 2026-12-27):** Bước 7 (VNPay F12, email xác nhận F41) để sau, nút VNPay giữ trạng thái tắt.
@@ -156,6 +156,29 @@ Còn lại mức Bắt buộc: **F12, F41** (Bước 7) và F21 (một phần).
 - Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
 
 ## 4. Nhật ký tính năng
+
+### 2026-12-28 – Giao diện theo Frontend-final, Đợt 3: trang tài khoản
+**Tính năng đã xong**
+- Đăng nhập, đăng ký, quên / đặt lại / đổi mật khẩu: tiêu đề, tab, ô nhập, nút theo đúng số đo của `Frontend-final/account.html`; form hiện nhẹ 0,22 giây (tắt khi giảm chuyển động).
+- Hồ sơ: thêm khối "Xin chào + tên + Đăng xuất" như Final (dùng API đăng xuất có sẵn), tiêu đề "Chào mừng bạn trở lại", thẻ rộng 860px.
+- Sửa lỗi có từ trước: ô "Số điện thoại" lệch 11px so với ô bên cạnh; tab chưa chọn bị đen như tab đang chọn; khoảng trắng thừa trước footer trên điện thoại.
+
+**File đã sửa:** `public/css/auth.css`, `public/css/account.css`, `public/tai-khoan.html`, `public/js/tai-khoan.js`, file này.
+
+**Khác Frontend-final (cố ý giữ)**
+| Điểm khác | Lý do |
+|---|---|
+| Đăng nhập và đăng ký là 2 trang, không phải 2 tab trong 1 trang | Mỗi trang có URL riêng, giữ được `?next=` |
+| Có thêm nút Hiện mật khẩu, link Quên mật khẩu, liên hệ khẩn cấp, đổi mật khẩu | Chức năng đang có (F06, F08) |
+| Hồ sơ không có khung trắng bọc ngoài; đơn hàng và lịch sử nằm ở tab riêng | Mỗi mục là một trang; khung ngoài chỉ làm hẹp form trên điện thoại |
+| Nút cao 44px (Final 42px) | Dễ bấm bằng ngón tay |
+| Không có gợi ý "email UEH nhận ưu đãi sinh viên", không có mục Admin trong hồ sơ | Hệ thống không có ưu đãi này; quản trị vào từ menu Tài khoản |
+
+**Kiểm thử đã chạy:** `npm test` 94/94; `test-e2e-http.js` tất cả đạt; 6 trang × 375/768/1280 không cuộn ngang, không lỗi JavaScript; bấm thử đăng ký sai (5 ô báo lỗi), đăng nhập sai/đúng, quay lại đúng trang, quên mật khẩu, link đặt lại sai, lưu hồ sơ sai/đúng, đăng xuất, đổi mật khẩu tạm (tài khoản thử đã xóa). Ảnh so sánh: `so-sanh-giao-dien/d3-*.png`.
+
+**Lỗi còn tồn:** không phát sinh.
+
+**Việc tiếp theo:** Đợt 4 – giỏ hàng, đặt tour, đơn hàng.
 
 ### 2026-12-28 – So sánh giao diện Đợt 1–2 với Frontend-final (không sửa giao diện)
 **Đã làm**

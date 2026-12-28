@@ -1,39 +1,43 @@
 /* =========================================================
    account.css – 4 trang tài khoản khách: tai-khoan, don-hang, don-hang-chi-tiet, lich-su-tour
-   Màu, bo góc, khoảng cách lấy theo khối <style> của Frontend-draft/account.html
+   Màu, bo góc, khoảng cách lấy theo khối <style> của Frontend-final/account.html (cập nhật 2026-12-28)
    (nền #f5f7f3, tiêu đề #345C32, thẻ trắng viền #dfe7dd bo 18px, ô nhập 46px bo 9px, nút #345C32).
    Mọi quy tắc nằm trong .acc-page để không ảnh hưởng trang khác.
    ========================================================= */
-.acc-page{background:#f5f7f3;color:#202923;font-size:15px;line-height:1.6;padding:38px 0 72px;min-height:calc(100vh - 76px)}
+.acc-page{background:#f5f7f3;color:#202923;font-size:15px;line-height:1.6;padding:38px 0 72px;min-height:55vh}
 .acc-page *{box-sizing:border-box}
 .acc-page [hidden]{display:none!important}
-.acc-container{max-width:900px}
+.acc-container{max-width:884px} /* 860px nội dung + lề của .container */
 .acc-page a{color:inherit}
 
 /* Tiêu đề trang */
-.acc-heading{max-width:620px;margin:0 auto 20px;text-align:center}
+.acc-heading{max-width:620px;margin:0 auto 22px;text-align:center}
 .acc-eyebrow{color:#54774b;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-.acc-heading h1{margin:5px 0 4px;color:#345C32;font-size:clamp(26px,4vw,36px);font-weight:700;letter-spacing:-.025em;word-break:break-word}
+.acc-heading h1{margin:5px 0 4px;color:#345C32;font-size:clamp(28px,4vw,38px);font-weight:700;line-height:1.6;letter-spacing:-.025em;word-break:break-word}
 .acc-heading p{margin:0;color:#68736a;font-size:14px}
 
 /* Thanh tab con: Hồ sơ · Đơn hàng · Lịch sử tour */
 .acc-tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid #e3e9e1;overflow-x:auto;scrollbar-width:none}
 .acc-tabs::-webkit-scrollbar{display:none}
-.acc-tab{display:flex;align-items:center;min-height:44px;padding:0 14px;border-bottom:2px solid transparent;color:#798579;font-weight:600;text-decoration:none;white-space:nowrap}
-.acc-tab:hover{color:#165B33}
-.acc-tab.is-active{border-bottom-color:#165B33;color:#165B33;font-weight:800}
+.acc-tabs .acc-tab{display:flex;align-items:center;min-height:44px;padding:0 14px;border-bottom:2px solid transparent;color:#798579;font-weight:600;text-decoration:none;white-space:nowrap}
+.acc-tabs .acc-tab:hover{color:#165B33}
+.acc-tabs .acc-tab.is-active{border-bottom-color:#165B33;color:#165B33;font-weight:800}
+
+/* Khối "Xin chào + tên + Đăng xuất" ở trang hồ sơ (theo .dashboard-title của Frontend-final) */
+.acc-hello{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 14px;padding:22px 32px;background:#fff;border:1px solid #e4e9e2;border-radius:14px}
+.acc-hello h2{margin:2px 0 0;color:#345C32;font-size:20px;font-weight:700;line-height:1.6;word-break:break-word}
 
 /* Thẻ trắng */
-.acc-panel{margin:0 0 14px;padding:28px;background:#fff;border:1px solid #dfe7dd;border-radius:18px;box-shadow:0 8px 28px rgba(38,66,43,.055)}
-.acc-panel h2{margin:0 0 4px;color:#345C32;font-size:20px;font-weight:700}
+.acc-panel{margin:0 0 14px;padding:32px;background:#fff;border:1px solid #dfe7dd;border-radius:18px;box-shadow:0 8px 28px rgba(38,66,43,.055)}
+.acc-panel h2{margin:0 0 4px;color:#345C32;font-size:20px;font-weight:700;line-height:1.6}
 .acc-panel .acc-desc{margin:0 0 16px;color:#68736a;font-size:13px}
 .acc-muted{color:#68736a;font-size:14px}
 
 /* Form */
 .acc-form{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
 .acc-form .acc-full{grid-column:1/-1}
-.acc-form label{display:grid;gap:6px;min-width:0;color:#405043;font-size:12px;font-weight:700}
-.acc-form input{display:block;width:100%;height:46px;padding:0 12px;border:1px solid #dce4dc;border-radius:9px;background:#fbfcfa;color:#202923;font:inherit;font-size:14px;font-weight:400}
+.acc-form label{display:grid;align-content:start;gap:6px;min-width:0;color:#405043;font-size:12px;font-weight:700}
+.acc-form input{display:block;width:100%;height:46px;padding:0 12px;border:1px solid #dce4dc;border-radius:9px;background:#fbfcfa;color:#202923;font:inherit;font-size:14px}
 .acc-form input:focus{outline:2px solid #A7F0DD;border-color:#345C32}
 .acc-form input[readonly]{background:#f4f6f2;color:#718071}
 .acc-form input.is-invalid{border-color:#a23f22;background:#fff8f6}
@@ -61,7 +65,7 @@
 .pw-toggle:hover{background:#edf4ef}
 
 /* Nút */
-.acc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border:1px solid #345C32;border-radius:7px;background:#345C32;color:#fff!important;font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;white-space:nowrap}
+.acc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid #345C32;border-radius:7px;background:#345C32;color:#fff!important;font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;white-space:nowrap}
 .acc-btn:hover{background:#456f44;border-color:#456f44}
 .acc-btn:disabled{opacity:.55;cursor:not-allowed}
 .acc-btn-outline{background:transparent;color:#345C32!important}
@@ -168,9 +172,11 @@
 @media(max-width:600px){
  .acc-page{padding:24px 0 54px}
  .acc-tabs{gap:0}
- .acc-tab{padding:0 8px;font-size:13.5px}
+ .acc-tabs .acc-tab{padding:0 8px;font-size:13.5px}
  .acc-thumb{height:96px}
- .acc-panel{padding:20px}
+ .acc-heading h1{font-size:30px}
+ .acc-panel{padding:22px}
+ .acc-hello{padding:18px 22px}
  .acc-form{grid-template-columns:1fr}
  .acc-form .acc-full{grid-column:auto}
  .acc-form .acc-btn{justify-self:stretch}

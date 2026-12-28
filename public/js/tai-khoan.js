@@ -87,6 +87,19 @@
 
   setupPasswordToggles(passwordForm);
 
+  // ---------- Đăng xuất (cùng API với nút Đăng xuất trên menu) ----------
+  $('logout-button').addEventListener('click', async () => {
+    const button = $('logout-button');
+    setBusy(button, true, 'Đang đăng xuất…');
+    try {
+      await api('/api/auth/logout', { method: 'POST', body: {} });
+      location.href = '/';
+    } catch (error) {
+      setBusy(button, false);
+      showAlert($('page-error'), error.message);
+    }
+  });
+
   (async function init() {
     await requireLogin(); // chưa đăng nhập → /dang-nhap?next=/tai-khoan
     try {

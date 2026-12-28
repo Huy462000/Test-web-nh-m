@@ -1,25 +1,27 @@
 /* =========================================================
-   auth.css – 4 trang tài khoản: đăng nhập, đăng ký, quên mật khẩu, đặt lại mật khẩu
-   Màu, kích thước lấy theo khối <style> của Frontend-draft/account.html,
+   auth.css – 5 trang: đăng nhập, đăng ký, quên mật khẩu, đặt lại mật khẩu, đổi mật khẩu tạm
+   Màu, kích thước lấy theo khối <style> của Frontend-final/account.html (cập nhật 2026-12-28),
    giới hạn trong .auth-page để không ảnh hưởng trang khác.
    ========================================================= */
-.auth-page{background:#f5f7f3;padding:38px 0 72px;min-height:calc(100vh - 76px)}
+.auth-page{background:#f5f7f3;font-size:15px;line-height:1.6;padding:38px 0 72px;min-height:55vh}
 .auth-page *{box-sizing:border-box}
 .auth-heading{text-align:center;max-width:520px;margin:0 auto 22px}
 .auth-eyebrow{color:#54774b;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-.auth-heading h1{margin:5px 0;color:#345C32;font-size:clamp(28px,4vw,38px);font-weight:700;letter-spacing:-.025em}
+.auth-heading h1{margin:5px 0;color:#345C32;font-size:clamp(28px,4vw,38px);font-weight:700;line-height:1.6;letter-spacing:-.025em}
 .auth-heading p{margin:0;color:#68736a;font-size:14px}
 
 .auth-panel{width:100%;max-width:520px;margin:0 auto;padding:32px;background:#fff;border:1px solid #dfe7dd;border-radius:18px;box-shadow:0 8px 28px rgba(38,66,43,.055)}
 
 /* Tab Đăng nhập / Đăng ký (là link giữa 2 trang) */
 .auth-tabs{display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid #e3e9e1}
-.auth-tab{display:flex;align-items:center;min-height:44px;padding:0 15px;border-bottom:2px solid transparent;color:#798579;font-weight:600}
+.auth-tab{display:flex;align-items:center;min-height:48px;padding:0 15px;border-bottom:2px solid transparent;color:#798579;font-weight:600}
 .auth-tab:hover{color:#165B33}
 .auth-tab.is-active{border-bottom-color:#165B33;color:#165B33;font-weight:800}
 
-/* Form */
-.auth-form{display:grid;gap:12px;width:100%}
+/* Form: hiện nhẹ khi mở trang như Frontend-final (0,22 giây; tắt khi người dùng giảm chuyển động) */
+.auth-form{display:grid;gap:12px;width:100%;animation:auth-form-in .22s ease-out}
+@keyframes auth-form-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.auth-form{animation:none}}
 .auth-form label{display:grid;gap:6px;min-width:0;color:#405043;font-size:12px;font-weight:700}
 .auth-form input{display:block;width:100%;height:46px;padding:0 12px;border:1px solid #dce4dc;border-radius:9px;background:#fbfcfa;color:#202923;font:inherit;font-size:14px}
 .auth-form input:focus{outline:2px solid #A7F0DD;border-color:#345C32}
@@ -38,11 +40,12 @@
 .auth-link{display:inline-flex;align-items:center;min-height:44px;color:#345C32;font-weight:700}
 .auth-link:hover{text-decoration:underline}
 
-.auth-submit{min-height:46px;padding:0 20px;border:0;border-radius:7px;background:#345C32;color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;justify-self:start}
+.auth-submit{min-height:44px;padding:0 16px;border:0;border-radius:7px;background:#345C32;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;justify-self:start}
 .auth-submit:hover{background:#456f44}
 .auth-submit:disabled{opacity:.65;cursor:wait}
 
 /* Thông báo chung của form (lỗi / thành công) */
+.auth-feedback:empty{display:none}
 .auth-feedback .alert{margin:0;padding:10px 12px;font-size:13px;border-radius:9px}
 .auth-note{margin:18px auto 0;max-width:520px;padding:10px 12px;border-left:2px solid #9CAC54;background:#eef5ed;border-radius:0 8px 8px 0;color:#738073;font-size:12px}
 
