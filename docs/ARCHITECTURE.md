@@ -186,6 +186,7 @@ Ecommerce-Trekking-N2/
 │   ├── images/                   logo, ảnh giao diện, ảnh tour mẫu (rõ nguồn)
 │   │                             (2026-12-28: trail-divider.svg – dải đường mòn trên footer, layout.js chèn; menu "Tour" xổ xuống
 │   │                              lấy tên tour từ GET /api/tours?loai_hinh=…&moi_trang=6 ở lần mở đầu tiên)
+│   │                             (2026-12-28: gia-tri/ – 3 biểu tượng SVG cho thẻ Giá trị ở trang Giới thiệu)
 │   └── uploads/                  ảnh do quản trị viên tải lên (không đưa lên GitHub)
 ├── tests/                        test cho services quan trọng (booking, payment)
 ├── .env.example

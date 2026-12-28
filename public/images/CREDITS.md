@@ -4,6 +4,8 @@
 |---|---|---|
 | `logo.jpg` | `Frontend-final/images/logo.jpg` | Logo Trekaholic của nhóm; thu nhỏ từ 1024×1024 (867 KB) còn 192×192 (9 KB) ngày 2026-12-28 |
 | `trail-divider.svg` | `Frontend-final/index.html` (SVG viết trong trang) | Dải đường mòn phía trên footer, tách thành file riêng ngày 2026-12-28 |
+| `gia-tri/minh-bach.svg`, `gia-tri/thien-nhien.svg` | `Frontend-final/ve-trekaholic.html` (SVG viết trong trang) | Biểu tượng thẻ Giá trị ở trang Giới thiệu; tách thành file, bỏ hiệu ứng lặp (2026-12-28) |
+| `gia-tri/vua-suc.svg` | Nhóm tự vẽ (SVG, 2026-12-28) | Biểu tượng "Vừa sức", cùng phong cách |
 | `lao-than.jpg` | `Frontend-draft/images/lao-than.jpg.png` | Ảnh nền hero và slide 3 trang chủ; nén JPEG 1344×756 |
 | `fansipan-dinh.jpg` | `Frontend-draft/images/fansipang-dinh.png` | Ảnh nền slide 1 trang chủ; nén JPEG 1344×756 |
 | `ta-nang-phan-dung.jpg` | `Frontend-draft/images/ta-nang-phan-dung.png` | Ảnh nền slide 2 trang chủ; nén JPEG 1344×756 |
