@@ -91,7 +91,10 @@
   };
   // Chọn bằng chuột hoặc phím mũi tên đều phát sự kiện change
   document.querySelectorAll('input[name="so_sao"]').forEach((input) => {
-    input.addEventListener('change', () => paintStars(Number(input.value)));
+    input.addEventListener('change', () => {
+      paintStars(Number(input.value));
+      $('err-so_sao').textContent = ''; // đã chọn sao thì bỏ câu nhắc
+    });
   });
   // Rê chuột: xem trước số sao; rời ra thì trở lại số sao đã chọn
   starLabels.forEach((label, i) => label.addEventListener('mouseenter', () => paintStars(i + 1)));

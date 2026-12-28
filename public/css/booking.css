@@ -1,13 +1,13 @@
 /* =========================================================
    booking.css – 3 trang của luồng đặt tour: giỏ hàng, thông tin người đi, xác nhận đơn
-   Màu và khoảng cách lấy theo khối <style> của Frontend-draft/cart.html
+   Màu và khoảng cách lấy theo khối <style> của Frontend-final/cart.html (cập nhật 2026-12-28)
    (nền #f7f8f5, chữ #202923, tiêu đề #165B33, thẻ trắng viền #e4e9e2 bo 14px, nút Xóa #a43d08).
    Mọi quy tắc nằm trong .bk-page để không ảnh hưởng trang khác.
    ========================================================= */
-.bk-page{background:#f7f8f5;color:#202923;font-size:15px;line-height:1.6;padding:40px 0 90px;min-height:calc(100vh - 76px)}
+.bk-page{background:#f7f8f5;color:#202923;font-size:15px;line-height:1.6;padding:40px 0 90px}
 .bk-page *{box-sizing:border-box}
 .bk-container{max-width:1040px}
-.bk-page h1{font-size:32px;color:#165B33;font-weight:700;margin:0 0 18px;letter-spacing:-.02em;word-break:break-word}
+.bk-page h1{font-size:32px;line-height:1.6;color:#165B33;font-weight:700;margin:0 0 18px;word-break:break-word}
 .bk-page a{color:inherit}
 .bk-muted{color:#68736a;font-size:14px}
 .bk-page [hidden]{display:none!important}
@@ -31,8 +31,10 @@
 .bk-continue:hover{text-decoration:underline}
 
 /* Nút */
-.bk-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:0;border-radius:99px;background:#165B33;color:#fff!important;font:inherit;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer}
-.bk-btn:hover{background:#1f7444}
+.bk-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:0;border-radius:2px;background:#345C32;color:#fff!important;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+/* Nút phẳng như .site-cta của Frontend-final: rê chuột đổi sang màu olive */
+.bk-btn:hover{background:#9CAC54;color:#173b2d!important}
+@media(prefers-reduced-motion:reduce){.bk-btn{transition:none}}
 .bk-btn:disabled,.bk-btn.is-disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
 .bk-btn-block{width:100%;margin-top:12px}
 .bk-link-danger{border:0;background:none;color:#a43d08;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 6px;cursor:pointer;flex:none}
@@ -42,7 +44,7 @@
 .bk-tour{display:flex;gap:14px;align-items:flex-start}
 .bk-thumb{width:120px;height:90px;object-fit:cover;border-radius:10px;background:#e4e9e2;flex:none}
 .bk-tour-info{flex:1;min-width:0}
-.bk-tour-info h2{font-size:17px;margin:0 0 2px;font-weight:700}
+.bk-tour-info h2{font-size:17px;line-height:1.6;margin:0 0 2px;font-weight:700}
 .bk-tour-info h2 a{text-decoration:none}
 .bk-tour-info h2 a:hover{color:#165B33;text-decoration:underline}
 .bk-tour-info p{margin:2px 0;color:#68736a;font-size:13px}
@@ -112,11 +114,12 @@
 .bk-people span{color:#68736a}
 .bk-page .alert{border-radius:10px;font-size:14px}
 .bk-page .alert .bk-btn{margin-top:10px}
+/* Trong lúc chờ API trang còn trống → giữ chỗ để footer không nhảy lên rồi tụt xuống */
+#cart-loading,#page-loading{min-height:45vh}
 
 @media(max-width:991.98px){.bk-summary{position:static}}
 @media(max-width:600px){
  .bk-page{padding-top:24px}
- .bk-page h1{font-size:26px}
  .bk-thumb{width:84px;height:64px}
  .bk-fields label,.bk-field{min-width:100%}
  .bk-dl{grid-template-columns:90px 1fr}

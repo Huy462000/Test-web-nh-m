@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-28 (Giao diện theo Frontend-final – xong Đợt 3/6, tiếp theo Đợt 4; trước đó: Phần 5 – tài liệu; trước đó: Phần 4 – rà soát và hoàn thiện; trước đó: vai trò Marketing + F34 bài viết + F35 banner, F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
+Cập nhật lần cuối: 2026-12-28 (Giao diện theo Frontend-final – xong Đợt 4/6, tiếp theo Đợt 5; trước đó: Phần 5 – tài liệu; trước đó: Phần 4 – rà soát và hoàn thiện; trước đó: vai trò Marketing + F34 bài viết + F35 banner, F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -25,7 +25,7 @@ Cập nhật lần cuối: 2026-12-28 (Giao diện theo Frontend-final – xong 
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Xong (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán; F14 yêu cầu hủy/dời đơn đã thanh toán xong 2026-12-27 – dùng đơn `da_xac_nhan` của dữ liệu mẫu, chưa cần VNPay) |
 | 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Xong (còn lỗi) (lần 1/2 xong 2026-12-26: khung quản trị, F20, F22, F26; lần 2/2 xong 2026-12-26: F23 đơn hàng, hủy cả đợt, F27 CSV người đi, F31 tư vấn, F17 đổi vai trò. F32 duyệt hủy/dời + ghi nhận hoàn tiền (số tiền, ngày) xong 2026-12-27. F17 tạo tài khoản nhân viên + mật khẩu tạm xong 2026-12-26. F21 làm một phần: không có trang danh mục riêng – cấp độ cố định theo BR-05, tỉnh/miền nhập trong form tour rồi tự hiện ở bộ lọc; chờ nhóm chốt) |
 | 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9; F11 bắt buộc tick + F42 ưu đãi khách cũ 5% đã xong từ Bước 6. F15 đánh giá sau chuyến + F38 ẩn/hiện đánh giá + phần đánh giá của F04 xong 2026-12-27. Vai trò Marketing + F34 bài viết + F35 banner xong 2026-12-27. Phần 4 – rà soát bảo mật, L09, kiểm thử HTTP, chụp mọi trang xong 2026-12-27. Còn: Phần 5 tài liệu, Bước 7) |
-| Cập nhật giao diện theo `Frontend-final/` (6 đợt + 5b, thêm 2026-12-28) | – | Đang làm (xong Đợt 1, 2, 3; còn Đợt 4, 5, 5b, 6; 13 điểm lệch chờ nhóm chọn sửa – L39) |
+| Cập nhật giao diện theo `Frontend-final/` (6 đợt + 5b, thêm 2026-12-28) | – | Đang làm (xong Đợt 1, 2, 3, 4; còn Đợt 5, 5b, 6; 10 điểm lệch chờ nhóm chọn sửa – L39) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 
@@ -116,7 +116,7 @@ Còn lại mức Bắt buộc: **F12, F41** (Bước 7) và F21 (một phần).
 | L37 | Chưa cấu hình Gmail thì `mail.service.js` in **nội dung** email (kể cả link đặt lại mật khẩu) ra terminal – kể cả khi `NODE_ENV=production` | F06, F41 | Mở (rà soát 2026-12-27 – nhóm chưa chọn sửa; làm cùng Bước 7/F41) |
 | L38 | Đăng nhập chỉ khóa theo tài khoản (BR-09), chưa giới hạn theo IP (1 máy thử được nhiều tài khoản); có thể dùng lại `rateLimit.js` | F06 | Đã xử lý (2026-12-27: mỗi IP/phiên tối đa 20 lần đăng nhập **sai** / 15 phút → 429, dùng lại `rateLimit.js`; đăng nhập đúng không bị tính) |
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Đã xử lý một phần (2026-12-28: 6 tour có ảnh thật; 24 tour còn dùng hình vẽ) |
-| L39 | Giao diện Đợt 1–2 còn 13 điểm lệch so với `Frontend-final/` (A1–A13, xem mục "So sánh giao diện" 2026-12-28), nặng nhất là nút và bố cục 768px ở trang chi tiết tour | Giao diện | Mở (chờ nhóm chọn mục cần sửa) |
+| L39 | Giao diện Đợt 1–2 còn 13 điểm lệch so với `Frontend-final/` (A1–A13, xem mục "So sánh giao diện" 2026-12-28), nặng nhất là nút và bố cục 768px ở trang chi tiết tour | Giao diện | Mở – A8, A9, A10 (nút, tiêu đề, khoảng trắng ở trang đặt tour) đã sửa ở Đợt 4 (2026-12-28); còn 10 điểm A1–A7, A11–A13 chờ nhóm chọn |
 | L40 | Máy của từng thành viên cần chạy lại `npm run db:reset` để thấy 6 ảnh tour mới (lệnh này xóa dữ liệu thử trong `trekaholic`) | CSDL | Mở (mỗi người tự làm) |
 
 ## 3. Việc tiếp theo
@@ -124,7 +124,7 @@ Còn lại mức Bắt buộc: **F12, F41** (Bước 7) và F21 (một phần).
 **Cập nhật giao diện theo `Frontend-final/` (2026-12-28) – làm từng đợt, xong mỗi đợt thì dừng chờ nhóm xem:**
 - ~~Đợt 1 – CSS chung, header, footer~~, ~~Đợt 2 – trang chủ, danh sách, chi tiết tour~~: đã xong 2026-12-28.
 - ~~Đợt 3 – đăng nhập, đăng ký, quên / đặt lại / đổi mật khẩu, hồ sơ~~: đã xong 2026-12-28. Các điểm lệch của Đợt 1–2 (L39) sửa khi nhóm chọn mục.
-- Đợt 4 – giỏ hàng, đặt tour, đơn hàng (gồm A8–A10). Đợt 5 – trang thông tin, tư vấn, tin tức. Đợt 5b – trang Cung đường (mới). Đợt 6 – màu trang quản trị.
+- ~~Đợt 4 – giỏ hàng, đặt tour, đơn hàng (gồm A8–A10)~~: đã xong 2026-12-28. Đợt 5 – trang thông tin, tư vấn, tin tức. Đợt 5b – trang Cung đường (mới). Đợt 6 – màu trang quản trị.
 
 **Kế hoạch hoàn thiện (cập nhật 2026-12-27):** Bước 7 (VNPay F12, email xác nhận F41) để sau, nút VNPay giữ trạng thái tắt.
 - ~~Phần 1 – F14 + F32 yêu cầu hủy/dời, duyệt, ghi nhận hoàn tiền (+ L31)~~: đã xong 2026-12-27.
@@ -156,6 +156,31 @@ Còn lại mức Bắt buộc: **F12, F41** (Bước 7) và F21 (một phần).
 - Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
 
 ## 4. Nhật ký tính năng
+
+### 2026-12-28 – Giao diện theo Frontend-final, Đợt 4: đặt tour và đơn hàng
+**Tính năng đã xong**
+- Giỏ hàng, đặt tour, xác nhận đơn: nút phẳng `#345C32`, rê chuột `#9CAC54` (A8); tiêu đề 32px ở mọi độ rộng (A9); bỏ khoảng trắng thừa khi giỏ trống (A10).
+- Đơn hàng, lịch sử tour: đầu danh sách có tiêu đề và nút "Khám phá tour" màu cát như `.orders-heading` của Final (điện thoại xếp dọc).
+- Chi tiết đơn: thẻ giá bớt đệm để dòng "2.690.000đ × 1 người" không xuống dòng.
+- Form đánh giá: câu "Vui lòng chọn số sao" nằm dòng riêng và biến mất khi đã chọn sao (trước đây vẫn còn).
+
+**File đã sửa:** `public/css/booking.css`, `public/css/account.css`, `public/don-hang.html`, `public/lich-su-tour.html`, `public/js/lich-su-tour.js`, file này.
+
+**Khác Frontend-final (cố ý giữ)** – Final chỉ có `cart.html` và khối đơn hàng trong `account.html`; đặt tour, xác nhận, chi tiết đơn, lịch sử không có mẫu.
+| Điểm khác | Lý do |
+|---|---|
+| Thanh 3 bước, hạng vé, số người, thuê trang bị, tóm tắt giá ở cột phải | Chức năng đang có (F09, F10, F39) |
+| Nút đặt tour cao 46px, nút Xóa 44px | Dễ bấm bằng ngón tay |
+| Giỏ trống có nút "Khám phá tour", không có khung tổng tiền rỗng | Khung rỗng của Final không có nội dung |
+| Thẻ đơn có ảnh, nút Xem chi tiết; bộ lọc trạng thái; mỗi trạng thái một màu | 8 trạng thái đơn theo BR-02, Final chỉ có 1 màu |
+| Giá tiền màu nâu cam | Giữ theo quy tắc đã chốt cho trang danh sách, chi tiết tour |
+| Nút "Thanh toán qua VNPay" vẫn tắt | Chờ Bước 7, không làm giả |
+
+**Kiểm thử đã chạy:** `npm test` 94/94; `test-e2e-http.js` tất cả đạt; 11 màn hình × 375/768/1280 không cuộn ngang, không lỗi JavaScript; bấm thử thêm người, thuê trang bị, chưa đăng nhập, thiếu thông tin người đi, đặt tour, đồng hồ giữ chỗ chạy, tự hủy, gửi yêu cầu dời (sai/đúng), đánh giá (sai/đúng), xóa giỏ. Tài khoản và đơn thử đã xóa. Ảnh so sánh: `so-sanh-giao-dien/d4-*.png`.
+
+**Lỗi còn tồn:** không phát sinh.
+
+**Việc tiếp theo:** Đợt 5 – trang thông tin, tư vấn, tin tức, 404/500.
 
 ### 2026-12-28 – Giao diện theo Frontend-final, Đợt 3: trang tài khoản
 **Tính năng đã xong**

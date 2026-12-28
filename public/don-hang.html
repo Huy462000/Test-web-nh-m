@@ -31,7 +31,14 @@
    <a class="acc-tab is-active" href="/don-hang" aria-current="page">Đơn hàng của tôi</a>
    <a class="acc-tab" href="/lich-su-tour">Lịch sử tour</a>
   </nav>
-  <section class="acc-panel" aria-label="Danh sách đơn">
+  <section class="acc-panel" aria-labelledby="orders-title">
+   <div class="acc-list-head">
+    <div>
+     <h2 id="orders-title">Các đơn đã đặt</h2>
+     <p>Bấm "Xem chi tiết" để xem người đi, giá và lịch sử trạng thái.</p>
+    </div>
+    <a class="acc-btn acc-btn-sand" href="/tours">Khám phá tour</a>
+   </div>
    <div class="acc-filters" id="status-filters" role="group" aria-label="Lọc theo trạng thái"></div>
    <div id="orders-alert" aria-live="polite"></div>
    <p class="acc-muted" id="orders-loading">Đang tải đơn…</p>

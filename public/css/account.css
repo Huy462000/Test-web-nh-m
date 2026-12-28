@@ -110,12 +110,16 @@
 .acc-empty{padding:22px;border:1px dashed #ccd9ca;border-radius:12px;color:#68736a;text-align:center}
 .acc-empty a{color:#345C32;font-weight:800}
 
+/* Đầu danh sách đơn: tiêu đề + nút "Khám phá tour" (theo .orders-heading của Frontend-final) */
+.acc-list-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px}
+.acc-list-head p{margin:0;color:#68736a;font-size:14px}
+
 /* Phân trang */
 .acc-pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;font-size:13px;color:#68736a}
 
 /* Chi tiết đơn */
 .acc-order-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
-.acc-order-head h1{margin:2px 0 6px;color:#345C32;font-size:clamp(24px,4vw,32px);font-weight:700;letter-spacing:.04em}
+.acc-order-head h1{margin:2px 0 6px;color:#345C32;font-size:clamp(28px,4vw,32px);line-height:1.4;font-weight:700;letter-spacing:.04em}
 .acc-big{margin:0 0 8px;font-size:17px;font-weight:700}
 .acc-big a{text-decoration:none}
 .acc-big a:hover{color:#165B33;text-decoration:underline}
@@ -164,6 +168,7 @@
 .acc-stars-field legend{font-size:13px;font-weight:700;margin-bottom:4px;float:none;width:auto}
 /* Sao xếp đúng thứ tự 1 → 5 (phím mũi tên đi đúng chiều nhìn thấy); lich-su-tour.js gắn .is-on để tô màu */
 .acc-stars{display:inline-flex;gap:2px}
+.acc-stars-field .field-error:not(:empty){display:block}
 .acc-stars input{position:absolute;opacity:0;width:1px;height:1px}
 .acc-stars label{display:grid;place-items:center;width:44px;height:44px;font-size:32px;line-height:1;color:#cfd6cf;cursor:pointer}
 .acc-stars label.is-on{color:#e3a21a}
@@ -177,6 +182,7 @@
  .acc-heading h1{font-size:30px}
  .acc-panel{padding:22px}
  .acc-hello{padding:18px 22px}
+ .acc-list-head{flex-direction:column;align-items:flex-start;gap:12px}
  .acc-form{grid-template-columns:1fr}
  .acc-form .acc-full{grid-column:auto}
  .acc-form .acc-btn{justify-self:stretch}
@@ -186,3 +192,6 @@
  .acc-actions .acc-btn{flex:1}
  .acc-dl{grid-template-columns:96px 1fr}
 }
+
+/* Cột "Chi tiết giá" hẹp hơn nên đệm nhỏ hơn, để "2.690.000đ × 1 người" không bị xuống dòng */
+.acc-page aside.acc-panel{padding:24px 22px}
