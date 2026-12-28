@@ -18,6 +18,10 @@ Thumbs.db
 
 # Bản giao diện tĩnh chỉ để tham khảo trên máy, không đưa lên GitHub
 Frontend-draft/
+Frontend-final/
+
+# Ảnh ghép so sánh giao diện Frontend-final với bản đang chạy (chỉ xem trên máy)
+so-sanh-giao-dien/
 
 # Cấu hình cá nhân của Claude Code (cấu hình chung .claude/settings.json vẫn được đưa lên)
 .claude/settings.local.json

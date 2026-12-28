@@ -71,15 +71,126 @@
   </div>
  </div></section>
 
- <!-- ƯU ĐIỂM -->
- <div class="feat reveal"><div class="wrap">
-  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
-   <div class="col"><div class="fi" aria-hidden="true">↗</div><b>Thông tin rõ ràng</b><span>Lịch trình từng ngày, dịch vụ bao gồm và chính sách hủy/dời.</span></div>
-   <div class="col"><div class="fi" aria-hidden="true">⏱</div><b>Giữ chỗ 15 phút</b><span>Chỗ của bạn được giữ trong lúc hoàn tất thanh toán.</span></div>
-   <div class="col"><div class="fi" aria-hidden="true">✓</div><b>Thanh toán trực tuyến</b><span>Thanh toán qua VNPay, nhận email xác nhận kèm mã đặt chỗ.</span></div>
-   <div class="col"><div class="fi" aria-hidden="true">❦</div><b>Thuê trang bị kèm tour</b><span>Gậy trekking, balo, lều, túi ngủ… chọn ngay khi đặt tour.</span></div>
+ <!-- CAM KẾT: bố cục theo Frontend-final/index.html (.trek-trust). Chỉ ghi điều website thật sự làm;
+      số tour lấy từ API (home.js). Biểu tượng SVG đứng yên khi bật giảm chuyển động (home.js). -->
+ <section class="trek-trust reveal" aria-labelledby="trust-title">
+ <svg class="trust-topo" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke="#165B33" stroke-width="1.2">
+   <path d="M-80 90 C120 20, 290 160, 520 80 S910 -10, 1180 95 S1420 150, 1540 60"/>
+   <path d="M-80 145 C140 65, 310 215, 560 130 S950 35, 1210 140 S1440 195, 1540 110"/>
+   <path d="M-80 220 C160 135, 350 285, 610 195 S990 110, 1240 210 S1450 265, 1540 185"/>
+   <path d="M-80 305 C190 220, 390 365, 670 280 S1040 195, 1280 290 S1460 340, 1540 265"/>
+   <path d="M-80 385 C230 300, 440 430, 720 355 S1090 275, 1320 365 S1480 410, 1540 345"/>
+   <ellipse cx="1220" cy="110" rx="140" ry="62"/>
+   <ellipse cx="1220" cy="110" rx="90" ry="38"/>
+   <ellipse cx="210" cy="310" rx="165" ry="70"/>
+   <ellipse cx="210" cy="310" rx="108" ry="44"/>
+  </g>
+ </svg>
+ <div class="wrap">
+  <div class="trust-head">
+   <div class="trust-title-block">
+    <span class="trust-eyebrow"><span class="trust-dot" aria-hidden="true"></span>Cam kết từ Trekaholic</span>
+    <h2 id="trust-title">Rõ thông tin. <em>Chủ động đặt tour.</em></h2>
+    <p class="trust-sub">Biết trước cung đường, số chỗ còn lại và chi phí trước khi quyết định.</p>
+   </div>
+   <div class="trust-metrics">
+    <div class="trust-metric" id="trust-tour-metric" hidden><strong id="trust-tour-count"></strong><span>Tour đang mở</span></div>
+    <div class="trust-metric"><strong>3</strong><span>Cấp độ khó</span></div>
+    <div class="trust-metric"><strong>15 phút</strong><span>Giữ chỗ khi đặt</span></div>
+   </div>
   </div>
- </div></div>
+  <div class="trust-grid">
+   <article class="trust-card">
+    <div class="trust-card-top">
+     <div class="trust-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="64" height="64">
+       <defs><linearGradient id="fi-sky-1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f472e"/><stop offset="100%" stop-color="#2c7a52"/></linearGradient></defs>
+       <rect width="64" height="64" rx="16" fill="url(#fi-sky-1)"/>
+       <circle cx="45" cy="18" r="7" fill="#FFD452"><animate attributeName="r" values="6.4;7.6;6.4" dur="3.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;1;.9" dur="3.8s" repeatCount="indefinite"/></circle>
+       <g><animateTransform attributeName="transform" type="translate" values="-8 0;10 0;-8 0" dur="9s" repeatCount="indefinite"/><ellipse cx="22" cy="18" rx="9" ry="4" fill="#EAF8EF" opacity=".78"/><ellipse cx="17" cy="20" rx="6" ry="3" fill="#EAF8EF" opacity=".78"/></g>
+       <path d="M0 54 L16 32 L30 48 L44 26 L64 52 L64 64 L0 64 Z" fill="#174d31"/>
+       <path d="M0 54 L16 32 L26 44 L16 42 Z" fill="#B8D88A" opacity=".85"/>
+       <path d="M44 26 L64 52 L50 48 Z" fill="#0d3520" opacity=".65"/>
+       <path d="M44 26 L36 39 L44 37 L50 41 Z" fill="#DCCFA5" opacity=".9"/>
+       <path id="mini-trail-1" d="M8 58 Q22 46 30 48 T44 28" fill="none" stroke="#F4F7E8" stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"/>
+       <circle r="2.8" fill="#E8590C" stroke="#FFF8DC" stroke-width="1"><animateMotion dur="4.2s" repeatCount="indefinite" path="M8 58 Q22 46 30 48 T44 28"/></circle>
+       <line x1="44" y1="26" x2="44" y2="14" stroke="#F4F7E8" stroke-width="1.6" stroke-linecap="round"/>
+       <path d="M44 14 L54 17.5 L44 21 Z" fill="#E8590C"><animate attributeName="d" values="M44 14 L54 17.5 L44 21 Z;M44 14 L52 16 L44 21 Z;M44 14 L54 17.5 L44 21 Z" dur="1.4s" repeatCount="indefinite"/></path>
+      </svg>
+     </div>
+     <span class="trust-step" aria-hidden="true">01</span>
+    </div>
+    <h3>Thông tin rõ ràng</h3>
+    <p>Lịch trình từng ngày, dịch vụ bao gồm và chính sách hủy/dời.</p>
+    <div class="trust-chip"><i aria-hidden="true"></i>Xem trước khi đặt</div>
+   </article>
+   <article class="trust-card">
+    <div class="trust-card-top">
+     <div class="trust-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="64" height="64">
+       <rect width="64" height="64" rx="16" fill="#123F33"/>
+       <circle cx="32" cy="32" r="21" fill="#1b593d" stroke="#DCCFA5" stroke-width="2.4"/>
+       <circle cx="32" cy="32" r="16.5" fill="none" stroke="#B8D88A" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>
+       <circle cx="32" cy="14" r="1.6" fill="#FFD452"/>
+       <circle cx="32" cy="50" r="1.4" fill="#A7F0DD" opacity=".75"/>
+       <circle cx="14" cy="32" r="1.4" fill="#A7F0DD" opacity=".75"/>
+       <circle cx="50" cy="32" r="1.4" fill="#A7F0DD" opacity=".75"/>
+       <g><animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="12s" repeatCount="indefinite"/><polygon points="32,16 36.2,32 32,30 27.8,32" fill="#E8590C"/><polygon points="32,48 36.2,32 32,34 27.8,32" fill="#F4F7E8"/></g>
+       <circle cx="32" cy="32" r="3.4" fill="#FFD452" stroke="#123F33" stroke-width="1.2"/>
+       <circle cx="32" cy="32" r="22" fill="none" stroke="#A7F0DD" stroke-width="1.4" opacity="0"><animate attributeName="r" values="18;28" dur="2.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0" dur="2.8s" repeatCount="indefinite"/></circle>
+      </svg>
+     </div>
+     <span class="trust-step" aria-hidden="true">02</span>
+    </div>
+    <h3>Giữ chỗ 15 phút</h3>
+    <p>Chỗ của bạn được giữ trong lúc hoàn tất thanh toán.</p>
+    <div class="trust-chip"><i aria-hidden="true"></i>Có đồng hồ đếm ngược</div>
+   </article>
+   <article class="trust-card">
+    <div class="trust-card-top">
+     <div class="trust-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="64" height="64">
+       <rect width="64" height="64" rx="16" fill="#123F33"/>
+       <circle cx="32" cy="32" r="14" fill="none" stroke="#A7F0DD" stroke-width="1.8" opacity="0"><animate attributeName="r" values="13;28" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".65;0" dur="2.4s" repeatCount="indefinite"/></circle>
+       <circle cx="32" cy="32" r="14" fill="none" stroke="#B8D88A" stroke-width="1.4" opacity="0"><animate attributeName="r" values="13;28" begin="1.2s" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0" begin="1.2s" dur="2.4s" repeatCount="indefinite"/></circle>
+       <path d="M32 12 L48 18 V33 C48 44 40 50.5 32 54 C24 50.5 16 44 16 33 V18 Z" fill="#1f6f44" stroke="#DCCFA5" stroke-width="2" stroke-linejoin="round"/>
+       <path d="M32 12 V54 C24 50.5 16 44 16 33 V18 Z" fill="#165B33"/>
+       <path d="M32 15 L45 20 V33 C45 42 38.6 47.6 32 50.8" fill="none" stroke="#B8D88A" stroke-width="1" opacity=".6"/>
+       <path d="M24.5 33 L29.8 38.5 L40 27" fill="none" stroke="#FFF8DC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="stroke-opacity" values=".75;1;.75" dur="1.8s" repeatCount="indefinite"/></path>
+       <circle cx="45.5" cy="18" r="3.2" fill="#E8590C"><animate attributeName="r" values="2.6;3.7;2.6" dur="1.8s" repeatCount="indefinite"/></circle>
+      </svg>
+     </div>
+     <span class="trust-step" aria-hidden="true">03</span>
+    </div>
+    <h3>Thanh toán trực tuyến</h3>
+    <p>Thanh toán qua VNPay, nhận email xác nhận kèm mã đặt chỗ.</p>
+    <div class="trust-chip"><i aria-hidden="true"></i>Có mã đặt chỗ</div>
+   </article>
+   <article class="trust-card">
+    <div class="trust-card-top">
+     <div class="trust-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="64" height="64">
+       <rect width="64" height="64" rx="16" fill="#123F33"/>
+       <circle cx="48" cy="15" r="5" fill="#FFD452"><animate attributeName="opacity" values=".7;1;.7" dur="3.4s" repeatCount="indefinite"/></circle>
+       <circle cx="15" cy="17" r="1.5" fill="#FFF8DC"><animate attributeName="opacity" values="1;.2;1" dur="2.2s" repeatCount="indefinite"/></circle>
+       <circle cx="29" cy="11" r="1.2" fill="#A7F0DD"><animate attributeName="opacity" values=".2;1;.2" dur="2.8s" repeatCount="indefinite"/></circle>
+       <path d="M0 50 Q32 42 64 50 L64 64 L0 64 Z" fill="#2E5A27"/>
+       <path d="M32 22 L54 52 L10 52 Z" fill="#E8590C"/>
+       <path d="M32 22 L54 52 L40 52 Z" fill="#B84508"/>
+       <path d="M32 31 L40 52 L24 52 Z" fill="#FFD452"><animate attributeName="fill" values="#FFD452;#FFE9A3;#FFD452" dur="2.6s" repeatCount="indefinite"/></path>
+       <path d="M32 22 L32 17" stroke="#DCCFA5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+     </div>
+     <span class="trust-step" aria-hidden="true">04</span>
+    </div>
+    <h3>Thuê trang bị kèm tour</h3>
+    <p>Gậy trekking, balo, lều, túi ngủ… chọn ngay khi đặt tour.</p>
+    <div class="trust-chip"><i aria-hidden="true"></i>Tùy chọn</div>
+   </article>
+  </div>
+ </div>
+ </section>
 </main>
 
 <div id="site-footer"></div>

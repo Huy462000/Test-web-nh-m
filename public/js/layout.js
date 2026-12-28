@@ -1,7 +1,7 @@
 /* =========================================================
    layout.js – chèn header và footer dùng chung vào mọi trang
    Trang cần có: <div id="site-header"></div> và <div id="site-footer"></div>
-   Bố cục và class lấy theo Frontend-draft/index.html (CSS trong css/header.css, css/style.css).
+   Bố cục và class lấy theo Frontend-final/index.html (CSS trong css/header.css, css/style.css).
    Khung HTML dưới đây là chuỗi CỐ ĐỊNH do nhóm viết nên được dùng innerHTML;
    dữ liệu từ API (ví dụ tên người dùng) luôn gán bằng textContent.
    ========================================================= */
@@ -21,12 +21,24 @@
     ['/chinh-sach', 'Chính sách'],
   ];
 
+  // 3 cột của menu Tour xổ xuống: giá trị loai_hinh trong CSDL, tên hiển thị
+  const TOUR_GROUPS = [['trekking', 'Trekking'], ['hiking', 'Hiking'], ['camping', 'Cắm trại']];
+
+  // Mục "Tour" trên máy tính: nút mở bảng 3 cột; các mục khác là link thường
+  const desktopItem = ([href, text]) => (href === '/tours'
+    ? `<div class="site-tour"><button class="site-tour-trigger" type="button" data-nav="/tours" aria-expanded="false" aria-controls="tour-dropdown">Tour <span class="chevron" aria-hidden="true">⌄</span></button><div class="site-tour-dropdown" id="tour-dropdown" data-tour-menu="desktop"></div></div>`
+    : `<a href="${href}" data-nav="${href}">${text}</a>`);
+  // Mục "Tour" trong menu điện thoại: <details> bấm để mở
+  const mobileItem = ([href, text]) => (href === '/tours'
+    ? '<details class="site-tour-mobile"><summary data-nav="/tours">Tour <span class="chevron" aria-hidden="true">⌄</span></summary><div class="mobile-tour-list" data-tour-menu="mobile"></div></details>'
+    : `<a href="${href}" data-nav="${href}">${text}</a>`);
+
   const HEADER_HTML = `
 <header class="site-header">
  <div class="site-header-inner">
   <a class="site-brand" href="/"><img src="/images/logo.jpg" alt="" width="40" height="40">TREKAHOLIC</a>
   <nav class="site-nav" aria-label="Điều hướng chính">
-   ${NAV_LINKS.map(([href, text]) => `<a href="${href}" data-nav="${href}">${text}</a>`).join('')}
+   ${NAV_LINKS.map(desktopItem).join('')}
   </nav>
   <div class="site-actions">
    <button class="site-icon-button" type="button" data-search-toggle aria-label="Tìm kiếm" aria-expanded="false">${ICON_SEARCH}</button>
@@ -41,7 +53,7 @@
  </div>
  <div class="site-drawer" id="site-drawer"><div class="site-drawer-inner">
   <nav class="site-drawer-nav" aria-label="Điều hướng di động">
-   ${NAV_LINKS.map(([href, text]) => `<a href="${href}" data-nav="${href}">${text}</a>`).join('')}
+   ${NAV_LINKS.map(mobileItem).join('')}
   </nav>
   <div class="site-mobile-actions">
    <button type="button" data-search-toggle>${ICON_SEARCH}Tìm kiếm</button>
@@ -59,6 +71,7 @@
 </header>`;
 
   const FOOTER_HTML = `
+<img class="trail-divider" src="/images/trail-divider.svg" alt="" aria-hidden="true">
 <footer><div class="wrap">
  <div class="row">
   <div class="col-12 col-md-6 col-lg-3">
@@ -85,10 +98,12 @@
   const path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
   header.querySelectorAll('[data-nav]').forEach((link) => {
     const href = link.dataset.nav;
-    const active = href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+    // Trang chi tiết tour và đọc bài viết cũng tô màu mục cha
+    const parent = { '/tour-chi-tiet': '/tours', '/tin-tuc-chi-tiet': '/tin-tuc' }[path] || path;
+    const active = href === '/' ? path === '/' : parent === href;
     if (active) {
       link.classList.add('current');
-      link.setAttribute('aria-current', 'page');
+      if (link.tagName === 'A') link.setAttribute('aria-current', 'page');
     }
   });
 
@@ -151,6 +166,57 @@
     api('/api/cart/count').then((d) => window.setCartCount(d.so_luong)).catch(() => {});
   }
 
+  // ---------- 3c. Menu Tour xổ xuống: tên tour thật từ GET /api/tours ----------
+  // Chỉ gọi API ở lần mở đầu tiên để trang không phải tải thêm khi khách không dùng menu.
+  function drawTourMenus(groups) {
+    header.querySelectorAll('[data-tour-menu]').forEach((box) => {
+      const mobile = box.dataset.tourMenu === 'mobile';
+      box.textContent = '';
+      TOUR_GROUPS.forEach(([loai, ten]) => {
+        const listUrl = '/tours?loai_hinh=' + loai;
+        const section = el('section');
+        const title = el(mobile ? 'h4' : 'h3', null, ten);
+        section.appendChild(title);
+        (groups[loai] || []).forEach((tour) => {
+          const a = el('a', null, tour.ten_tour);
+          a.href = '/tour-chi-tiet?slug=' + encodeURIComponent(tour.slug);
+          section.appendChild(a);
+        });
+        const all = el('a', 'tour-menu-all', 'Xem tất cả ' + ten.toLowerCase() + ' →');
+        all.href = listUrl;
+        section.appendChild(all);
+        box.appendChild(section);
+      });
+    });
+  }
+  let tourMenuLoaded = false;
+  async function loadTourMenus() {
+    if (tourMenuLoaded || typeof api !== 'function') return;
+    tourMenuLoaded = true;
+    try {
+      const results = await Promise.all(TOUR_GROUPS.map(([loai]) => api('/api/tours?moi_trang=6&loai_hinh=' + loai)));
+      const groups = {};
+      TOUR_GROUPS.forEach(([loai], i) => { groups[loai] = results[i].tours; });
+      drawTourMenus(groups);
+    } catch {
+      tourMenuLoaded = false; // lỗi mạng: vẫn còn link "Xem tất cả", lần mở sau thử lại
+    }
+  }
+  if (typeof el === 'function') drawTourMenus({});
+
+  const tourBox = header.querySelector('.site-tour');
+  const tourTrigger = header.querySelector('.site-tour-trigger');
+  function setTour(open) {
+    tourBox.classList.toggle('open', open);
+    tourTrigger.setAttribute('aria-expanded', String(open));
+    if (open) loadTourMenus();
+  }
+  tourTrigger.addEventListener('click', () => setTour(!tourBox.classList.contains('open')));
+  tourBox.addEventListener('mouseenter', loadTourMenus); // rê chuột cũng mở (CSS :hover)
+  // Dùng phím Tab đi ra khỏi menu thì tự đóng
+  tourBox.addEventListener('focusout', (e) => { if (e.relatedTarget && !tourBox.contains(e.relatedTarget)) setTour(false); });
+  header.querySelector('.site-tour-mobile').addEventListener('toggle', loadTourMenus);
+
   // ---------- 4. Mở/đóng menu điện thoại, menu tài khoản, ô tìm kiếm ----------
   const hamburger = header.querySelector('.site-hamburger');
   const drawer = header.querySelector('.site-drawer');
@@ -188,10 +254,12 @@
   // Bấm ra ngoài thì đóng menu tài khoản; bấm Esc thì đóng tất cả
   document.addEventListener('click', (e) => {
     if (!account.contains(e.target)) setAccount(false);
+    if (!tourBox.contains(e.target)) setTour(false);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       setAccount(false);
+      setTour(false);
       setSearch(false);
       setDrawer(false);
     }

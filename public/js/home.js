@@ -113,3 +113,20 @@
       showAlert(status, error.message);
     });
 })();
+
+/* ===== KHỐI "CAM KẾT": số tour đang mở lấy từ API; lỗi mạng thì ẩn ô này, không ghi số giả ===== */
+(function () {
+  const count = document.getElementById('trust-tour-count');
+  if (!count) return;
+  api('/api/tours?moi_trang=1')
+    .then((data) => {
+      count.textContent = formatNumber(data.tong);
+      document.getElementById('trust-tour-metric').hidden = false;
+    })
+    .catch(() => {});
+
+  // Hoạt ảnh nằm trong SVG nên CSS không tắt được → dừng bằng JavaScript khi người dùng giảm chuyển động
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.trust-icon svg').forEach((svg) => svg.pauseAnimations());
+  }
+})();

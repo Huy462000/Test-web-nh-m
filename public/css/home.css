@@ -17,8 +17,6 @@
 @media(max-width:575.98px){.promo-section{padding-top:20px}.promo-carousel,.promo-slide.is-active{min-height:330px}.promo-slide{padding:32px 48px}.promo-copy h2{font-size:30px}.promo-copy p{font-size:12px}.promo-index{right:20px;bottom:18px;font-size:15px}.promo-dots{bottom:22px}.promo-prev{left:8px}.promo-next{right:8px}.promo-arrow{width:34px;height:34px;font-size:22px}.featured-heading{align-items:flex-start;flex-direction:column;gap:12px}.tour-photo{height:215px}}
 @media(prefers-reduced-motion:reduce){.promo-slide,.promo-cta,.promo-arrow,.promo-dots button,.tour-card,.tour-photo img,.tour-favorite,.tour-detail-link{transition:none}}
 
-/* Footer dùng bảng màu Sage Peridot Morning của Trekaholic. */
-footer{background:#345C32;color:#EAF8EF;padding:36px 0 20px;font-size:12px}footer h4{color:#A7F0DD}footer a{color:#F1FAF3}footer a:hover{color:#A7F0DD}.bot{border-top:1px solid #9CAC54;color:#D4E7D3}
 
 /* Đồng bộ CTA nội dung theo mẫu thẻ vuông màu sage olive. */
 .promo-cta,.tour-detail-link,.detail-actions button,.detail-actions a,.btn:not(.line){border-radius:0;background:#DCCFA5;color:#123F33;font-weight:800;box-shadow:inset 0 -3px #9CAC54}.promo-cta:hover,.tour-detail-link:hover,.detail-actions button:hover,.detail-actions a:hover,.btn:not(.line):hover{background:#9CAC54;color:#123F33;box-shadow:inset 0 -3px #345C32}.tour-detail-link{border-color:#9CAC54}
@@ -50,3 +48,310 @@ footer{background:#345C32;color:#EAF8EF;padding:36px 0 20px;font-size:12px}foote
 /* Chấm chuyển slide: giữ hình 8px nhưng vùng bấm lớn hơn (~36px) cho ngón tay (Phần 4, 2026-12-27) */
 .promo-dots button{position:relative}
 .promo-dots button::before{content:"";position:absolute;inset:-14px -3px}
+
+/* ===== Khối "Cam kết" – chép từ Frontend-final/css/style.css (2026-12-28) ===== */
+/* Khu vực cam kết trekking */
+.trek-trust{
+  position:relative;
+  overflow:hidden;
+  padding:56px 0 62px;
+  font-family:'Be Vietnam Pro',system-ui,sans-serif;
+  background:linear-gradient(180deg,#fbf9f4 0%,#f0f6ef 42%,#e8f2e6 100%);
+  border-top:1px solid #d9e5d7;
+}
+.trek-trust:before,.trek-trust:after{
+  position:absolute;
+  border-radius:50%;
+  content:'';
+  pointer-events:none;
+}
+.trek-trust:before{
+  top:-120px;
+  right:-90px;
+  width:380px;
+  height:380px;
+  background:radial-gradient(circle,rgba(184,216,138,.36) 0%,rgba(184,216,138,0) 70%);
+  opacity:1;
+  filter:none;
+}
+.trek-trust:after{
+  bottom:-140px;
+  left:-90px;
+  width:360px;
+  height:360px;
+  background:radial-gradient(circle,rgba(22,91,51,.12) 0%,rgba(22,91,51,0) 70%);
+  opacity:1;
+  filter:none;
+}
+.trust-topo{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:.09;
+  pointer-events:none;
+}
+.trek-trust>.wrap{
+  position:relative;
+  z-index:1;
+  max-width:1240px;
+  margin:0 auto;
+  padding:0 20px;
+}
+
+/* Header + chỉ số nổi bật */
+.trust-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:28px;
+  margin-bottom:32px;
+  flex-wrap:wrap;
+}
+.trust-title-block{flex:1 1 560px;max-width:680px}
+.trust-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 12px;
+  border:1px solid #c9dec6;
+  border-radius:99px;
+  background:rgba(255,255,255,.78);
+  color:#165B33;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.trust-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#e8590c;
+  box-shadow:0 0 0 3px rgba(232,89,12,.18);
+}
+.trust-head h2{
+  margin:12px 0 8px;
+  color:#123F33;
+  font-size:clamp(24px,3.2vw,34px);
+  font-weight:800;
+  line-height:1.18;
+  letter-spacing:-.015em;
+}
+.trust-head h2 em{
+  font-style:normal;
+  color:#2E5A27;
+  background:linear-gradient(transparent 66%,rgba(184,216,138,.62) 66%);
+  padding:0 2px;
+}
+.trust-sub{
+  margin:0;
+  color:#58685f;
+  font-size:13.5px;
+  line-height:1.6;
+  text-wrap:balance;
+}
+@media(min-width:1100px){
+  .trust-sub{white-space:nowrap}
+}
+.trust-metrics{
+  display:flex;
+  align-items:center;
+  gap:0;
+  padding:14px 6px;
+  border:1px solid #d5e2d3;
+  border-radius:16px;
+  background:rgba(255,255,255,.82);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  box-shadow:0 10px 26px rgba(18,63,51,.06);
+}
+.trust-metric{
+  padding:2px 22px;
+  text-align:center;
+}
+.trust-metric+.trust-metric{
+  border-left:1px solid #dde8db;
+}
+.trust-metric strong{
+  display:block;
+  color:#165B33;
+  font-size:20px;
+  font-weight:800;
+  line-height:1.15;
+  letter-spacing:-.02em;
+}
+.trust-metric span{
+  display:block;
+  margin-top:3px;
+  color:#607067;
+  font-size:11px;
+  font-weight:600;
+  white-space:nowrap;
+}
+
+/* Lưới 4 thẻ kết nối bằng đường trail nét đứt */
+.trust-grid{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:20px;
+  padding:0;
+}
+.trust-grid:before{
+  content:'';
+  position:absolute;
+  top:56px;
+  left:48px;
+  right:48px;
+  height:0;
+  border-top:2px dashed rgba(22,91,51,.22);
+  pointer-events:none;
+  z-index:0;
+}
+.trust-card{
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  padding:24px 22px 20px;
+  border:1px solid #d8e5d6;
+  border-radius:20px;
+  background:rgba(255,255,255,.94);
+  box-shadow:0 12px 30px rgba(18,63,51,.07);
+  overflow:hidden;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .3s ease,box-shadow .3s ease,background .3s ease;
+}
+.trust-card:before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:4px;
+  background:linear-gradient(90deg,#165B33 0%,#9CAC54 70%,#e8590c 100%);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .35s cubic-bezier(.22,1,.36,1);
+}
+.trust-card:after{
+  content:'';
+  position:absolute;
+  right:-28px;
+  bottom:-28px;
+  width:110px;
+  height:110px;
+  border-radius:50%;
+  border:1px dashed rgba(22,91,51,.12);
+  pointer-events:none;
+  transition:transform .4s ease,border-color .3s ease;
+}
+.trust-card:hover{
+  transform:translateY(-8px);
+  border-color:#93be98;
+  background:#fff;
+  box-shadow:0 22px 42px rgba(18,63,51,.14);
+}
+.trust-card:hover:before{transform:scaleX(1)}
+.trust-card:hover:after{
+  transform:scale(1.18) rotate(12deg);
+  border-color:rgba(232,89,12,.25);
+}
+.trust-card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+}
+.trust-card .trust-icon{
+  display:block;
+  width:64px;
+  height:64px;
+  padding:0;
+  margin:0;
+  overflow:hidden;
+  border-radius:16px;
+  background:#123F33;
+  box-shadow:0 10px 22px rgba(18,63,51,.22),0 0 0 5px #e6f2e4;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s ease;
+}
+.trust-card .trust-icon svg{
+  width:64px;
+  height:64px;
+  display:block;
+}
+.trust-card:hover .trust-icon{
+  transform:scale(1.07) translateY(-2px);
+  box-shadow:0 14px 26px rgba(18,63,51,.28),0 0 0 6px #d6ebc9;
+}
+.trust-step{
+  font-size:28px;
+  font-weight:800;
+  line-height:1;
+  letter-spacing:-.04em;
+  color:rgba(22,91,51,.14);
+  transition:color .3s ease;
+}
+.trust-card:hover .trust-step{color:rgba(232,89,12,.45)}
+.trust-card h3{
+  margin:0 0 8px;
+  color:#123F33;
+  font-size:16px;
+  font-weight:800;
+  line-height:1.35;
+}
+.trust-card p{
+  margin:0 0 18px;
+  color:#58685f;
+  font-size:13px;
+  line-height:1.62;
+  flex:1;
+}
+.trust-chip{
+  display:inline-flex;
+  align-self:flex-start;
+  align-items:center;
+  gap:7px;
+  padding:6px 11px;
+  border-radius:99px;
+  background:#eef5ec;
+  border:1px solid #d5e5d2;
+  color:#165B33;
+  font-size:11px;
+  font-weight:700;
+  transition:background .25s ease,border-color .25s ease,color .25s ease;
+}
+.trust-chip i{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#e8590c;
+  flex:none;
+}
+.trust-card:hover .trust-chip{
+  background:#165B33;
+  border-color:#165B33;
+  color:#fff;
+}
+.trust-card:hover .trust-chip i{background:#B8D88A}
+
+@media(max-width:1024px){
+  .trust-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .trust-grid:before{display:none}
+  .trust-head{align-items:flex-start}
+}
+@media(max-width:640px){
+  .trek-trust{padding:40px 0 46px}
+  .trust-metrics{width:100%;justify-content:space-between;padding:12px 4px}
+  .trust-metric{flex:1;padding:2px 8px}
+  .trust-metric strong{font-size:17px}
+  .trust-metric span{font-size:10px;white-space:normal}
+  .trust-grid{grid-template-columns:1fr;gap:14px}
+  .trust-card{padding:20px 18px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .trust-card,.trust-card:before,.trust-card:after,.trust-card .trust-icon,.trust-step,.trust-chip{transition:none}
+}
+.trust-metric[hidden]{display:none}
+.trust-metric[hidden]+.trust-metric{border-left:0}
+@media(prefers-reduced-motion:reduce){.trust-card:hover,.trust-card:hover .trust-icon,.trust-card:hover:after{transform:none}}

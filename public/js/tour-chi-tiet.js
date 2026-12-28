@@ -18,7 +18,7 @@
   const gearQty = {};  // { trang_bi_id: số lượng } khách chọn
 
   // ---------- Tiện ích nhỏ ----------
-  // Chỉ nhận đường dẫn ảnh nội bộ đơn giản (vd. /images/tours/a.svg) để gắn vào CSS background an toàn
+  // Chỉ nhận đường dẫn ảnh nội bộ đơn giản (vd. /images/tours/a.svg) để gắn vào thẻ <img> an toàn
   const safeImage = (path) => (typeof path === 'string' && /^\/[\w\-./]+$/.test(path) ? path : FALLBACK_IMAGE);
 
   // '2027-01-09' → 'Thứ Bảy, 09/01/2027'
@@ -44,17 +44,16 @@
   // ---------- 1. Phần thông tin ----------
   function renderInfo() {
     document.title = tour.ten_tour + ' | Trekaholic';
-    $('tour-hero').style.backgroundImage = `url("${safeImage(tour.anh_dai_dien)}")`;
+    $('tour-image').src = safeImage(tour.anh_dai_dien);
+    $('tour-image').alt = tour.ten_tour;
+    $('hero-type').textContent = LABELS.loai_hinh[tour.loai_hinh] || tour.loai_hinh;
     $('bc-name').textContent = tour.ten_tour;
     $('tour-name').textContent = tour.ten_tour;
     $('tour-short').textContent = tour.mo_ta_ngan;
 
     const tags = $('hero-tags');
-    tags.append(
-      el('span', 'tag', LABELS.loai_hinh[tour.loai_hinh] || tour.loai_hinh),
-      el('span', 'tag d', tour.tinh + ' · ' + (LABELS.mien[tour.mien] || ''))
-    );
-    if (tour.noi_bat) tags.appendChild(el('span', 'tag d', 'Nổi bật'));
+    tags.append(el('span', 'tag d', tour.tinh + ' · ' + (LABELS.mien[tour.mien] || '')));
+    if (tour.noi_bat) tags.appendChild(el('span', 'tag', 'Nổi bật'));
 
     const level = LABELS.cap_do[tour.cap_do] || tour.cap_do;
     const meta = $('hero-meta');
@@ -64,9 +63,10 @@
       el('span', null, formatNumber(tour.quang_duong_km) + ' km'),
       el('span', null, 'Đỉnh cao nhất ' + formatNumber(tour.dinh_cao_nhat_m) + ' m')
     );
-    // Điểm đánh giá trên hero (giống detail-rating của bản nháp) – chỉ khi đã có đánh giá
+    // Điểm đánh giá ở thẻ đầu trang – chỉ khi đã có đánh giá
     if (tour.so_danh_gia > 0) {
-      meta.appendChild(el('span', 'rating', '★ ' + formatScore(tour.diem_tb) + ' (' + tour.so_danh_gia + ' đánh giá)'));
+      $('hero-rating').textContent = '★ ' + formatScore(tour.diem_tb) + ' (' + tour.so_danh_gia + ' đánh giá)';
+      $('hero-rating').hidden = false;
     }
 
     $('stat-km').textContent = formatNumber(tour.quang_duong_km) + ' km';
@@ -77,7 +77,7 @@
     $('tour-desc').textContent = tour.mo_ta;
     fillList($('tour-highlights'), tour.diem_noi_bat, 'div');
 
-    // Thư viện ảnh: chỉ hiện khi có từ 2 ảnh trở lên (ảnh đầu đã dùng cho hero)
+    // Thư viện ảnh: chỉ hiện khi có từ 2 ảnh trở lên (ảnh đầu đã dùng ở thẻ đầu trang)
     const gallery = $('tour-gallery');
     gallery.textContent = '';
     if (tour.anh.length > 1) {
@@ -189,6 +189,7 @@
     const prices = bookable.flatMap((d) => [d.gia_tron_goi, d.gia_tu_tuc]);
     const priceFrom = prices.length ? Math.min(...prices) : Math.min(tour.gia_tron_goi, tour.gia_tu_tuc);
     $('book-price-from').textContent = formatVND(priceFrom);
+    $('hero-price').textContent = formatVND(priceFrom);
 
     if (!bookable.length) {
       $('book-form').hidden = true;
@@ -406,6 +407,7 @@
     loadReviews(); // không chờ: danh sách đánh giá tải sau, không làm chậm phần đặt tour
     // Nút "Cần tư vấn" mở trang tư vấn và chọn sẵn tour này (F07)
     $('consult-link').href = '/tu-van?tour=' + encodeURIComponent(tour.slug);
+    $('hero-consult').href = $('consult-link').href;
     $('state-loading').hidden = true;
     $('tour-content').hidden = false;
     watchTabs();

@@ -1,22 +1,18 @@
 /* =========================================================
    Trekaholic – CSS dùng chung
-   Phần 1 chép từ khối <style> trong Frontend-draft/index.html
+   Phần 1 gốc từ Frontend-draft/index.html, cập nhật theo Frontend-final/ (2026-12-28)
    (ảnh demo lấy từ Frontend-draft/images, đã nén sang JPEG – xem public/images/CREDITS.md).
    ========================================================= */
-:root{--g:#0b5d3b;--g2:#e6f3ec;--o:#e8590c;--bg:#fbf9f4;--ink:#1c1f1d;--mu:#6b716d;--ln:#e7e3da}
+:root{--g:#0b5d3b;--g2:#e6f3ec;--o:#e8590c;--bg:#fbf9f4;--ink:#202923;--mu:#6b716d;--ln:#e7e3da}
 *{box-sizing:border-box;margin:0}
 body{font:14px/1.6 'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
-header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
-.hd{display:flex;align-items:center;justify-content:space-between;height:56px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.18em}
 .logo img{width:36px;height:36px;border-radius:50%;display:block;flex:none}.logo i{width:26px;height:26px;border-radius:7px;background:var(--g);display:grid;place-items:center;color:#fff;font-style:normal;font-size:14px;letter-spacing:0}
-nav.m{display:flex;gap:26px;font-size:12.5px}nav.m a:hover,nav.m a.on{color:var(--g);font-weight:600}
 .btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;background:var(--g);color:#fff;font-weight:700;padding:10px 20px;font-size:13px;cursor:pointer}
 .btn.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.5)}
 .btn:hover{filter:brightness(1.12)}
-.tel{font-size:12.5px;margin-right:12px}
 
 /* HERO */
 .hero{position:relative;color:#fff;min-height:475px;display:flex;align-items:center;overflow:hidden;
@@ -35,44 +31,20 @@ nav.m{display:flex;gap:26px;font-size:12.5px}nav.m a:hover,nav.m a.on{color:var(
 .ly{display:block;position:absolute;left:0;top:0;white-space:nowrap}
 .ly.front{position:relative}
 .t3d{font-size:clamp(46px,9.4vw,92px);line-height:1.05;font-weight:800;letter-spacing:.01em;margin:0}
-.hint{font-size:11px;opacity:.75;margin-top:6px}
 .floor{height:14px;width:min(420px,72vw);margin:4px 0 0 8px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);filter:blur(4px);transform-origin:center;transition:transform .1s linear}
 
 /* TOUR NỔI BẬT */
 section.s{padding:44px 0}
 .eb{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--g)}
-.sh{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px}
-.sh h2{font-size:24px;font-weight:800}.sh a{font-size:12px;font-weight:700;color:var(--g)}
-.grid{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:238px}
-.tc{position:relative;border-radius:16px;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;background-size:cover;background-position:center}
-.tc:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.75))}
-.tc>*{position:relative;z-index:1}
-.tc.big{grid-row:span 2;height:100%}
-.tc.big h3{font-size:19px}
-.tc small{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#A7F0DD;text-transform:uppercase}
-.tc b{font-size:12px}
-.pill{align-self:flex-start;background:var(--o);font-size:9px;font-weight:700;border-radius:99px;padding:2px 9px;margin-bottom:6px;text-transform:uppercase}
-.mt{display:flex;gap:14px;font-size:10px;margin-top:6px}
-.tc.big{background-image:linear-gradient(160deg,#e9a24d,#3d5a2c 70%,#16241b)}
-.tc.a{background-image:linear-gradient(135deg,#475a4f,#1c2620)}
-.tc.b{background-image:linear-gradient(135deg,#1c3350,#0d1a2b)}
-.tc:hover{box-shadow:0 10px 26px rgba(0,0,0,.25)}
 
-/* ƯU ĐIỂM */
-.feat{background:#f6f3ec;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
-.fg{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:30px 0}
-.fi{width:26px;height:26px;border-radius:7px;background:#c9ead8;color:var(--g);display:grid;place-items:center;margin-bottom:8px;font-size:12px}
-.fg b{font-size:12px;display:block}.fg span{font-size:11px;color:var(--mu)}
 
-footer{background:#345C32;color:#EAF8EF;padding:36px 0 20px;font-size:12px}
-.fc{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:28px}
+/* Footer – màu theo Frontend-final/css/style.css */
+footer{background:#165B33;color:#EAF8EF;padding:36px 0 20px;font-size:12px;line-height:1.6}
 footer h4{color:#A7F0DD;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
 footer a{display:block;margin-bottom:6px;color:#F1FAF3}footer a:hover{color:#fff}
 .bot{border-top:1px solid #9CAC54;margin-top:26px;padding-top:12px;display:flex;justify-content:space-between;gap:12px;font-size:10.5px;color:#D4E7D3}
-@media(max-width:860px){nav.m,.tel{display:none}.grid{height:auto;grid-template-columns:1fr}.tc{min-height:170px}.tc.big{grid-row:auto;min-height:260px}.fg,.fc{grid-template-columns:1fr 1fr}.bot{flex-direction:column}}
+@media(max-width:860px){.bot{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.persp{cursor:default}}
-/* Tour dropdown */
-nav.m{align-items:center}.tour-menu{position:relative;height:56px;display:flex;align-items:center}.tour-trigger{display:flex;align-items:center;gap:5px;padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}.tour-trigger span{font-size:14px;transition:transform .2s}.tour-dropdown{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);width:min(850px,calc(100vw - 40px));padding:20px 24px;background:#fff;border:1px solid var(--ln);border-radius:0 0 14px 14px;box-shadow:0 16px 32px rgba(20,35,29,.14);grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;z-index:40}.tour-menu.open .tour-dropdown,.tour-menu:hover .tour-dropdown,.tour-menu:focus-within .tour-dropdown{display:grid}.tour-menu.open .tour-trigger span,.tour-menu:hover .tour-trigger span,.tour-menu:focus-within .tour-trigger span{transform:rotate(180deg)}.tour-dropdown section{min-width:0}.tour-dropdown h3{font-size:14px;font-weight:800;color:var(--g);margin:0 0 9px}.tour-dropdown section a{display:block;padding:4px 0;font-size:12.5px;font-weight:400!important;color:var(--ink)!important;white-space:normal}.tour-dropdown section a:hover{color:var(--g)!important;text-decoration:underline}@media(max-width:900px){.tour-dropdown{display:none!important}}
 
 /* =========================================================
    Phần 2 – bổ sung cho bản HTML tĩnh
@@ -81,20 +53,22 @@ html,body{overflow-x:hidden}              /* không có thanh cuộn ngang */
 img{max-width:100%;height:auto}
 .site-header .site-brand img{height:40px}
 
-/* Footer và khối ưu điểm dùng lưới Bootstrap (row/col) thay cho grid của bản draft */
+/* Footer dùng lưới Bootstrap (row/col) thay cho grid của bản draft */
 footer .row{row-gap:20px}
 footer .logo{color:#fff;margin-bottom:10px}
 footer .footer-text{display:block;margin-bottom:6px;color:#F1FAF3}
-.feat .row{padding:30px 0}
-/* Giữ đúng kiểu chữ của .fg b / .fg span trong draft (tiêu đề 1 dòng riêng, mô tả nhỏ màu xám) */
-.feat .col>b{display:block;font-size:12px}
-.feat .col>span{display:block;font-size:11px;color:var(--mu)}
+
+/* Dải đường mòn phía trên footer (layout.js chèn) – kích thước theo Frontend-final/css/style.css */
+.trail-divider{display:block;width:100%;height:clamp(112px,14vw,196px);margin-bottom:-1px}
 
 /* Trang 404 / 500 */
 .error-page{padding:80px 0;min-height:55vh;text-align:center}
-.error-page .error-code{font-size:clamp(64px,15vw,112px);font-weight:800;line-height:1;color:#345C32;margin-bottom:8px}
+.error-page .error-code{font-size:clamp(64px,15vw,112px);font-weight:800;line-height:1;color:#165B33;margin-bottom:8px}
 .error-page h1{font-size:clamp(22px,4vw,30px);font-weight:800;margin-bottom:8px}
 .error-page p{color:var(--mu);max-width:460px;margin:0 auto 22px}
+/* Nút khối vuông màu sage như các CTA khác của Frontend-final */
+.error-page .btn{border-radius:0;background:#DCCFA5;color:#123F33;font-weight:800;box-shadow:inset 0 -3px #9CAC54}
+.error-page .btn:hover{background:#9CAC54;filter:none}
 
 /* Nút và link đủ lớn để bấm bằng ngón tay trên điện thoại */
 .btn,.site-cta,.promo-cta{min-height:44px}

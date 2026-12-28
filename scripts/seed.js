@@ -4,6 +4,8 @@
 // - Mật khẩu demo lấy từ DEMO_PASSWORD trong .env, mã hóa bằng bcrypt trước khi lưu.
 // - Ngày khởi hành tính theo ngày chạy script nên luôn nằm ở tương lai.
 // Đây là công cụ chạy tay (không thuộc ứng dụng) nên được viết SQL trực tiếp tại đây.
+const fs = require('fs');
+const path = require('path');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcrypt');
 const env = require('../src/config/env');
@@ -51,6 +53,9 @@ async function main() {
     const expected = levelOf(t.quang_duong_km, t.do_cao_tich_luy_m);
     if (expected !== t.cap_do) {
       throw new Error(`Tour "${t.slug}" ghi cấp độ ${t.cap_do} nhưng theo BR-05 phải là ${expected}`);
+    }
+    if (t.anh && !fs.existsSync(path.join(__dirname, '..', 'public', t.anh))) {
+      throw new Error(`Tour "${t.slug}" ghi ảnh ${t.anh} nhưng không có file này trong public/`);
     }
     if (t.lich_trinh.length !== t.so_ngay) {
       throw new Error(`Tour "${t.slug}" có ${t.lich_trinh.length} ngày lịch trình, khác so_ngay = ${t.so_ngay}`);
@@ -109,7 +114,7 @@ async function main() {
     const tourInfo = {}; // slug → { id, so_ngay, gia_tron_goi, gia_tu_tuc, departures: [...] }
     for (let i = 0; i < tours.length; i++) {
       const t = tours[i];
-      const image = `/images/tours/${t.loai_hinh}.svg`;
+      const image = t.anh || `/images/tours/${t.loai_hinh}.svg`; // chưa có ảnh thật thì dùng hình vẽ theo loại hình
       const [r] = await conn.execute(
         `INSERT INTO tour (slug, ten_tour, tinh, mien, loai_hinh, cap_do, thoi_luong, so_ngay,
            quang_duong_km, do_cao_tich_luy_m, dinh_cao_nhat_m, gia_tron_goi, gia_tu_tuc,

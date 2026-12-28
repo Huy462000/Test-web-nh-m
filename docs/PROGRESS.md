@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-27 (Phần 5 – tài liệu; trước đó: Phần 4 – rà soát và hoàn thiện; trước đó: vai trò Marketing + F34 bài viết + F35 banner, F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
+Cập nhật lần cuối: 2026-12-28 (Giao diện theo Frontend-final – xong Đợt 2/6, đã so sánh với bản Final, tiếp theo Đợt 3; trước đó: Phần 5 – tài liệu; trước đó: Phần 4 – rà soát và hoàn thiện; trước đó: vai trò Marketing + F34 bài viết + F35 banner, F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -25,6 +25,7 @@ Cập nhật lần cuối: 2026-12-27 (Phần 5 – tài liệu; trước đó: 
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Xong (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán; F14 yêu cầu hủy/dời đơn đã thanh toán xong 2026-12-27 – dùng đơn `da_xac_nhan` của dữ liệu mẫu, chưa cần VNPay) |
 | 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Xong (còn lỗi) (lần 1/2 xong 2026-12-26: khung quản trị, F20, F22, F26; lần 2/2 xong 2026-12-26: F23 đơn hàng, hủy cả đợt, F27 CSV người đi, F31 tư vấn, F17 đổi vai trò. F32 duyệt hủy/dời + ghi nhận hoàn tiền (số tiền, ngày) xong 2026-12-27. F17 tạo tài khoản nhân viên + mật khẩu tạm xong 2026-12-26. F21 làm một phần: không có trang danh mục riêng – cấp độ cố định theo BR-05, tỉnh/miền nhập trong form tour rồi tự hiện ở bộ lọc; chờ nhóm chốt) |
 | 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9; F11 bắt buộc tick + F42 ưu đãi khách cũ 5% đã xong từ Bước 6. F15 đánh giá sau chuyến + F38 ẩn/hiện đánh giá + phần đánh giá của F04 xong 2026-12-27. Vai trò Marketing + F34 bài viết + F35 banner xong 2026-12-27. Phần 4 – rà soát bảo mật, L09, kiểm thử HTTP, chụp mọi trang xong 2026-12-27. Còn: Phần 5 tài liệu, Bước 7) |
+| Cập nhật giao diện theo `Frontend-final/` (6 đợt + 5b, thêm 2026-12-28) | – | Đang làm (xong Đợt 1, 2; còn Đợt 3, 4, 5, 5b, 6; 13 điểm lệch chờ nhóm chọn sửa – L39) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 
@@ -114,9 +115,16 @@ Còn lại mức Bắt buộc: **F12, F41** (Bước 7) và F21 (một phần).
 | L36 | Chưa có `app.set('trust proxy', …)`: chạy sau ngrok/HTTPS với `NODE_ENV=production` thì cookie `secure` không được đặt, và mọi khách chung 1 IP ở bộ giới hạn (L16). Đề xuất biến `TRUST_PROXY` trong `.env` | Bảo mật, F07, F06 | Đã xử lý (2026-12-27: biến `TRUST_PROXY` – mặc định tắt, không nhận `true`; cookie `secure: 'auto'` – http localhost vẫn đăng nhập được kể cả `NODE_ENV=production`, HTTPS qua proxy đã tin thì có cờ Secure) |
 | L37 | Chưa cấu hình Gmail thì `mail.service.js` in **nội dung** email (kể cả link đặt lại mật khẩu) ra terminal – kể cả khi `NODE_ENV=production` | F06, F41 | Mở (rà soát 2026-12-27 – nhóm chưa chọn sửa; làm cùng Bước 7/F41) |
 | L38 | Đăng nhập chỉ khóa theo tài khoản (BR-09), chưa giới hạn theo IP (1 máy thử được nhiều tài khoản); có thể dùng lại `rateLimit.js` | F06 | Đã xử lý (2026-12-27: mỗi IP/phiên tối đa 20 lần đăng nhập **sai** / 15 phút → 429, dùng lại `rateLimit.js`; đăng nhập đúng không bị tính) |
-| L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Mở (thay khi có ảnh thật) |
+| L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Đã xử lý một phần (2026-12-28: 6 tour có ảnh thật; 24 tour còn dùng hình vẽ) |
+| L39 | Giao diện Đợt 1–2 còn 13 điểm lệch so với `Frontend-final/` (A1–A13, xem mục "So sánh giao diện" 2026-12-28), nặng nhất là nút và bố cục 768px ở trang chi tiết tour | Giao diện | Mở (chờ nhóm chọn mục cần sửa) |
+| L40 | Máy của từng thành viên cần chạy lại `npm run db:reset` để thấy 6 ảnh tour mới (lệnh này xóa dữ liệu thử trong `trekaholic`) | CSDL | Mở (mỗi người tự làm) |
 
 ## 3. Việc tiếp theo
+
+**Cập nhật giao diện theo `Frontend-final/` (2026-12-28) – làm từng đợt, xong mỗi đợt thì dừng chờ nhóm xem:**
+- ~~Đợt 1 – CSS chung, header, footer~~, ~~Đợt 2 – trang chủ, danh sách, chi tiết tour~~: đã xong 2026-12-28.
+- **Tiếp theo: Đợt 3** – đăng nhập, đăng ký, quên / đặt lại / đổi mật khẩu, hồ sơ. Các điểm lệch của Đợt 1–2 (L39) sửa khi nhóm chọn mục.
+- Đợt 4 – giỏ hàng, đặt tour, đơn hàng (gồm A8–A10). Đợt 5 – trang thông tin, tư vấn, tin tức. Đợt 5b – trang Cung đường (mới). Đợt 6 – màu trang quản trị.
 
 **Kế hoạch hoàn thiện (cập nhật 2026-12-27):** Bước 7 (VNPay F12, email xác nhận F41) để sau, nút VNPay giữ trạng thái tắt.
 - ~~Phần 1 – F14 + F32 yêu cầu hủy/dời, duyệt, ghi nhận hoàn tiền (+ L31)~~: đã xong 2026-12-27.
@@ -148,6 +156,96 @@ Còn lại mức Bắt buộc: **F12, F41** (Bước 7) và F21 (một phần).
 - Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
 
 ## 4. Nhật ký tính năng
+
+### 2026-12-28 – So sánh giao diện Đợt 1–2 với Frontend-final (không sửa giao diện)
+**Đã làm**
+- Tóm tắt Đợt 1–2 (chi tiết ở hai mục bên dưới): menu Tour xổ xuống, dải đường mòn, footer, 404/500; khối "Cam kết" ở trang chủ, thẻ đầu trang chi tiết tour, ảnh thật cho 6 tour.
+- Chụp trang chủ, danh sách tour, chi tiết tour, giỏ hàng (có hàng và trống) ở 1280/768/375px, bản Final và bản đang chạy; ghép từng cặp (trái Final, phải bản đang chạy). Chụp thêm menu, bộ lọc, tìm kiếm, rê chuột.
+- Đo cỡ chữ, màu, khoảng cách, hiệu ứng rê chuột rồi chia khác biệt thành 3 loại: lỗi cần sửa (A), cố ý giữ (B), do dữ liệu thật (C).
+- Kết quả khớp: hiệu ứng rê chuột ở trang chủ và danh sách tour; thẻ tour, slider, khối Cam kết; không trang nào cuộn ngang.
+
+**File đã tạo/sửa**
+- Tạo: `so-sanh-giao-dien/` (31 ảnh ghép, chỉ có trên máy đã chụp, không đưa lên GitHub).
+- Sửa: `.gitignore` (thêm `so-sanh-giao-dien/`), file này.
+
+**Quyết định quan trọng – 11 quy tắc đổi giao diện (áp dụng cho mọi đợt)**
+1. Chỉ đổi giao diện (HTML, CSS, phần dựng giao diện trong `public/js`). Không sửa `src/`, `database/`, API, quy tắc nghiệp vụ, phân quyền.
+2. Giữ `id`, `name`, `data-*` và phần tử mà JS đang dùng để gọi API; đổi cấu trúc thì sửa JS cho khớp, không làm hỏng chức năng.
+3. Hiển thị an toàn: dùng `textContent`, không dùng `innerHTML` với dữ liệu người dùng.
+4. Chức năng web có mà Final không có (giữ chỗ 15 phút, hủy/dời, đánh giá, quản trị…): giữ lại, làm theo phong cách mới.
+5. Thứ Final có mà hệ thống chưa có (yêu thích, flash sale, % giảm giá, đánh giá giả…): không làm giả, liệt kê để nhóm quyết định.
+6. Không dùng số liệu, ảnh người thật, thông tin liên hệ giả ghi sẵn trong Final nếu không có trong dữ liệu.
+7. Ảnh lấy từ Final thì chép vào `public/images/`, tên không dấu, không khoảng trắng; không trang nào trỏ vào `Frontend-final/` (không có trên GitHub).
+8. Ảnh trên 500 KB phải nén hoặc thu nhỏ (rộng tối đa khoảng 1600px) trước khi dùng.
+9. Ảnh từng tour lấy từ CSDL, không gắn cứng trong HTML; muốn thêm ảnh thì đề xuất cách đưa vào `scripts/seed-data` và chờ duyệt.
+10. Ảnh có người thật (khách, HDV, thành viên nhóm): liệt kê trước, không tự dùng.
+11. Cuối mỗi đợt liệt kê ảnh đã chép và ảnh chưa dùng.
+
+**Cố ý khác Frontend-final**
+- **Font:** Be Vietnam Pro (DM Sans của Final làm vỡ dấu tiếng Việt).
+- **Header:** nền trắng, dính khi cuộn, rộng hơn; menu có Giới thiệu, Tin tức, Tư vấn, Chính sách; chưa có Cung đường (Đợt 5b). Nền trang giữ `#FBF9F4` (giỏ hàng `#F7F8F5`), Final hiện `#F6F5F0`.
+- **Không có:** yêu thích, đổi ngôn ngữ, so sánh tour, % giảm giá, giá gạch, sao mẫu, số khách, tỷ lệ HDV, bảo hiểm 100 triệu.
+- **Trang chủ:** khối "Cam kết" ghi 4 điều website có trong phạm vi, vẽ lại 2 biểu tượng; có thêm khối Cấp độ tour (BR-05); thẻ tour hiện cấp độ, số chỗ, ngày đi.
+- **Danh sách tour:** 3 cột, phân trang 9 tour (Final 2 cột, hiện hết); bộ lọc theo dữ liệu thật (loại hình, 3 miền + tỉnh, khoảng ngày).
+- **Chi tiết tour:** dưới thẻ đầu trang giữ tab, lịch khởi hành, khung đặt, đánh giá, chính sách; nút "Cần tư vấn" thay "Thêm vào giỏ" vì phải chọn đợt trước.
+- **Giỏ hàng:** giữ 3 bước, hạng vé, số người, thuê trang bị, tóm tắt giá (F09, F39).
+- **Điện thoại, máy tính bảng:** vùng bấm lớn hơn Final ở footer, bộ lọc và nút.
+- **Do dữ liệu thật:** loại tour, tên, giá, banner, link và liên hệ footer; 24 tour chưa có ảnh; số trên giỏ đếm tour (BR-08), Final đếm khách.
+
+**Lỗi còn tồn (L39 – chờ nhóm chọn mục cần sửa)**
+- Chi tiết tour: A1 màu và góc nút ở thẻ đầu trang; A2 hiệu ứng rê chuột của nút; A3 ở 768px Final xếp dọc, web vẫn 2 cột; A4 thẻ nhỏ hơn (1100×422 so với 1160×478); A5 vị trí và kiểu chữ địa điểm; A6 màu và cỡ chữ lịch trình; A7 nút khung đặt tour bo tròn.
+- Giỏ hàng: A8 kiểu nút đặt tour; A9 tiêu đề ở 375px nhỏ (26px so với 32px); A10 giỏ trống dư khoảng trắng trước footer.
+- Chung: A11 tỷ lệ cột và giãn chữ logo footer; A12 ô tìm kiếm chưa có tour gợi ý; A13 kiểu dòng nhỏ trên tiêu đề danh sách tour.
+- Có ở cả hai bản: ở 768px mũi tên trái của slider đè nhẹ lên chữ.
+
+**Việc tiếp theo:** Đợt 3 – đăng nhập, đăng ký, quên / đặt lại / đổi mật khẩu, hồ sơ. Đề xuất sửa A1–A7, A11, A12 khi nhóm đồng ý; A8–A10 làm ở Đợt 4; A13 tùy nhóm. Vẫn chờ nhóm: ảnh có người (Lảo Thẩn, Tà Xùa), liên hệ thật cho footer, 6 thành viên đồng ý hiện tên ở mục Đội ngũ (trước Đợt 5).
+
+### 2026-12-28 – Giao diện theo Frontend-final, Đợt 2: trang chủ, chi tiết tour, ảnh tour
+**Tính năng đã xong**
+- Trang chủ: khối "Cam kết" mới (4 thẻ, biểu tượng động, 3 chỉ số). Chỉ ghi điều website thật sự có; số tour đang mở lấy từ API.
+- Chi tiết tour: thẻ đầu trang ảnh trái, thông tin phải; giữ nguyên tab, lịch khởi hành, khung đặt, đánh giá, chính sách.
+- Ảnh thật cho 6 tour (Fansipan, Tà Năng – Phan Dũng, Bạch Mộc Lương Tử, Nhìu Cồ San, Bidoup, Lang Biang); 24 tour còn lại dùng hình vẽ.
+- Danh sách tour đã khớp Final từ trước, chỉ đổi ảnh.
+
+**File đã tạo/sửa**
+- Tạo: 6 ảnh `.jpg` trong `public/images/tours/`.
+- Sửa: `public/index.html`, `public/tour-chi-tiet.html`, `public/css/home.css`, `style.css`, `tour-chi-tiet.css`, `public/js/home.js`, `tour-chi-tiet.js`, `scripts/seed.js`, `scripts/seed-data/tours.js`, `public/images/CREDITS.md`, `docs/DATABASE.md`, file này.
+
+**Quyết định quan trọng**
+- Trường `anh` trong seed là tùy chọn; ghi ảnh không có file thì seed báo lỗi trước khi xóa dữ liệu.
+- Không dùng số liệu mẫu của Final (1.420 khách, HDV 1:6, bảo hiểm 100 triệu, % giảm giá, đánh giá giả).
+- Lảo Thẩn và Tà Xùa: ảnh có người, nhóm chưa duyệt nên vẫn dùng hình vẽ.
+- **Mỗi thành viên cần chạy lại `npm run db:reset`** để thấy ảnh mới (lệnh này xóa dữ liệu thử trong `trekaholic`).
+
+**Kiểm thử đã chạy:** `npm test` 94/94; `node scripts/test-e2e-http.js` tất cả đạt; chụp 375/768/1280 không cuộn ngang, không lỗi JavaScript; chọn đợt → giỏ hàng đúng tiền; tour không tồn tại → báo lỗi; giảm chuyển động → biểu tượng đứng yên.
+
+**Lỗi còn tồn:** thẻ "Thanh toán trực tuyến" nhắc tới VNPay nhưng phần này chưa làm (Bước 7); hai ảnh Fansipan, Tà Năng chưa rõ nguồn gốc, chỉ dùng cho demo.
+
+**Việc tiếp theo:** Đợt 3 – đăng nhập, đăng ký, hồ sơ.
+
+### 2026-12-28 – Giao diện theo Frontend-final, Đợt 1: CSS chung, header, footer
+**Tính năng đã xong**
+- Menu "Tour" xổ xuống 3 cột Trekking / Hiking / Cắm trại (điện thoại: bấm để mở). Tên tour lấy từ API ở lần mở đầu tiên, không viết cứng.
+- Dải đường mòn có người leo núi phía trên footer ở mọi trang khách; đứng yên khi bật giảm chuyển động. Footer đổi sang `#165B33`.
+- Trang 404/500 theo màu và kiểu nút mới; logo nét hơn; dọn CSS cũ không trang nào dùng.
+
+**File đã tạo/sửa**
+- Tạo: `public/images/trail-divider.svg`.
+- Sửa: `public/js/layout.js`, `public/css/style.css`, `header.css`, `home.css`, `public/images/logo.jpg`, `public/images/CREDITS.md`, `docs/ARCHITECTURE.md`, file này. (`.gitignore` có dòng `Frontend-final/` do nhóm thêm trước đó.)
+
+**Quyết định quan trọng**
+- Giữ font Be Vietnam Pro: DM Sans trong `Frontend-final/css/style.css` thiếu dấu tiếng Việt nên chữ bị vỡ. Giữ header dính trên cùng khi cuộn.
+- Phân loại theo `loai_hinh` trong CSDL, không dùng Nature Walking / Mountain Hiking.
+- Không làm yêu thích, đổi ngôn ngữ, flash sale, % giảm giá, số liệu và liên hệ giả – chờ nhóm quyết định.
+- Ảnh tour và ảnh có người: chỉ dùng sau khi nhóm duyệt.
+
+**Kiểm thử đã chạy**
+- `npm test` 94/94; `node scripts/test-e2e-http.js` tất cả đạt.
+- Chrome headless 375/768/1280: 10 trang khách công khai + 404, 500 không cuộn ngang, không lỗi JavaScript; bấm thử menu Tour, phím Esc, bấm ra ngoài, tìm kiếm. Trang cần đăng nhập và giao diện chi tiết từng trang kiểm tra ở các đợt sau.
+
+**Lỗi còn tồn:** liên hệ ở footer (`0900 000 000`, `lienhe@trekaholic.local`) vẫn là thông tin giữ chỗ.
+
+**Việc tiếp theo:** nhóm duyệt đề xuất ảnh tour và ảnh có người, sau đó Đợt 2 (trang chủ, danh sách, chi tiết tour).
 
 ### 2026-12-27 – Phần 5: tài liệu (README, DEMO_SCRIPT, vai trò, đối chiếu tài liệu kỹ thuật)
 **Tính năng đã xong**

@@ -2,6 +2,8 @@
 // Số liệu km / độ cao là số ước lượng cho demo, cấp độ khớp BR-05 (seed.js tự kiểm tra lại).
 // Các trường dạng mảng (diem_noi_bat, bao_gom...) được nối thành "mỗi dòng 1 ý" khi chèn vào CSDL.
 // bao_gom / khong_bao_gom / chuan_bi không ghi thì dùng mẫu chung theo loại hình (xem cuối file).
+// anh (không bắt buộc): ảnh thật của tour trong public/images/tours/ (nguồn ở public/images/CREDITS.md);
+// không ghi thì dùng hình vẽ theo loại hình.
 
 const tours = [
   // ===================== MIỀN BẮC (10) =====================
@@ -32,6 +34,7 @@ const tours = [
     ],
   },
   {
+    anh: '/images/tours/fansipan-sin-chai.jpg',
     slug: 'fansipan-sin-chai', ten_tour: 'Fansipan qua Sín Chải', tinh: 'Lào Cai', mien: 'bac',
     loai_hinh: 'trekking', cap_do: 'kho', thoi_luong: '3N2Đ', so_ngay: 3,
     quang_duong_km: 24, do_cao_tich_luy_m: 1900, dinh_cao_nhat_m: 3143,
@@ -46,6 +49,7 @@ const tours = [
     ],
   },
   {
+    anh: '/images/tours/bach-moc-luong-tu.jpg',
     slug: 'bach-moc-luong-tu', ten_tour: 'Bạch Mộc Lương Tử', tinh: 'Lai Châu', mien: 'bac',
     loai_hinh: 'trekking', cap_do: 'kho', thoi_luong: '3N2Đ', so_ngay: 3,
     quang_duong_km: 26, do_cao_tich_luy_m: 1800, dinh_cao_nhat_m: 3046,
@@ -60,6 +64,7 @@ const tours = [
     ],
   },
   {
+    anh: '/images/tours/nhiu-co-san.jpg',
     slug: 'nhiu-co-san', ten_tour: 'Nhìu Cồ San – rừng thông cổ', tinh: 'Lào Cai', mien: 'bac',
     loai_hinh: 'trekking', cap_do: 'kho', thoi_luong: '2N1Đ', so_ngay: 2,
     quang_duong_km: 21, do_cao_tich_luy_m: 1400, dinh_cao_nhat_m: 2965,
@@ -140,6 +145,7 @@ const tours = [
 
   // ============ MIỀN TRUNG – TÂY NGUYÊN (8) ============
   {
+    anh: '/images/tours/ta-nang-phan-dung.jpg',
     slug: 'ta-nang-phan-dung', ten_tour: 'Tà Năng – Phan Dũng', tinh: 'Lâm Đồng', mien: 'trung',
     loai_hinh: 'trekking', cap_do: 'kho', thoi_luong: '3N2Đ', so_ngay: 3,
     quang_duong_km: 30, do_cao_tich_luy_m: 1100, dinh_cao_nhat_m: 1180,
@@ -154,6 +160,7 @@ const tours = [
     ],
   },
   {
+    anh: '/images/tours/bidoup-nui-ba.jpg',
     slug: 'bidoup-nui-ba', ten_tour: 'Bidoup – Núi Bà', tinh: 'Lâm Đồng', mien: 'trung',
     loai_hinh: 'trekking', cap_do: 'trung_binh', thoi_luong: '2N1Đ', so_ngay: 2,
     quang_duong_km: 15, do_cao_tich_luy_m: 900, dinh_cao_nhat_m: 2287,
@@ -167,6 +174,7 @@ const tours = [
     ],
   },
   {
+    anh: '/images/tours/hiking-lang-biang.jpg',
     slug: 'hiking-lang-biang', ten_tour: 'Lang Biang – đỉnh Bà và rừng thông', tinh: 'Lâm Đồng', mien: 'trung',
     loai_hinh: 'hiking', cap_do: 'trung_binh', thoi_luong: '2N1Đ', so_ngay: 2,
     quang_duong_km: 12, do_cao_tich_luy_m: 720, dinh_cao_nhat_m: 2167,

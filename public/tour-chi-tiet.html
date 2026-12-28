@@ -28,13 +28,21 @@
  </div>
 
  <div id="tour-content" hidden>
-  <!-- HERO: ảnh đại diện làm nền -->
+  <!-- THẺ ĐẦU TRANG: ảnh trái, thông tin phải – theo .detail-card của Frontend-final/tour-detail.html -->
   <div class="tour-hero" id="tour-hero"><div class="wrap">
    <nav class="bc" aria-label="Đường dẫn"><a href="/">Trang chủ</a> › <a href="/tours">Tour</a> › <span id="bc-name"></span></nav>
-   <div class="tags" id="hero-tags"></div>
-   <h1 id="tour-name"></h1>
-   <p id="tour-short"></p>
-   <div class="meta" id="hero-meta"></div>
+   <article class="detail-card">
+    <div class="detail-media"><img id="tour-image" alt=""><span class="detail-category" id="hero-type"></span></div>
+    <div class="detail-copy">
+     <div class="tags" id="hero-tags"></div>
+     <h1 id="tour-name"></h1>
+     <div class="meta" id="hero-meta"></div>
+     <div class="detail-rating" id="hero-rating" hidden></div>
+     <div class="detail-price"><small>Giá từ</small><strong id="hero-price"></strong><small>/ khách</small></div>
+     <p id="tour-short"></p>
+     <div class="detail-actions"><a href="#lich-khoi-hanh">Chọn ngày khởi hành</a><a class="line" href="/tu-van" id="hero-consult">Cần tư vấn</a></div>
+    </div>
+   </article>
   </div></div>
 
   <div class="tabs"><div class="wrap" id="tabs">

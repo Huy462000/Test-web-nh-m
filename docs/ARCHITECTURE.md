@@ -184,6 +184,8 @@ Ecommerce-Trekking-N2/
 │   │   ├── auth-common.js        hàm dùng chung cho 4 trang tài khoản (next an toàn, lỗi từng ô, hiện/ẩn mật khẩu) (thêm 2026-12-24)
 │   │   └── <trang>.js            mỗi trang một file: home.js, tours.js, tour-chi-tiet.js, gio-hang.js…
 │   ├── images/                   logo, ảnh giao diện, ảnh tour mẫu (rõ nguồn)
+│   │                             (2026-12-28: trail-divider.svg – dải đường mòn trên footer, layout.js chèn; menu "Tour" xổ xuống
+│   │                              lấy tên tour từ GET /api/tours?loai_hinh=…&moi_trang=6 ở lần mở đầu tiên)
 │   └── uploads/                  ảnh do quản trị viên tải lên (không đưa lên GitHub)
 ├── tests/                        test cho services quan trọng (booking, payment)
 ├── .env.example

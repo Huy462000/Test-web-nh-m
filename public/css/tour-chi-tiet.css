@@ -2,27 +2,39 @@
    tour-chi-tiet.css – trang chi tiết tour (/tour-chi-tiet?slug=...)
    Chép từ khối <style> của Frontend-draft/tour.html, có đổi:
    - Mọi quy tắc nằm trong .tour-detail để không đè lên Bootstrap (.row, .card) và trang chủ (.hero).
-   - .hero → .tour-hero, .row → .sum-row; bố cục 2 cột dùng lưới Bootstrap (col-lg-8 / col-lg-4).
+   - Thẻ đầu trang theo bản Final; .row → .sum-row; bố cục 2 cột dùng lưới Bootstrap (col-lg-8 / col-lg-4).
    - Bỏ phần header/footer cũ (đã có trong header.css, style.css), biểu đồ độ cao, bản đồ,
      form nhận lịch trình, hướng dẫn viên, đánh giá, đặt cọc.
    ========================================================= */
 .tour-detail{--card:#fff;--head:76px}
 html{scroll-padding-top:140px}
 
-/* ---------- Hero ---------- */
-.tour-detail .tour-hero{position:relative;min-height:420px;display:flex;align-items:flex-end;color:#fff;background-color:#172b3b;background-size:cover;background-position:right 40%;background-repeat:no-repeat}
-.tour-detail .tour-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.12))}
-.tour-detail .tour-hero .wrap{position:relative;width:100%;padding-bottom:36px}
-.tour-detail .bc{font-size:12px;opacity:.9;margin-bottom:10px}
-.tour-detail .bc a:hover{text-decoration:underline}
-.tour-detail .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.tour-detail .tag{font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--o);text-transform:uppercase}
-.tour-detail .tag.d{background:rgba(255,255,255,.2)}
-.tour-detail h1{font-size:40px;line-height:1.15;font-weight:800;margin:0}
-.tour-detail .tour-hero p{margin:6px 0 14px;max-width:680px}
-.tour-detail .meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:12px}
-
-.tour-detail .meta .rating{color:#ffc25a;font-weight:700}
+/* ---------- Thẻ đầu trang – theo .detail-card của Frontend-final/tour-detail.html (2026-12-28) ---------- */
+.tour-detail .tour-hero{padding:26px 0 30px}
+.tour-detail .bc{font-size:12px;color:var(--mu);margin-bottom:14px}
+.tour-detail .bc a:hover{color:var(--g);text-decoration:underline}
+.tour-detail .detail-card{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);overflow:hidden;border:1px solid #e4e8e1;border-radius:20px;background:#fff;box-shadow:0 12px 34px rgba(22,91,51,.06)}
+.tour-detail .detail-media{position:relative;min-height:420px;overflow:hidden;background:#e8eee7}
+.tour-detail .detail-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tour-detail .detail-category{position:absolute;top:16px;left:16px;padding:6px 12px;border-radius:99px;background:#165B33;color:#fff;font-size:11px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.tour-detail .detail-copy{min-width:0;padding:clamp(24px,4vw,46px);display:flex;flex-direction:column;justify-content:center}
+.tour-detail .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tour-detail .tag{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:#fdeee3;color:#a43d08}
+.tour-detail .tag.d{background:var(--g2);color:var(--g)}
+.tour-detail h1{margin:0;color:#165B33;font-size:clamp(26px,3.4vw,38px);line-height:1.18;font-weight:800;overflow-wrap:break-word}
+.tour-detail .meta{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 4px}
+.tour-detail .meta span{padding:5px 9px;border-radius:6px;background:#f2f5f1;color:#4e5a50;font-size:11.5px;font-weight:600}
+.tour-detail .detail-rating{margin-top:8px;color:#9a5b0c;font-size:13.5px;font-weight:700}
+.tour-detail .detail-price{display:flex;align-items:baseline;gap:8px;margin:12px 0}
+.tour-detail .detail-price strong{color:#165B33;font-size:26px;font-weight:800}
+.tour-detail .detail-price small{color:var(--mu);font-size:12px}
+.tour-detail #tour-short{margin:0 0 20px;color:#4d5a51;font-size:14px;line-height:1.65}
+/* Nút khối vuông màu sage như các CTA khác */
+.tour-detail .detail-actions{display:flex;flex-wrap:wrap;gap:9px}
+.tour-detail .detail-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 17px;border:1px solid #9CAC54;background:#DCCFA5;color:#123F33;font-size:12.5px;font-weight:800;box-shadow:inset 0 -3px #9CAC54;transition:background .2s}
+.tour-detail .detail-actions a:hover{background:#9CAC54}
+.tour-detail .detail-actions a.line{background:#fff;border-color:#165B33;color:#165B33;box-shadow:none}
+.tour-detail .detail-actions a.line:hover{background:#edf4ef}
 
 /* ---------- Đánh giá (F15) – màu sao theo .detail-rating / .tour-rating của bản nháp ---------- */
 .tour-detail .rv-summary{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:14px}
@@ -149,11 +161,14 @@ html{scroll-padding-top:140px}
 }
 @media(max-width:900px){
  .tour-detail .stats,.tour-detail .gal{grid-template-columns:1fr 1fr}
- .tour-detail h1{font-size:30px}
  .tour-detail .inc,.tour-detail .chk{grid-template-columns:1fr}
- .tour-detail .tour-hero{min-height:340px}
+}
+@media(max-width:767.98px){
+ .tour-detail .detail-card{grid-template-columns:1fr}
+ .tour-detail .detail-media{min-height:0;aspect-ratio:16/10}
 }
 @media(max-width:575.98px){
+ .tour-detail .detail-actions a{flex:1 1 100%}
  .tour-detail .day .body{padding-left:14px}
  /* Bảng lịch khởi hành → dạng thẻ xếp dọc để không bị cuộn ngang */
  .tour-detail .dep-table thead{display:none}

@@ -374,6 +374,7 @@ GROUP BY lk.id, lk.so_cho;
 - Ngày khởi hành tính **tương đối theo ngày chạy seed**, nên chạy lại lúc nào cũng có đợt ở tương lai. Riêng đơn `hoan_thanh` mẫu nằm ở 1 đợt đã qua (trạng thái `dong`).
 - Mật khẩu demo lấy từ biến `DEMO_PASSWORD` trong `.env` (giá trị ghi ở README), không ghi trong code.
 - **30 tour** tự viết nội dung (không sao chép website khác): 10 miền Bắc, 8 miền Trung/Tây Nguyên, 12 miền Nam; đủ 3 cấp độ, 3 loại hình; số liệu km/độ cao hợp lý và khớp BR-05; mỗi tour 2–3 ngày lịch trình.
+- **6 tour có ảnh thật** (trường `anh` trong `scripts/seed-data/tours.js`, nguồn ở `public/images/CREDITS.md`); 24 tour còn lại dùng hình vẽ theo loại hình (thêm 2026-12-28).
 - Mỗi tour **3–4 đợt khởi hành** trong 3 tháng tới, 12–20 chỗ mỗi đợt; có ít nhất 1 đợt gần hết chỗ để thử giữ chỗ.
 - **6 trang bị:** gậy trekking, balo 40L, lều riêng, túi ngủ, đèn đội đầu, áo mưa.
 - **Tài khoản demo** (mật khẩu băm bằng bcrypt, chỉ dùng trên máy):
