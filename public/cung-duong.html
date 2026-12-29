@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cung đường và lịch khởi hành | Trekaholic</title>
+<meta name="description" content="So sánh quãng đường, độ cao, độ khó của các cung trekking nổi bật, xem vị trí trên bản đồ và chọn ngày khởi hành còn chỗ.">
+<link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/pages.css">
+<link rel="stylesheet" href="/css/cung-duong.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+ <!-- Hero 3 cảnh: chuyển cảnh bằng js/cung-duong.js -->
+ <div class="cd-hero" id="cd-hero" aria-label="Cung đường nổi bật" role="region">
+  <div aria-hidden="true">
+   <div class="cd-slide is-active" style="background-image:url('/images/sinchai.jpg')"></div>
+   <div class="cd-slide" style="background-image:url('/images/ta-nang-phan-dung.jpg')"></div>
+   <div class="cd-slide" style="background-image:url('/images/lao-than.jpg')"></div>
+   <div class="cd-fog"><span class="fog-a"></span><span class="fog-b"></span></div>
+   <div class="cd-overlay"></div>
+  </div>
+  <div class="wrap">
+   <div class="cd-hero-copy">
+    <nav class="cd-bc" aria-label="Đường dẫn"><a href="/">Trang chủ</a> › <span>Cung đường</span></nav>
+    <h1>Mỗi cung đường một tính cách</h1>
+    <p>So sánh quãng đường, độ cao và độ khó của từng cung, xem vị trí trên bản đồ rồi chọn ngày khởi hành hợp với bạn.</p>
+   </div>
+   <div class="cd-switch" role="group" aria-label="Chọn cảnh cung đường">
+    <button type="button" class="cd-pill is-active" aria-pressed="true"><b>01</b> Sín Chải</button>
+    <button type="button" class="cd-pill" aria-pressed="false"><b>02</b> Tà Năng</button>
+    <button type="button" class="cd-pill" aria-pressed="false"><b>03</b> Lảo Thẩn</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- Hiện khi đang tải hoặc khi không tải được dữ liệu -->
+ <div class="wrap cd-state" id="cd-state" aria-live="polite"><p>Đang tải các cung đường…</p></div>
+
+ <div id="cd-content" hidden>
+  <section class="page-section" id="cung-duong"><div class="wrap">
+   <div class="reveal">
+    <div class="eb">Cung đường</div><h2 class="page-h2">Cung đường nổi bật</h2>
+    <p class="page-sub">Bấm “Xem trên bản đồ” để biết cung đường nằm ở đâu, hoặc “Xem lịch” để lọc các ngày khởi hành.</p>
+   </div>
+   <div id="cd-alert" aria-live="polite"></div>
+   <div class="row g-3 cd-cards" id="cd-cards"></div>
+  </div></section>
+
+  <section class="page-section" id="ban-do"><div class="wrap">
+   <div class="reveal"><div class="eb">Bản đồ</div><h2 class="page-h2">Các cung đường trên bản đồ</h2></div>
+   <div class="cd-map reveal">
+    <div class="cd-map-list" id="cd-map-list" role="group" aria-label="Chọn cung đường trên bản đồ"></div>
+    <div>
+     <div class="cd-map-frame" id="cd-map-frame"></div>
+     <p class="cd-note">Bản đồ chỉ vị trí khu vực, không phải đường đi chi tiết. <a id="cd-map-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps">Mở trong Google Maps</a></p>
+    </div>
+   </div>
+  </div></section>
+
+  <section class="page-section" id="lich"><div class="wrap">
+   <div class="reveal">
+    <div class="eb">Lịch khởi hành</div><h2 class="page-h2">Lịch khởi hành sắp tới</h2>
+    <p class="page-sub">Ô màu xanh là ngày có đoàn khởi hành. Bấm vào ngày để xem tour và số chỗ còn lại.</p>
+   </div>
+   <div class="cd-chips" id="cd-chips" role="group" aria-label="Lọc lịch theo cung đường"></div>
+   <div class="cd-calendar">
+    <div class="cd-months" id="cd-months"></div>
+    <aside class="cd-side" id="cd-side" aria-live="polite" aria-label="Các đợt khởi hành"></aside>
+   </div>
+  </div></section>
+ </div>
+
+ <section class="page-section"><div class="wrap">
+  <div class="page-cta reveal">
+   <div><h2>Chưa thấy cung đường hợp ý?</h2><p>Xem toàn bộ tour trekking, hiking và cắm trại, lọc theo cấp độ, địa điểm và ngày khởi hành.</p></div>
+   <a class="btn" href="/tours">Xem tất cả tour</a>
+  </div>
+ </div></section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="/js/api.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/reveal.js"></script>
+<script src="/js/cung-duong.js"></script>
+</body>
+</html>

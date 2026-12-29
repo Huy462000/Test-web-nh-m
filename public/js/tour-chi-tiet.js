@@ -14,6 +14,7 @@
   let tour = null;
   let bookable = [];   // các đợt đặt được
   let guests = 1;
+  let cameWithDeparture = false; // mở từ trang Cung đường kèm ?dot= và đợt đó còn đặt được
   let gearList = [];   // trang bị cho thuê (GET /api/gear)
   const gearQty = {};  // { trang_bi_id: số lượng } khách chọn
 
@@ -206,6 +207,13 @@
       option.value = String(d.id);
       select.appendChild(option);
     });
+    // Trang Cung đường mở trang này kèm ?dot=<id đợt> → chọn sẵn đợt đó nếu còn đặt được
+    const wantedId = new URLSearchParams(location.search).get('dot');
+    if (wantedId) {
+      cameWithDeparture = bookable.some((d) => String(d.id) === wantedId);
+      if (cameWithDeparture) select.value = wantedId;
+      else showAlert($('book-alert'), 'Đợt bạn chọn không còn đặt được. Mời bạn chọn đợt khác.', 'warning');
+    }
     $('cta-title').textContent = `Còn ${bookable[0].so_cho_trong} chỗ cho khởi hành ${formatDate(bookable[0].ngay_di)}`;
 
     select.addEventListener('change', onDepartureChange);
@@ -411,5 +419,6 @@
     $('state-loading').hidden = true;
     $('tour-content').hidden = false;
     watchTabs();
+    if (cameWithDeparture) $('dat-tour').scrollIntoView({ block: 'start' });
   })();
 })();

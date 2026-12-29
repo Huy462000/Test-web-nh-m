@@ -41,3 +41,7 @@
 @media(max-width:991px){.mobile-tour-list a{display:flex;align-items:center;min-height:44px}.mobile-tour-list h4{font-weight:800}}
 /* Màn hình hẹp hơn 1280px: canh bảng menu theo cả header, nếu canh theo chữ "Tour" thì bị cắt mép trái */
 @media(max-width:1279px){.site-tour{position:static}}
+
+/* Menu có 7 mục (thêm "Cung đường" 2026-12-29): không xuống dòng; thu khoảng cách khi màn hình 992–1060px */
+.site-nav>a,.site-tour-trigger{white-space:nowrap}
+@media(min-width:992px) and (max-width:1060px){.site-nav{gap:12px;font-size:12.5px}.site-tour-trigger{font-size:12.5px}.site-brand{letter-spacing:.06em;gap:8px}.site-actions{gap:3px}.site-actions .site-cta{padding:0 15px}}

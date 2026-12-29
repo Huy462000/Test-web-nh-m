@@ -158,6 +158,9 @@ Ecommerce-Trekking-N2/
 │   ├── tai-khoan.html, don-hang.html, don-hang-chi-tiet.html (thay cho chi-tiet-don.html – cập nhật 2026-12-26), lich-su-tour.html,
 │   ├── tu-van.html, chinh-sach.html, cau-hoi-thuong-gap.html, gioi-thieu.html, tin-tuc.html (thêm 2026-12-26: bài viết mẫu dạng tĩnh; 2026-12-27: lấy từ /api/posts),
 │   ├── tin-tuc-chi-tiet.html     đọc 1 bài viết ?slug= (F34, thêm 2026-12-27)
+│   ├── cung-duong.html           cung đường nổi bật: thẻ so sánh, bản đồ Google Maps nhúng, lịch khởi hành (thêm 2026-12-29; css/cung-duong.css,
+│   │                             js/cung-duong.js – danh sách cung + tọa độ đặt đầu file, dữ liệu từ GET /api/tours/:slug; nút Đặt chỗ mở
+│   │                             /tour-chi-tiet?slug=…&dot=<id đợt> để chọn sẵn đợt)
 │   ├── quan-tri/                 các trang quản trị (index.html, tour.html, lich-khoi-hanh.html, don-dat.html…; thực tế tên là don-hang.html – ghi chú 2026-12-27)
 │   │                             (đã có 2026-12-26: index.html, tour.html, tour-sua.html, lich-khoi-hanh.html; CSS riêng css/admin.css,
 │   │                              JS trong js/quan-tri/: layout.js (khung + kiểm tra vai trò), tong-quan.js, tour.js, tour-sua.js, lich-khoi-hanh.js)

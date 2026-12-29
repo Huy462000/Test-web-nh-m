@@ -11,7 +11,7 @@ Cách ghi:
 
 ## 1. Tổng quan
 
-Cập nhật lần cuối: 2026-12-28 (Giao diện theo Frontend-final – xong 6/6 đợt, còn Đợt 5b – trang Cung đường chờ nhóm; trước đó: Phần 5 – tài liệu; trước đó: Phần 4 – rà soát và hoàn thiện; trước đó: vai trò Marketing + F34 bài viết + F35 banner, F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
+Cập nhật lần cuối: 2026-12-29 (Giao diện theo Frontend-final – xong Đợt 1–6 và Đợt 5b – trang Cung đường; trước đó: Phần 5 – tài liệu; trước đó: Phần 4 – rà soát và hoàn thiện; trước đó: vai trò Marketing + F34 bài viết + F35 banner, F15 + F38 đánh giá, F14 + F32 yêu cầu hủy/dời)
 
 | Bước (ARCHITECTURE.md mục 8) | Mã chức năng | Trạng thái |
 |---|---|---|
@@ -25,7 +25,7 @@ Cập nhật lần cuối: 2026-12-28 (Giao diện theo Frontend-final – xong 
 | 8. Tài khoản: đơn hàng, lịch sử, hủy/dời | F13, F14 | Xong (F13 xem đơn + lịch sử tour + khách tự hủy đơn chờ thanh toán; F14 yêu cầu hủy/dời đơn đã thanh toán xong 2026-12-27 – dùng đơn `da_xac_nhan` của dữ liệu mẫu, chưa cần VNPay) |
 | 9. Trang quản trị | F17, F20–F23, F26, F27, F31, F32 | Xong (còn lỗi) (lần 1/2 xong 2026-12-26: khung quản trị, F20, F22, F26; lần 2/2 xong 2026-12-26: F23 đơn hàng, hủy cả đợt, F27 CSV người đi, F31 tư vấn, F17 đổi vai trò. F32 duyệt hủy/dời + ghi nhận hoàn tiền (số tiền, ngày) xong 2026-12-27. F17 tạo tài khoản nhân viên + mật khẩu tạm xong 2026-12-26. F21 làm một phần: không có trang danh mục riêng – cấp độ cố định theo BR-05, tỉnh/miền nhập trong form tour rồi tự hiện ở bộ lọc; chờ nhóm chốt) |
 | 10. Trang phụ, "Nên có", kiểm thử, rà soát bảo mật | F07, F04, F11, F15, F24, F25, F42… | Đang làm (F07 gửi tư vấn + F04 trang tĩnh: giới thiệu, chính sách, tin tức, FAQ xong 2026-12-26; F24 khóa tài khoản + F25 thống kê xong 2026-12-26 cùng Bước 9; F11 bắt buộc tick + F42 ưu đãi khách cũ 5% đã xong từ Bước 6. F15 đánh giá sau chuyến + F38 ẩn/hiện đánh giá + phần đánh giá của F04 xong 2026-12-27. Vai trò Marketing + F34 bài viết + F35 banner xong 2026-12-27. Phần 4 – rà soát bảo mật, L09, kiểm thử HTTP, chụp mọi trang xong 2026-12-27. Còn: Phần 5 tài liệu, Bước 7) |
-| Cập nhật giao diện theo `Frontend-final/` (6 đợt + 5b, thêm 2026-12-28) | – | Đang làm (xong Đợt 1–6; còn Đợt 5b – trang Cung đường; 10 điểm lệch chờ nhóm chọn sửa – L39) |
+| Cập nhật giao diện theo `Frontend-final/` (6 đợt + 5b, thêm 2026-12-28) | – | Đang làm (xong Đợt 1–6 và 5b – trang Cung đường; còn 10 điểm lệch chờ nhóm chọn sửa – L39) |
 
 Trạng thái dùng: `Chưa làm` / `Đang làm` / `Xong` / `Xong (còn lỗi)`.
 
@@ -118,13 +118,14 @@ Còn lại mức Bắt buộc: **F12, F41** (Bước 7) và F21 (một phần).
 | L05 | Ảnh tour mới là 3 ảnh giữ chỗ SVG theo loại hình (`public/images/tours/`), 30 tour dùng chung | CSDL, F01, F02 | Đã xử lý một phần (2026-12-28: 6 tour có ảnh thật; 24 tour còn dùng hình vẽ) |
 | L39 | Giao diện Đợt 1–2 còn 13 điểm lệch so với `Frontend-final/` (A1–A13, xem mục "So sánh giao diện" 2026-12-28), nặng nhất là nút và bố cục 768px ở trang chi tiết tour | Giao diện | Mở – A8, A9, A10 (nút, tiêu đề, khoảng trắng ở trang đặt tour) đã sửa ở Đợt 4 (2026-12-28); còn 10 điểm A1–A7, A11–A13 chờ nhóm chọn |
 | L40 | Máy của từng thành viên cần chạy lại `npm run db:reset` để thấy 6 ảnh tour mới (lệnh này xóa dữ liệu thử trong `trekaholic`) | CSDL | Mở (mỗi người tự làm) |
+| L41 | Trang Cung đường: danh sách 6 cung và tọa độ viết trong `public/js/cung-duong.js`, quản trị viên không đổi được từ trang quản trị; ảnh `sinchai.jpg` chưa rõ nguồn | Giao diện | Mở (chấp nhận cho đồ án) |
 
 ## 3. Việc tiếp theo
 
 **Cập nhật giao diện theo `Frontend-final/` (2026-12-28) – làm từng đợt, xong mỗi đợt thì dừng chờ nhóm xem:**
 - ~~Đợt 1 – CSS chung, header, footer~~, ~~Đợt 2 – trang chủ, danh sách, chi tiết tour~~: đã xong 2026-12-28.
 - ~~Đợt 3 – đăng nhập, đăng ký, quên / đặt lại / đổi mật khẩu, hồ sơ~~: đã xong 2026-12-28. Các điểm lệch của Đợt 1–2 (L39) sửa khi nhóm chọn mục.
-- ~~Đợt 4 – giỏ hàng, đặt tour, đơn hàng (gồm A8–A10)~~: đã xong 2026-12-28. ~~Đợt 5 – trang thông tin, tư vấn, tin tức~~: đã xong 2026-12-28. Đợt 5b – trang Cung đường (mới): chờ nhóm quyết định. ~~Đợt 6 – màu trang quản trị~~: đã xong 2026-12-28.
+- ~~Đợt 4 – giỏ hàng, đặt tour, đơn hàng (gồm A8–A10)~~: đã xong 2026-12-28. ~~Đợt 5 – trang thông tin, tư vấn, tin tức~~: đã xong 2026-12-28. ~~Đợt 5b – trang Cung đường (mới)~~: đã xong 2026-12-29. ~~Đợt 6 – màu trang quản trị~~: đã xong 2026-12-28.
 
 **Kế hoạch hoàn thiện (cập nhật 2026-12-27):** Bước 7 (VNPay F12, email xác nhận F41) để sau, nút VNPay giữ trạng thái tắt.
 - ~~Phần 1 – F14 + F32 yêu cầu hủy/dời, duyệt, ghi nhận hoàn tiền (+ L31)~~: đã xong 2026-12-27.
@@ -156,6 +157,26 @@ Còn lại mức Bắt buộc: **F12, F41** (Bước 7) và F21 (một phần).
 - Khi chép từng trang từ `Frontend-draft/`, đổi tên theo quy ước tiếng Việt không dấu (ARCHITECTURE.md mục 4); ảnh mới thêm vào `public/images/` thì nén trước và ghi vào `public/images/CREDITS.md`.
 
 ## 4. Nhật ký tính năng
+
+### 2026-12-29 – Giao diện theo Frontend-final, Đợt 5b: trang Cung đường
+**Tính năng đã xong**
+- Trang mới `/cung-duong`: hero 3 cảnh tự chuyển, 6 thẻ cung đường, bản đồ, lịch khởi hành lọc theo cung. Tên, số liệu, giá, ngày đi, số chỗ đều lấy từ `GET /api/tours/:slug`; không sửa `src/`, `database/`.
+- Menu (máy tính, điện thoại) và footer có mục "Cung đường". Menu đủ 7 mục không xuống dòng ở 992–1060px.
+- Nút "Đặt chỗ" mở trang chi tiết tour và chọn sẵn đúng đợt (`?dot=<id>`). Đợt không còn đặt được thì trang báo và chọn đợt đầu tiên.
+
+**File đã tạo/sửa:** tạo `public/cung-duong.html`, `public/css/cung-duong.css`, `public/js/cung-duong.js`, `public/images/sinchai.jpg`; sửa `public/js/layout.js`, `public/css/header.css`, `public/js/tour-chi-tiet.js`, `public/images/CREDITS.md`, `docs/ARCHITECTURE.md`, file này.
+
+**Quyết định quan trọng**
+- Hiện 6 cung (bản mẫu có 3) vì đã có ảnh thật; danh sách nằm ở mảng `ROUTES` đầu file `cung-duong.js`. Muốn lịch gộp cả 30 tour thì cần thêm API trong `src/`.
+- Bản đồ nhúng Google Maps, không cần khóa API; chỉ tải khi khách cuộn tới gần, lúc đó trình duyệt của khách kết nối tới Google. CSDL không có tọa độ nên tọa độ đặt trong JS.
+- Sửa tọa độ Tà Năng của bản mẫu (chỉ nhầm vùng Di Linh). Các điểm còn lại chỉ là vị trí khu vực.
+- Khác Frontend-final (cố ý): lịch chỉ hiện các tháng có đợt thật thay vì cả năm 2027; nhãn thẻ là miền thay cho "Bán chạy"; số liệu trên thẻ xếp 2×2 để hiện đủ giá; bỏ "khảo sát thực địa từng tháng", "tối đa 12 khách", "hủy miễn phí trước 48 giờ" vì không có căn cứ hoặc trái BR-10.
+
+**Kiểm thử đã chạy:** `npm test` 94/94; `test-e2e-http.js` tất cả đạt; 375/768/1280 không cuộn ngang, không lỗi JavaScript; mọi đợt trên lịch khớp API về giá, số chỗ, link; thử 1 tour lỗi, API lỗi hết rồi thử lại, `dot` sai, bật giảm chuyển động. Ảnh so sánh: `so-sanh-giao-dien/cd-cung-duong-*.png`.
+
+**Lỗi còn tồn:** L41.
+
+**Việc tiếp theo:** nhóm chọn mục cần sửa trong L39; sau đó Bước 7 – VNPay.
 
 ### 2026-12-28 – Giao diện theo Frontend-final, Đợt 6: màu trang quản trị
 **Tính năng đã xong**
